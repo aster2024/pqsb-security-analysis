@@ -1,0 +1,721 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage{amsmath,url}
+\DeclareFontFamily{TU}{windowserif}{}
+\DeclareFontShape{TU}{windowserif}{m}{n}{<->"[lmroman10-regular]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{windowserif}{m}{it}{<->"[lmroman10-italic]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{windowserif}{b}{n}{<->"[lmroman10-bold]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{windowserif}{bx}{n}{<->"[lmroman10-bold]:mapping=tex-text;"}{}
+\renewcommand{\rmdefault}{windowserif}
+\newcommand{\EE}{\mathop{\mathrm E}}
+\newcommand{\sci}[2]{#1\mathord{\times}10^{#2}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{Pre-salt coverage in the 422 signing window}
+\author{aster2024\\{\small\url{https://github.com/aster2024}}}
+\date{}
+\begin{document}
+\maketitle
+\begin{quote}\noindent\textbf{Abstract.}\enspace
+For the level-80 422 key generator with hidden coarse prefixes we obtain
+$\beta<3.00725\cdot10^{-8}$. At $2^{48}$ pre-salt and at most $2^{20}$
+online queries this gives an unconditional forgery bound of
+$3.08882\cdot10^{-8}$ in the fixed-payment B2 experiment.
+The proof uses the distribution within the secret scalar cells at the
+shortest position. A separate estimate treats every allowed signature flag.
+With public prefixes, a positive-volume set of canonical rows already
+defeats the proposed singleton density test for a signer accepting the
+specified conservative interior. A counting argument gives
+$\beta<6.60726\cdot10^{-6}$ for a general public-prefix signer.
+In~\cite{PrefixTiers}, at level~80 ($W=2^{28}$) with $2^{48}$ pre-salt whole-string SHA-256 queries in fixed-payment B2, coherent quantum walks show that full-scalar coverage exceeds $2^{-21}$ from $33$ to $52$ public bits (with public $52$-bit conservative-interior coverage and zero-online-query outsourced win also exceeding $2^{-21}$ at $52$ bits; Theorems~15, 19, 19D, and~19H), whereas full-scalar coverage stays below $2^{-21}$ through $31$ public bits (Theorems~17B and~17D), leaving $32$ public bits unconditionally open.
+\end{quote}
+
+\section{The table, the disclosure and the conditioning}
+Write $U=2^{256}$, $V=2^{160}$, $q=U-
+432420386565659656852420866394968145599$ for the curve order, and
+$p_f=U-2^{32}-977$ for the field prime. Sections 1--4 use the
+level-80 parameters and $Q_0=2^{48}$ for their numerical bounds.
+There are $113$ commitments, eight positions and three tag groups.
+Write $c_j=\lfloor s_j/\rho\rfloor$ for
+the coarse data, $\rho=2^{204}$. The limits are
+$(D_1,\ldots,D_8)=(56,59,59,59,59,59,59,59)$. Let
+\[
+ \ell(w)=2^{8w-1}-1\ (w>0),\quad \ell(0)=0,\quad
+ a_i=2^{8(D_i-28)-9},\quad l_i=\ell(D_i-28),\quad w_i=l_i-a_i+1.
+\]
+Put $k=(q+1)/2$ and $r=X(kG)\bmod q$. Here $r$ has DER payload width
+21 and $q-r$ has width 33. The two points above $r$ are $\pm kG$,
+since $r>p_f-q$. An opening is the canonical DER encoding of $(r,s_j)$
+followed by byte one. Its inner hash is its tag and the outer short hash
+of the tag is its indexed commitment. Repeated tags or commitments abort
+with zero weight. Forgery probabilities are unconditional over setup,
+oracles, signing coins and the final measurement.
+
+In the permutation experiment of the SSP theorem \cite{ssp,salted}, let
+$P$ be the switched outer permutation on 32-byte strings. An address
+$x=\eta$ is the 152-byte string consisting of the version, prevouts digest
+$P_0$, sequences digest $L$, outpoint, amount, sequence, outputs digest
+$O$ and lock time, in that order. Insert the length-prefixed script suffix
+for context $j$ at byte offset 104 and append the little-endian flag word
+one to obtain $p_j(x)$, $0\le j\le8$. A base-table value is
+$y=(F(p_j(x)))_{j=0}^8\in[U]^9$, where $[U]=\{0,\ldots,U-1\}$.
+Its canonical digest residues are $z_j=P(y_j)\bmod q$. Given the layout
+and the non-row tables, the $y$'s are independent uniform vectors. It is
+equivalent to index the \emph{values} by the nine outer words before
+modular reduction. A permutation of the value basis fixes its uniform
+vector and commutes with the compression swap. A database $D$ is a
+partial function from addresses to such vectors, one entry per nonempty
+compressed slot. At the cut $|\operatorname{dom}D|\le Q_0$.
+
+For a short-signature flag byte $v$, put $b=v\bmod32$ and
+$a=\mathbf1_{\{v\,\&\,128\ne0\}}$. The three digest fields used to form
+$p_{j,v}(x)$ obey the following rules.
+\[
+ P_v=\begin{cases}0&a=1\\P_0&a=0,\end{cases}\quad
+ L_v=\begin{cases}0&a=1\text{ or }b\in\{2,3\}\\L&\text{otherwise},
+ \end{cases}\quad
+ O_v=\begin{cases}0&b=2\\d&b=3\\O&\text{otherwise}.\end{cases}
+\]
+The plaintext fields persist and the final flag word is $v$.
+The one predeclared SINGLE rule fixes $d$ to zero, to $O$, or to the double
+hash of one public serialized \texttt{CTxOut} fixed independently of
+the oracles before play. The allowed formats and byte lengths are P2A
+(13), P2WPKH (31), P2SH (32), P2PKH (34), and P2WSH, P2TR or the B2
+salt output (43). The amount and payload, including a salt payload used
+as a fixed item, are part of the constant. Every evaluated SINGLE must
+fit the same rule. For the fixed item the in-range selected output must
+match these bytes exactly. The formula includes NONE, both ACP settings and undefined ordinary
+bases. Only $v=1$ reads this canonical row. For all other bytes write
+$Y_{j,v}=P(F(p_{j,v}(x)))\bmod q$ for the fixed side residues. The zero
+field in an out-of-range SegWit SINGLE still enters a hashed preimage.
+
+The device scans $W=2^{28}$ independent honest rows on its private tape
+after the independent salted window is installed. If there is a pass,
+its first occurrence determines $\sigma$, the eight ordered roots, three
+tags and plan metadata. The list for the projector includes this possibility
+even if the occurrence was never issued. A disclosure permits the
+arrangements admitted by the script on its components. The 422 signer
+rejects a plan unless this arrangement is unique. A root is needed at
+every position, so a tag derived from one of those same eight roots
+cannot replace a consumed tag index. The tag joins and pool removals are
+those of \texttt{AllBlCllllf} \cite{code}.
+
+For an ordered disclosure with scalar $s$ at edge $i$, write
+$z=z_{i-1}$ and $z'=z_i$. The opening must verify with key $A$ at $z$
+and key $B$ at $z'$. A DER short signature $(u,t,v)$ of the required
+wire length must verify with $B$ in context $i-1$ and $A$ in context $i$,
+using $z,z'$ if $v=1$, and the corresponding $Y$ pair otherwise.
+Keys must be valid nonidentity points. These four checks, the index and
+tag checks, and existence of the final ordinary signature give
+$R_\sigma(x,y)$. Equivalently one may use the standard variant relation
+of the SSP reduction at the external address. Freshness and aliases are
+handled by its address-reporting reduction. The examples below can use
+a version different from the honest version. Set $R=R_\sigma$ on a first
+pass and $R=\emptyset$ otherwise.
+
+Two environments have distinct roles. The visible data $E_{\rm pub}$ are
+the commitments, script, public key/program and fixed instance, with $c$
+added exactly in the public-prefix experiment. For the conditional
+identity take a refinement $E_{\rm fix}$ containing the setup (including
+the actual roots), $P$ and the complementary tables. Freezing these
+quantities in a proof gives the prefix its prescribed oracle interfaces.
+It does not put the frozen tables in its input registers. The fresh tape
+$T$ contains the salt, fresh header value and honest rows or their
+equivalent generation coins. Write $\theta_J$ for the mass of an honest
+row with ordered root tuple $J$, and $\theta=\sum_J\theta_J$. If a plan
+has additional relevant metadata, subdivide $J$ and sum the corresponding
+atoms. For these scripts the same authorized ordering gives the same
+position relation. With $g_W(\theta)=\sum_{j=0}^{W-1}(1-\theta)^j$,
+\begin{align}
+ b_{E_{\rm fix}}(\{(x,y)\})
+    &=g_W(\theta)\sum_J\theta_J\,\mathbf1_{R_J(x,y)}, \label{eq:single}\\
+ \beta&=\EE_{E_{\rm fix}}\sum_D p_0(D\mid E_{\rm fix})\,
+   g_W(\theta)\sum_J\theta_J\,
+       \mathbf1_{\{\exists(x,y)\in D:R_J(x,y)\}}. \label{eq:cut}
+\end{align}
+These equalities sum the disjoint possible first occurrences.
+The conditional singleton probability given visible data only is the
+posterior average of \eqref{eq:single} for a prescribed pair. For a
+database produced using a shared oracle, its diagonal weight and that
+posterior probability need not factor given $E_{\rm pub}$. Keeping the
+common refinement in \eqref{eq:cut}, or proving independence by a
+coupling, is essential even when $c$ is public.
+
+There is a numerical distinction if $E$ is required to consist
+\emph{only} of the visible data and $y$ denotes fixed \emph{inner}
+words. For either publication policy and distinct $y_0,\ldots,y_8$,
+\[
+ b_{E_{\rm pub}}(\{(x,y)\})\le\alpha/\kappa,\qquad
+ \kappa=(U)_9/U^9 . \tag{3}
+\]
+In fact setup makes no outer-permutation read in B2 key generation.
+Given the roots and the visible data, the fresh honest digest rows and
+their first-pass plan are independent of $P$. At any fixed address, first
+compute the side-rule item if needed. Conditional even on $P$ and this
+item digest, the noncanonical inner inputs for the side array are
+distinct by suffix length and flag word. Their lengths separate them
+from the setup and item reads. In particular the longest allowed item
+is 43 bytes and the shortest canonical preimage is 194 bytes. At 32
+bytes the double hash uses the fixed permutation twice. The inner
+words of the noncanonical preimages are fresh independent
+uniforms, so their outer digests have a distribution independent of $P$.
+Consequently $P(y_0),\ldots,P(y_8)$ are uniform words sampled without
+replacement, also given the side array and disclosure. Conditioning
+independent uniform words on distinctness costs at most $1/\kappa$ in
+the fixed-disclosure density bound. The remaining fraction of inner
+values is $1-\kappa\le36/U$. Thus the numerical singleton test with
+$(2^{-70},2^{-122})$ even holds for this visible-only marginal.
+Equation \eqref{eq:cut} does not factor at this conditioning: phase
+zero queries the same $P$. The counterexample in Section~4 is on
+the SSP conditioning fiber, or in decoded word coordinates. Averaging
+out $P$ at a \emph{fixed inner value} changes the question.
+
+\section{An estimate for all exceptional short signatures}
+At an ordinary position the short signature has flag one and first
+number $r$. Necessarily, for a sign $e=\pm1$,
+\[
+ a_i\le \left|\,2(z_i-z_{i-1})+e s\,\right|_q\le l_i,\qquad
+ |t|_q=\min(t\bmod q,(-t)\bmod q).
+\]
+For upper estimates put $p_i=4l_i/q$ and allow every positive magnitude up
+to $l_i$. Define $n_w(z)=\max(0,\min(z,\ell(w))-\ell(w-1))$,
+$M_i(z)=\sum_{a+b\le D_i-7}n_a(z)n_b(q-1)$ with $1\le a,b\le33$, and
+\[
+ e_i=\frac{4\ell(D_i-40)}q+
+ \frac{256\bigl(16M_i(q-1)+48M_i(p_f-q-1)\bigr)}{q^2}.
+\]
+For any fixed scalar and fixed side array this bounds an exceptional
+edge probability under two uniform field residues. To see the count,
+the two opening checks fix $rA=(\pm sk-z)G$ and
+$rB=(\pm sk-z')G$. For canonical flag one and short first number
+$u=q-r$, one check puts $z+z'$ in a set of size at most
+$4\ell(D_i-40)$ by the two choices of ordinate and opening sign. For
+$u\ne\pm r$, fixing the two short verification points, $(u,t)$ and the
+opening signs gives two linear equations in $(z,z')$ with determinant
+proportional to $u^2-r^2$. For a side flag the two short digests are
+fixed. Each equation fixes one canonical residue since $u\ne0$.
+At most $2$ points have abscissa $u$, with another $2$ possible if
+$u<p_f-q$. Counting both verification points and four opening-sign
+choices gives $16$, or $64$ in the latter range. Summing over DER widths
+and flag bytes gives $e_i$. The canonical $u=r$ check gives the displayed
+ordinary distance by its two possible ordinates.
+
+Fix one disclosure. For a nonempty set $S\subseteq\{1,\ldots,8\}$
+of exceptional positions put
+\[
+ B(S)=\min\left(
+ \left\{e_i\prod_{j\notin S}p_j:i\in S\right\}
+ \ \cup\ \{e_i e_j:i,j\in S,\ j\ge i+2\}\right).
+\]
+Under uniform residues, fix one exceptional pair. Its two residues
+and the seven differences on all remaining edges are independent uniform
+coordinates by invertibility on a path. This gives the first set of
+bounds. Two nonadjacent pairs have four different endpoints and give the
+second set. No independence is needed between two adjacent pairs.
+Each residue has at most two word representatives, whence the maximum
+word-to-uniform-residue likelihood ratio for nine coordinates is
+$(2q/U)^9$. Consequently
+\[
+ e_*=(2q/U)^9\sum_{\emptyset\ne S}B(S)<8.48478\cdot10^{-42}.
+ \tag{4}
+\]
+This sums 255 rational terms. It uses the unique arrangement for
+exceptional witnesses as well as ordinary ones. With $E_{\rm fix},T$
+fixed there is at most one disclosure. The compressed search transition
+has norm at most $\sqrt{6e_*}$ from no exceptional hit to a hit, and
+the initial database is empty. Thus at the cut the probability of any
+exceptional witness is at most $6Q_0^2e_*<4.03340\cdot10^{-12}$.
+This step applies equally to both publication policies.
+
+\section{Coverage with hidden prefixes}
+Let $\delta=(U-q)/q$ and $f=(1+511\delta)/(1+\delta)^9$.
+For a fixed ordered tuple of roots, its per-row honest plan mass is at
+most $p_{\rm ord}=f\prod_i p_i$. Indeed, at most $\prod_i4l_i$
+difference vectors work. Each fixes the residues up to a common
+translation. In summing the product of the nine word multiplicities
+over translations, the constant term is $q$ and each of the $511$
+nonconstant terms is bounded by $U-q$, the length of the doubled
+residue interval. Division by $U^9$ gives the claim. Tag, coarse-margin
+and zero-key rejections can only reduce this mass. In particular every
+specified ordered tuple has unconditional first-pass mass at most
+$Wp_{\rm ord}$, even if other tuples are more frequently rejected.
+
+In the reference key generator \cite{code}, put $L_*=\ell(31)$ and
+\[
+ H=\left\lfloor\frac{(q-1)/2-2L_*}{113}\right\rfloor,\qquad
+ m=H-2L_*-1.
+\]
+Up to a private permutation of commitment indices, cell $j$, $0\le j<113$,
+consists of $m$ consecutive integers starting at $L_*+1+jH$.
+Each scalar is drawn independently and uniformly from its cell.
+The signed cells, including their negatives on the circle, have gaps
+greater than $2L_*$. For fixed target differences, at most one cell and
+sign can therefore work at each ordinary edge. At the short edge, the
+fraction of its cell that can work is at most $2l_1/m$. This bound counts
+both signs of the short magnitude and omits zero. Conditioning on the
+cell permutation determines at most one ordered tuple for the entire
+target row. Repeated indices give no honest plan.
+
+One must still account for prefix queries to the opening hash. Sample
+independent uniform tags first, derive their commitments with the common
+short oracle, and program the opening hash at the distinct DER roots to
+return those tags. This generates exactly the real setup, including its
+abort law. Compare the prefix to one with the same public data and the
+underlying unprogrammed opening table. The script, its program read and
+all side inputs used here are outside the programmed domain. Given the
+cell permutation and the dummy public data, the comparison prefix is
+independent of the scalar draws. For every query string, the probability
+that it is a programmed root is at most $1/m$ since the scalar cells
+are disjoint and DER is injective. The difference of the two oracle
+gates on this subspace has norm at most two. Telescoping from the
+unprogrammed prefix and taking the joint root-mean-square norm bounds
+the change of state, also after a controlled hit projection, by
+$2Q_0/\sqrt m$. Conditioning on a public abort only discards weight.
+
+In the comparison prefix fix its auxiliary tables, cell permutation
+and a database basis element. For a single pair the chance of the
+required short-edge scalar is at most $2l_1/m$. For every scalar draw
+that does work, the chance that the honest window's first pass selects
+its specified tuple is at most $Wp_{\rm ord}$. Summation over the database,
+then \eqref{eq:cut}, gives $B_0=Q_0Wp_{\rm ord}\,2l_1/m$.
+Transferring the ordinary projector back and taking the union with the
+exceptional projector proves
+\[
+ \boxed{\displaystyle
+ \beta\le\left(\sqrt{B_0}+2Q_0/\sqrt m\right)^2+6Q_0^2e_*
+ <3.00725\cdot10^{-8}.}
+ \tag{5}
+\]
+In this calculation $2l_1/m<4.81095\cdot10^{-7}$ and
+$B_0<3.00685\cdot10^{-8}$. The same proof covers any deterministic
+conservative thinning of the honest passes. It uses the actual uniform
+cell generator and that the visible setup has no other scalar-dependent
+fields. (For the full-scalar signer at zero public bits, one-query drift gives $\beta\le 1.8628943\cdot 10^{-9}$~\cite[Thm.~17]{PrefixTiers}.)
+
+Let $Q=Q_0+Q_{\rm on}$, $Q_H=Q$, $t=2Q+8$,
+$K=Q+113+24W+85$ and $\gamma=2^{-197}$. The SSP certificate uses
+\begin{align*}
+ \alpha&=f(U/q)^8\,2^{-80}+2^{-100},\qquad d=4Q_0/2^{128},\\
+ e(t)&=\tbinom{113}{2}(U^{-1}+V^{-1})
+ +\big[(\sqrt6(t+1)+1)\sqrt{113/V}+(2t+1)\sqrt\gamma\big]^2,\\
+ C(K)&=8((K+2)\sqrt{K+1}+1)^2/U,\qquad S(K)=128K^3/U,\\
+ \epsilon&=e(t)+C(K)+S(K).
+\end{align*}
+The key atom estimate follows from $113(\rho^{-1}+2/m)\le\gamma$.
+At $Q_{\rm on}=2^{20}$ put $a=d+(\sqrt6(Q_{\rm on}+3)+1)\sqrt\alpha$.
+Then $\epsilon<1.4701788\cdot10^{-16}$ and
+$9.49117\cdot10^{-7}<(\sqrt{2^{-20}-\epsilon}-a)^2<9.49118\cdot10^{-7}$.
+Equation (5) gives $\epsilon+(\sqrt{\beta}+a)^2<3.08882\cdot10^{-8}$.
+Monotonicity covers all smaller online budgets and all splits.
+
+\section{Public prefixes and the singleton test}
+Here is a family whose volume and one-plan first-pass mass can be given
+exactly. Indices start at zero. Take the ordered tuple and ordered tags
+\[
+ J=(9,27,18,38,89,30,63,3),\qquad K_J=(36,6,49).
+\]
+The eight witness numbers are $(11,27,18,36,84,27,55,3)$.
+Exhausting the pool removals with these eight roots and three tags
+gives precisely this arrangement. The three joins use positions
+$(6,1,0),(5,2),(4,3)$ in zero-based copy order. The first join is
+$w_6-w_1+w_0$ and the other two are absolute differences. These integer
+checks do not depend on scalar values. This is also the first tag
+solution of the reference solver for $J$.
+
+Fix the public prefixes. Write $c'_i=\rho c_{J_i}$ and choose
+independently signs $e_i,\xi_i\in\{-1,1\}$ and integers
+$a_i+\rho\le u_i\le l_i-\rho$. Set
+\[
+ d_i=\xi_i u_i-e_i c'_i,\qquad z_i=z_{i-1}+k d_i\pmod q .
+\]
+For every compatible tail the folded magnitude has the required DER
+length. The signed choices give disjoint difference sets, since the
+original signed cells are separated and the two magnitude intervals
+are disjoint. For each difference vector exclude translations that give
+$z_{i-1}=e_i k s$ or $z_i=-e_i k s$ for any of the $\rho$ candidates
+in the indicated prefix bucket. These are exactly the two possible
+zero keys in the usual distance construction. Take the first
+$q-16\rho$ remaining translations in order of $z_0$ and take the
+representative in $[0,q-1]$ of every $z_i$ as its outer word.
+At least that many translations exist. The resulting block has the exact
+fraction of \emph{all} inner vector values
+\[
+ T_0=\frac{(q-16\rho)\prod_{i=1}^8 4(w_i-2\rho)}{U^9}
+     =8.01678810354779\ldots\cdot10^{-25}. \tag{6}
+\]
+Indeed the path and its translation recover the word vector, and $P$
+is bijective. For these rows $A=(e_i k s-z_{i-1})G/r$ and
+$B=(-e_i k s-z_i)G/r$ verify the four ordinary checks with short
+magnitude $|d_i+e_i s|_q$. Thus the whole block works with one ordered
+tuple for every compatible hidden tail.
+
+For an explicit pair choose $x^*$ to be the version-three header with
+the designated outpoint and amount, sequence one, lock time zero, and
+canonical digests of its singleton outpoint, sequence and one fixed
+permitted payment output. Choose the identity cell permutation and
+prefixes of the lowest scalar in each cell. Set $e_i=\xi_i=1$,
+$u_i=a_i+\rho$ and $z_0=0$. For these cells zero passes every
+translation exclusion, as can be checked by testing
+$2z_{i-1},-2z_i\bmod q$ against the corresponding buckets. Take
+$y_i^*=P^{-1}(z_i)$ (in particular $P$ can be the identity for a
+pointwise test). This describes the pair by integers and a recurrence.
+The target uses flag one throughout for every allowed SINGLE rule.
+
+The conservative-pass contract gives a margin construction \cite{coarse}.
+The executable reference signer tests the
+\emph{full} scalars. The contract does not prescribe a unique set of
+coarse rows to accept. The exact mass depends on that choice.
+\begin{itemize}
+\item Consider the conservative signer accepting precisely block (6)
+and disclosing $J$. It uses the original key, verifier, tags and first-pass
+policy. At the displayed pair, even for the full verifier with arbitrary
+flags, the exact singleton mass is
+\[
+       I=1-(1-T_0)^W,\qquad
+       2.151990170231225\cdot10^{-16}<I<2.151990170231228\cdot10^{-16}.
+\]
+All of (6) exceeds $2^{-70}$. The exact fraction of that certified
+family is $T_0$. Additional target words can verify. Conditional on
+successful setup, $I=\Pr[\text{the honest window contains a passing slot}]$.
+The projector includes the first such slot even when the adversary
+declines to open it. For every pre-salt database, a hit requires a pass
+in the window, so its tape-averaged hit probability is at most $I$.
+Averaging the database weights and scoring setup aborts zero gives $\beta\le I$.
+\item For any coarse signer accepting the entire indicated interior with
+tuple $J$, its ordinary singleton mass there is exactly
+$\theta_J g_W(\theta)$. This follows from separation of the cells and
+the arrangement cap. Full acceptance has at least this mass. Since
+$\theta_J\ge T_0$ and $\theta\le\Theta=(113)_8 p_{\rm ord}$,
+\[
+       b_E(\{(x^*,y^*)\})\ \ge\
+       \frac{WT_0}{1+W\Theta}>3.85568\cdot10^{-17}.
+\]
+(Bounding $\theta\le|\mathcal V|p$ with the exact-width per-tuple bound $p=f\prod_{i=1}^8(4w_i/q)$ of~\cite[Sec.~3.1 and Thm.~4]{PrefixTiers} raises this lower bound above $6.59\cdot 10^{-17}$, and the cap-$1$ count certificate of~\cite[Thm.~8]{PrefixTiers} raises it above $7\cdot 10^{-17}$.)
+Here $g_W(\theta)\ge W/(1+W\theta)$ by
+$(1-\theta)^{-W}\ge1+W\theta$, with the endpoints by continuity.
+The bound holds throughout the block. Thinning the block, for instance
+retaining half its translations and no other plan, changes the exact
+mass even with precisely the same key and verification predicates.
+\end{itemize}
+The numerical density test cannot certify this interior with \emph{any}
+alternative thresholds. Its right-hand side can be at most $2^{-21}$
+only if $b\le2^{-69}$ and $\nu\le 2^{-117}/6$. Throughout (6) the mass
+is larger than $2^{-69}$, whereas $T_0>2^{-117}/6$. The obstruction
+comes from the ordinary position predicate, without reuse of a side
+digest. If the full setup is fixed for analysis, the pointwise objection
+also applies on this fiber when prefixes are withheld from the adversary.
+The hidden-prefix result averages with the reachable prefix law.
+
+\paragraph{The total exceeding fraction.}
+For clarity, an exact finite count for the all-flags one-plan example
+can be given without identifying all accepting words with the interior.
+Fix the roots, $P$, the side array and $x$. For edge $i$ form the $q$ by $q$
+zero-one matrix $C_i(z,z')$ by the four-check test in Section~1 with
+scalar $s_{J_i}$. Explicitly try both signs in each opening key,
+$A=(\pm k s_{J_i}-z)G/r$, $B=(\pm k s_{J_i}-z')G/r$, discarding the
+identity. Parse a strict DER pair and flag of total wire length $D_i$.
+Require $1\le u,t<q$ before inverting $t$. The value $t=q$ can occur at wire
+length 56 or 59 and fails this test. For each eligible flag, the two
+short checks test whether the two verification points
+$(z_vG+uB)/t$ and $(z'_vG+uA)/t$ have abscissae congruent to $u$
+modulo $q$. The identity fails. The entry is the Boolean union over these
+checks, for the SSP side array at $x$. If a particular target template
+excludes a flag syntactically, omit that flag. The displayed ordinary
+block uses only byte one.
+Write $H_q=\operatorname{diag}(1+\mathbf1_{\{z<U-q\}})$. For $0<b<I$,
+the exact exceeding fraction on this fixed fiber is the rational
+\[
+ \nu_{\rm fix}=
+ U^{-9}{\bf1}^{\mathsf T} H_q C_1 H_q C_2 H_q\cdots C_8 H_q{\bf1}.
+ \tag{7}
+\]
+This product counts each word vector once. A small numerical enclosure
+follows without materializing any matrix. All ordinary exact differences
+number $\prod_i4w_i$ and for each such vector at most 16 translations
+give a zero key for the fixed roots. The translation count used in
+Section~3 and (4) therefore give
+\[
+ \frac{(q-16)\prod_i4w_i}{U^9}
+ \ \le\ \nu_{\rm fix}\ \le\
+ f\prod_i\frac{4w_i}{q}+e_* .
+ \tag{8}
+\]
+Both endpoints round to $8.01681880522578\cdot10^{-25}$ at 15 significant
+digits. The upper endpoint exceeds the lower by less than $1.1\cdot10^{-17}$
+in relative terms.
+If only prefixes are fixed, with independent uniform tails in their
+buckets and fixed independent side auxiliaries, replace $C_i$ by its
+cell-bucket average $\bar C_i$. For a fixed residue path the exact
+singleton mass is $I\prod_i\bar C_i(z_{i-1},z_i)$. Thus its exact
+exceeding fraction is the sum over residue paths of
+$U^{-9}\prod_{j=0}^8(H_q)_{z_j,z_j}$ times the indicator that this
+product of eight entries exceeds $b/I$. In an environment carrying
+additional information about the roots the corresponding joint
+posterior must be used. Formula (6) is a lower bound in each case
+when rows are indexed by outer words, or equivalently at fixed $P$.
+At $b=2^{-70}$ an upper bound for this bucket-averaged fraction is
+\[
+ f\prod_{i=1}^8\frac{4(w_i+2\rho)}q+e_* I/b
+ <8.016850\cdot10^{-25}.
+\]
+Indeed, allowing all tails expands each ordinary magnitude interval by
+at most $\rho$ at each end. Outside the expanded ordinary set the
+mean exceptional probability is at most $e_*$ when integrated over
+the target row. Markov's inequality at $b/I$ gives the second term.
+
+\paragraph{Reachability with many public plans.}
+Once the scalar is localized to its public bucket, the factor $2l_1/m$
+in (5) can be replaced by one on entire blocks. Equation \eqref{eq:cut}
+still weights the union of the covered plan atoms, counting each tuple
+only once. Write $m_J=g_W(\theta)\theta_J$ for these atoms at fixed setup.
+For $t>0$ let $n_t$ count the tuples with $m_J\ge t$ and let $C_t(D)$
+count the database entries ordinarily compatible with such a tuple.
+Each entry is ordinarily compatible with at most one tuple and each
+fixed tuple has fresh-row density at most $p_{\rm ord}$. The density
+of the counted values is therefore at most $p_{\rm ord}n_t$.
+
+View $C_t$ as a diagonal number operator. During a query, fix the
+address, response mask and other slots. Only the counted-value projector
+$P_t$ of the active slot can change. If $V$ is that compressed phase
+query, then
+\[
+ \|V^\dagger P_t V-P_t\|=\|P_tV-VP_t\|
+ \le \sqrt{6p_{\rm ord}n_t}.
+\]
+Indeed, the commutator has only its two off-diagonal blocks. The usual
+no-hit to hit transition bounds one, and the query is self-adjoint so
+the reverse block has the same norm. The estimate holds under coherent
+address control and non-row queries contribute zero. Starting empty,
+$\EE_0 C_t(D)\le Q_0\sqrt{6p_{\rm ord}n_t}$. Integrating over $t$
+upper bounds the total mass of distinct covered ordinary tuples since
+repeated database representatives are counted with multiplicity.
+Put $m_{\max}=\max_J m_J$ (zero for an empty support). Cauchy--Schwarz
+and $\int n_t\,dt=\sum_Jm_J=\theta g_W(\theta)$ give
+\[
+ \beta_{\rm ord}\le Q_0\sqrt{6p_{\rm ord}m_{\max}\theta g_W(\theta)}
+ \le Q_0 p_{\rm ord}\sqrt6\,g_W(\theta)\sqrt\theta.
+\]
+Another Cauchy--Schwarz inequality, this time on the finite geometric sum,
+gives $\theta g_W(\theta)^2\le W\theta\sum_{j=0}^{W-1}(1-\theta)^{2j}
+\le W/(2-\Theta)$. Thus, uniformly over the coarse policy,
+\[
+ \boxed{\displaystyle\beta\le Q_0p_{\rm ord}\sqrt{6W/(2-\Theta)}
+           +6Q_0^2e_*<6.60726\cdot10^{-6}.}
+ \tag{9}
+\]
+The resulting SSP win bound is $6.61927\cdot10^{-6}$ (one-query drift tightens these uniform bounds to $2.3596260\cdot 10^{-6}$ and $2.3666966\cdot 10^{-6}$ at $Q_{\rm on}\le 2^{20}$ in~\cite[Thm.~1]{PrefixTiers}, and shared-table bounds tighten $52$-bit coverage and outsourced win below $7\cdot 10^{-7}$ for the full-scalar signer and the public $52$-bit conservative-interior policy $\mathrm{Int}_*$ accepting the unambiguous-residue interiors of valid tuples~\cite[Thms.~16, 16C, and~16G]{PrefixTiers}). There is also a
+public-prefix sufficient condition using the honest pass rate alone.
+If $\EE\theta\le2^{-37}$, then $g_W\le W$ and Jensen's inequality give
+$\beta\le Q_0p_{\rm ord}W\sqrt{6\,\EE\theta}+6Q_0^2e_*
+<4.12958\cdot10^{-7}<2^{-21}$ and a win bound of
+$4.15965\cdot10^{-7}$ (relaxed to $\EE\theta\le 2^{-34}$ for raw-query $\beta<2^{-21}$ in~\cite[Thm.~1]{PrefixTiers}). The reference parameters do not prescribe this
+thinning condition. In the one-plan example $\beta\le I$ since every
+projected hit requires a first passing slot in the honest window.
+For the general many-plan
+signer the gap to $2^{-21}$ concerns the reachable mass of distinct
+ordinary tuples. A whole-row read in an enlarged model costs one query
+in that model. The raw interface reads one inner coordinate
+or one outer hash at a time. No contrary reachable lower bound is
+established by the singleton construction. Coherent quantum walks in~\cite[Thms.~15 and~19H]{PrefixTiers} subsequently establish that both whole-string coverage and zero-online-query outsourced win exceed $2^{-21}$ at $52$ public bits for full-scalar and $\mathrm{Int}_*$ signers.
+
+\section{Sensitivity to the length limit and query budgets}
+Keep 113 commitments, eight positions, three tag groups, one arrangement
+and one side rule. Write $b$ for the nominal level. In zero-based layout
+notation the pair $(D_0,L_0)$ denotes the first wire limit and its
+maximum short magnitude (the $D_1,l_1$ of Section~1). The three pairs are
+$(56,2^{223}-1)$, $(55,2^{215}-1)$ and $(54,2^{207}-1)$. The other
+seven wire limits remain 59. The reference parameter list
+\texttt{p2wsh\_tags.py} \cite{code} includes 80 and 88 for 422, and 95 for
+224. The 96-bit 422 parameters continue its stated rule of shortening the
+first position by one byte for each eight bits. The three byte limits
+have the same script push width, so the context lengths used above apply.
+
+Use $W_b=2^{b-52}$, respectively $2^{28},2^{36},2^{44}$. This gives the
+signer 256 times as many slots when the shortest magnitude loses a byte.
+All three fit the counter range since $2^{44}<2^{59}<R_0=2^{29}(2^{31}-1)$.
+For each layout compute $p_{\rm ord}=f\prod_i(4l_i/q)$ and the 255
+terms of (4) with its own limits. Ordinary and exceptional witnesses
+together have density at most $p_{\rm ord}+e_*$. For consistency with
+the level-80 certificate we use the rational envelope
+\[
+ \alpha_b=f(U/q)^8\,2^{-b}+2^{-(b+20)} .
+\]
+The ordinary term bounds $p_{\rm ord}$ by the definitions of the $l_i$.
+The exceptional term bounds (4) at each of the three levels. The cell
+size $m$ depends only on the largest wire limit. The short-cell factor
+is exactly $2L_0/m$ in the bound (5).
+
+\begin{center}
+\begin{tabular}{rrrrrrr}\hline
+$b$ & $D_0$ & $L_0$ & $W_b$ & $\alpha_b$ upper & $e_*$ upper & $2L_0/m$ upper \\ \hline
+$80$ & $56$ & $2^{223}-1$ & $2^{28}$ & $\sci{8.2719}{-25}$ & $\sci{8.4848}{-42}$ & $\sci{4.8110}{-7}$ \\
+$88$ & $55$ & $2^{215}-1$ & $2^{36}$ & $\sci{3.2312}{-27}$ & $\sci{3.6182}{-44}$ & $\sci{1.8793}{-9}$ \\
+$96$ & $54$ & $2^{207}-1$ & $2^{44}$ & $\sci{1.2622}{-29}$ & $\sci{1.7784}{-45}$ & $\sci{7.3410}{-12}$ \\
+\hline\end{tabular}
+\end{center}
+
+For each entry set $Q=Q_0+Q_{\rm on}$, $Q_H=Q$, $t=2Q+8$,
+$K=Q+113+24W_b+85$, $d=4Q_0/2^{128}$. The first-pass list has size
+at most one. Writing $\epsilon=e(t)+C(K)+S(K)$ for the three terms
+in Section~3, the total is bounded by
+\[
+ p_b(Q_0,Q_{\rm on})=
+ \min\{1,\epsilon+[d+\sqrt{\beta_{\rm cap}}+
+              (\sqrt6(Q_{\rm on}+3)+1)\sqrt{\alpha_b}]^2\}.
+ \tag{10}
+\]
+Use (5) for $\beta_{\rm cap}$ with hidden prefixes and (9) with
+$\Theta=(113)_8p_{\rm ord}$ for public prefixes, clipping each cap at one.
+The certificate depends on the online split only through $Q_1+Q_2$
+because the search counts all those calls, on either side of the opening
+decision. Every split with the stated sum gives the same bound.
+
+\begin{table}[htbp]\centering\setlength{\tabcolsep}{2.5pt}
+\caption{Unconditional single-target forgery bounds. Column budgets are $\log_2 Q_{\rm on}$. All decimal entries are rounded upward. Tighter public-prefix bounds (including $\sci{2.3667}{-6}$, $\sci{1.4758}{-7}$, $\sci{9.2182}{-9}$ at $\log_2 Q_0=48, \log_2 Q_{\rm on}=20$ via~\cite[Thm.~1]{PrefixTiers}, and $<7\cdot 10^{-7}$ at $b=80$, $52$ public bits for full-scalar and public $52$-bit conservative-interior ($\mathrm{Int}_*$) signers via~\cite[Thms.~16C and~16G]{PrefixTiers}) appear in~\cite{PrefixTiers}.}
+\begin{tabular}{rr|rrr|rrr}\hline
+ & & \multicolumn{3}{c|}{Hidden prefixes, (5)} & \multicolumn{3}{c}{Public prefixes, (9)} \\
+$b$ & $\log_2 Q_0$ & $20$ & $32$ & $40$ & $20$ & $32$ & $40$ \\ \hline
+$80$ & $32$ & $\sci{9.0805}{-12}$ & $\sci{9.1566}{-5}$ & $1$ & $\sci{1.5319}{-10}$ & $\sci{9.1746}{-5}$ & $1$ \\
+$80$ & $40$ & $\sci{1.7355}{-10}$ & $\sci{9.1761}{-5}$ & $1$ & $\sci{2.6566}{-8}$ & $\sci{9.4654}{-5}$ & $1$ \\
+$80$ & $48$ & $\sci{3.0889}{-8}$ & $\sci{9.4902}{-5}$ & $1$ & $\sci{6.6193}{-6}$ & $\sci{1.4736}{-4}$ & $1$ \\
+$80$ & $56$ & $\sci{7.9751}{-6}$ & $\sci{1.5352}{-4}$ & $1$ & $\sci{1.6920}{-3}$ & $\sci{2.5704}{-3}$ & $1$ \\
+\hline
+$88$ & $32$ & $\sci{3.5471}{-14}$ & $\sci{3.5768}{-7}$ & $\sci{2.3438}{-2}$ & $\sci{7.0555}{-12}$ & $\sci{3.6064}{-7}$ & $\sci{2.3439}{-2}$ \\
+$88$ & $40$ & $\sci{6.7792}{-13}$ & $\sci{3.5844}{-7}$ & $\sci{2.3438}{-2}$ & $\sci{1.6249}{-9}$ & $\sci{4.0728}{-7}$ & $\sci{2.3450}{-2}$ \\
+$88$ & $48$ & $\sci{1.2066}{-10}$ & $\sci{3.7071}{-7}$ & $\sci{2.3441}{-2}$ & $\sci{4.1315}{-7}$ & $\sci{1.5392}{-6}$ & $\sci{2.3635}{-2}$ \\
+$88$ & $56$ & $\sci{3.1257}{-8}$ & $\sci{6.0009}{-7}$ & $\sci{2.3492}{-2}$ & $\sci{1.0573}{-4}$ & $\sci{1.1838}{-4}$ & $\sci{2.6692}{-2}$ \\
+\hline
+$96$ & $32$ & $\sci{1.3856}{-16}$ & $\sci{1.3972}{-9}$ & $\sci{9.1553}{-5}$ & $\sci{4.0536}{-13}$ & $\sci{1.4443}{-9}$ & $\sci{9.1565}{-5}$ \\
+$96$ & $40$ & $\sci{2.6482}{-15}$ & $\sci{1.4002}{-9}$ & $\sci{9.1554}{-5}$ & $\sci{1.0101}{-10}$ & $\sci{2.2484}{-9}$ & $\sci{9.1746}{-5}$ \\
+$96$ & $48$ & $\sci{4.7226}{-13}$ & $\sci{1.4482}{-9}$ & $\sci{9.1566}{-5}$ & $\sci{2.5813}{-8}$ & $\sci{3.9216}{-8}$ & $\sci{9.4654}{-5}$ \\
+$96$ & $56$ & $\sci{1.8274}{-10}$ & $\sci{2.5623}{-9}$ & $\sci{9.1805}{-5}$ & $\sci{6.6074}{-6}$ & $\sci{6.8009}{-6}$ & $\sci{1.4736}{-4}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{One shared precomputation and several vaults}
+Consider $T$ distinct outpoints with independently generated keys,
+independent B2 salts drawn after a common pre-salt cut, and one signing
+window and at most one candidate forgery per vault. The adversary runs
+one quantum prefix with budget $Q_0$ and retains its state. Write
+$A_i$ for acceptance of a fresh spend of outpoint $i$. A setup abort or
+a missing candidate scores zero for that target. No vault signs twice.
+For the corollary and table below, fix each vault $i$'s designated outpoint
+and spent amount independently of the random hash tables, as in the
+single-target B2 certificate.
+
+\paragraph{Corollary.}
+If the experiment viewed at each fixed target $i$ can be run by a
+single-target adversary with budgets $(B_{0,i},B_{{\rm on},i})$, then
+\[
+ \Pr\!\left[\bigcup_{i=1}^T A_i\right]
+ \le \min\!\left\{1,\sum_{i=1}^T p_{b_i}(B_{0,i},B_{{\rm on},i})\right\}.
+ \tag{11}
+\]
+In particular, for equal levels and budgets $(Q_0,Q_{\rm on})$ this is
+$\min(1,Tp_b(Q_0,Q_{\rm on}))$. Throughout this section $Q_{\rm on}$
+is a \emph{total} budget for adversarial online queries across the network.
+The same per-oracle budget convention $Q_H=Q$ applies as in (10).
+
+\paragraph{Proof and query accounting.}
+Fix $i$ before play. Run the shared prefix once inside the experiment for
+this target. A faithful simulation gives the network marginal $\Pr[A_i]$,
+so (10) bounds that marginal. Taking expectations in the pointwise inequality
+$\mathbf1_{\cup_i A_i}\le\sum_i\mathbf1_{A_i}$ gives (11).
+Each reduction uses the full
+prefix budget because its queries may depend on public keys or address
+several targets coherently. These are alternative experiments for analyzing
+one run. They require neither $T$ physical precomputations nor $T$ copies
+of a quantum state. Independent key and salt draws do not imply independent
+success events.
+
+Here are two ways to realize the equal budgets in (11).
+In the independent-instance QROM, give each vault an independent pair
+of random oracle tables, addressed by vault index. All keys may be
+public before the prefix, and the adversary may interleave all replies
+and queries. Embed the challenge at $i$ and sample the other tables,
+keys and coins locally. Evaluate each peer device with its sampled
+tables. In the phase-query basis a query controlled by the vault index
+uses one challenge query, with zero mask off $i$, and local gates on
+the other branches. This simulates the joint state even for a coherent
+choice of index. Each phase uses at most its network query budget.
+
+The same numbers also apply with a single shared pair of hash tables
+when the precomputation precedes publication of any key and the online
+attacks are transaction-local. At the cut the prefix distributes
+registers, possibly entangled. Each continuation sees only its own
+vault and its assigned registers until all candidates are frozen.
+Fix the classical hash tables. Tracing out the other registers commutes
+with all trace-preserving operations on them, including their private
+device interactions. Thus the $i$th marginal is obtained by running the
+prefix, discarding the other registers, and supplying only vault $i$.
+The single-target reduction can delay delivery of its public key until
+that point. Averaging over the common tables gives the required marginal.
+
+For the general shared-hash experiment one may instead publish all keys
+before the cut, allow arbitrary interleaving, and issue other vaults'
+honest windows for free. Independent keys alone do not supply the
+independent tables used in the first simulation. For homogeneous
+fixed-payment vaults, (11) applies on the common tables with
+\[
+ B_{0,i}=Q_0+(T-1)(113+1+24W_b),\qquad B_{{\rm on},i}=Q_{\rm on}.
+\]
+To simulate a peer, sample its private key
+coins, evaluate its 113 root hashes and script program, and make its
+113 short-hash calls on the common tables.
+With $W=W_b$, $113(T-1)\le (T-1)(114+24W)$, so the increase in $B_{0,i}$ also covers the peers' $H_2$ queries under $Q_H=B_{0,i}+Q_{\rm on}$.
+Keep its setup record,
+including aborts. Privately draw its salt and cache its entire window
+using at most 24 raw hashes per slot. To justify doing so in the prefix,
+fix the classical hash tables and the payments. The peer coins are independent,
+and all public messages are delivered on their original schedule. Issue the
+cached rows, first-pass opening or refusal only as requested after the
+cut. The stored roots and tags suffice for the opening. Auxiliary
+witness data use the prescribed simulation. Use the challenge
+interface for $i$ and report only its frozen candidate. No peer verdict
+is input to the adversary. This couples the full joint transcript exactly,
+also for coincident hash inputs. The extra prefix queries are paid
+by the reduction for the other devices' honest work.
+
+\begin{table}[htbp]\centering\setlength{\tabcolsep}{3pt}
+\caption{Hidden-prefix probability of at least one forgery, $Q_0=2^{48}$. Equal budgets apply to independent oracle instances or transaction-local continuations as specified above. The last group allows full interaction on common hashes.}
+\begin{tabular}{rr|r|rr|rr}\hline
+ & & Targeted & \multicolumn{2}{c|}{Equal budgets} & \multicolumn{2}{c}{Interactive, common hashes}\\
+$b$ & $\log_2 Q_{\rm on}$ & $T=1$ & $T=10^4$ & $T=10^8$ & $T=10^4$ & $T=10^8$ \\ \hline
+$80$ & $20$ & $\sci{3.0889}{-8}$ & $\sci{3.0889}{-4}$ & $1$ & $\sci{3.7860}{-4}$ & $1$ \\
+$80$ & $32$ & $\sci{9.4902}{-5}$ & $\sci{9.4902}{-1}$ & $1$ & $\sci{9.5269}{-1}$ & $1$ \\
+$88$ & $20$ & $\sci{1.2066}{-10}$ & $\sci{1.2066}{-6}$ & $\sci{1.2066}{-2}$ & $\sci{7.0851}{-5}$ & $1$ \\
+$88$ & $32$ & $\sci{3.7071}{-7}$ & $\sci{3.7071}{-3}$ & $1$ & $\sci{4.6519}{-3}$ & $1$ \\
+$96$ & $20$ & $\sci{4.7226}{-13}$ & $\sci{4.7226}{-9}$ & $\sci{4.7226}{-5}$ & $\sci{2.3017}{-3}$ & $1$ \\
+$96$ & $32$ & $\sci{1.4482}{-9}$ & $\sci{1.4482}{-5}$ & $\sci{1.4482}{-1}$ & $\sci{2.6474}{-3}$ & $1$ \\
+\hline\end{tabular}
+\end{table}
+
+With $10^8$ vaults and $2^{20}$ online queries, the equal-budget
+certificate reaches one at 80 bits. At 88 and 96 bits it gives
+$0.012066$ and $0.000047226$, respectively. At $2^{32}$ online
+queries even the 88-bit online term alone exceeds $6\cdot2^{-24}$
+before multiplication by $10^8$. The 96-bit equal-budget bound then
+remains below $0.145$. In the fully interactive common-hash experiment
+the cost of simulating the peer windows makes all six bounds one at
+$10^8$ vaults.
+
+\section*{Acknowledgments}
+The author used AI tools to develop the proofs and prepare this paper.
+
+\begin{thebibliography}{5}
+\bibitem{ssp} aster2024. \emph{Search--Pick--Publish with quantum oracle access},
+Sections 2--5 and accompanying exact-arithmetic verifier.
+\bibitem{salted} aster2024. \emph{One salt for a BIP 143 signing window under quantum
+queries}, serialization, side rules and the level-80 application.
+\bibitem{coarse} aster2024. \emph{Coarse-split lock with conservative total admissibility}
+and \emph{Non-canonical sighash invariance and exact mod-$q$ reduction},
+in the full mathematical note.
+\bibitem{code} Espresso Systems. PQSB reference implementations \texttt{p2wsh}, \texttt{p2wsh\_tags},
+\texttt{predicate} and \texttt{ecc}. Scalar cells, group joins, exact DER
+distance tests and secp256k1 verification.
+\bibitem{PrefixTiers} aster2024. \emph{Quantum Search Coverage with Public Scalar
+Prefixes in the 422 Signing Window}. Companion paper, 2026.
+\url{https://github.com/aster2024/pqsb-security-analysis}.
+\end{thebibliography}
+\end{document}

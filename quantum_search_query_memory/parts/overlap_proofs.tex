@@ -1,0 +1,310 @@
+\section{Proofs for overlapping relations}\label{share:proof}
+
+\paragraph{Two estimates for any strategy.}
+Let $v_{sx}$ be the conditional probability given $s$ of succeeding
+at $x$, $v_s=\sum_x v_{sx}$ and $v=\E_q v_s$. Then
+\begin{equation}\label{share:weight}
+ \sum_{x\in X_s}v_{sx}/p_{sx}\le d(2T+1)^2\le4dk .
+\end{equation}
+Replacing advice by $I/d$ loses at most $d$ by positivity of the
+weighted success effect and $\rho_H\preceq I$. For independent
+advice, use the proof of Proposition~\ref{p1:prop:point} with
+components $p_{sx}^{-1/2}G_x Q_x$ on used rows, where $G_x$
+projects onto $A_{sx}$ and $Q_x=I-U_x$ removes the uniform
+direction. The initial norm vanishes. Each address and Fourier
+mask block changes only one component by a commutator of norm
+at most two since $\|G_x U_x\|=\sqrt{p_{sx}}$. After $T$ calls
+the norm is at most $2T$. Restoring the uniform part at output
+costs at most one by orthogonality of output addresses.
+
+By Lemma~\ref{p1:lem:budget} and the proof of
+Proposition~\ref{p1:prop:point} there is a single $f\in\F_P$.
+For any subset of rows outside the first $k$ of task $s$, the
+success there is bounded by $8u_s$ plus
+$8\sum_x\E_y f(x,y)\one_{A_{sx}}(y)$ over that subset.
+For $a_x=p_x$ or $m_x$, set
+\[
+ b_x=\min(a_x,8\sqrt{a_x}\|f_x\|_2,8a_x\|f_x\|_\infty),
+ \qquad e_{sx}=\min(v_{sx},b_x).
+\]
+Apply the subset estimate to all tail rows with excess.
+Since $v_{sx}\le p_{sx}\le a_x$, on each such row both norm
+bounds dominate the corresponding summand. The first $k$ rows
+cost at most $u_s$ by existence. Hence $\sum_x e_{sx}\ge v_s-9u_s$.
+
+\paragraph{Coding shared records.}
+For each $x$ use disjoint value classes $A_{xi}$ of densities
+$\rho_{xi}$ with sum $\rho_x>0$. Assign each a set of tasks
+$F_{xi}$ and a length $\ell_{xi}\in[0,S]$. Given candidate
+probabilities $\theta_x$, write
+\begin{align*}
+ b'_s&=\sum_x\theta_x\sum_{i:s\in F_{xi}} |A_{xi}\cap A_{sx}|/M,
+ & b'&=\E_q b'_s,\\
+ L_s&=\sum_x\theta_x\sum_{i:s\in F_{xi}}(\rho_{xi}+2^{-\ell_{xi}}).
+\end{align*}
+We claim $C\ge c b'/(1+D_2)$ if
+\begin{equation}\label{share:code}
+\begin{gathered}
+ \sum_x\theta_x\le P^2,\qquad \sum_x\theta_x\sqrt{\rho_x}\le P,\qquad
+ \sum_{x,i}\theta_x\rho_{xi}\ell_{xi}\le S,\\
+ \E_q[(b'_s)^2+b'_sL_s/k]\le D_2 b'.
+\end{gathered}
+\end{equation}
+The claim is immediate for $b'=0$. Otherwise choose rows independently
+with public probabilities $\xi\theta_x$ for a small absolute $\xi>0$.
+Abort if the first two budgets on actual rows fail. Conditional on
+one chosen row the failure probability is at most $4\xi$ by Markov,
+since for $P\ge2$ half of each budget remains. For $P=1$ another
+chosen row has probability at most $\xi$. Apply Lemma~\ref{adv:sample}
+to the unions, recording the class upon verification. The guarantee
+$c_0$ applies conditional on any specific hit value since until
+verification the search uses only the hit predicate.
+
+Choose fairly between lengths above $S/2$ and the rest, keeping
+only listed records of that class of lengths, once per row.
+Abort on overflow. Conditional on a row being chosen with a given
+hit value and its length class selected, losing a listed record
+to overflow requires other chosen hits of cost at least $S/2$,
+also for a long record since another long record must occur.
+Their expected cost is at most $\xi S$ before conditioning on
+listing. Thus retention has probability at least
+$((1-4\xi)c_0-2\xi)/2>0$ given selection and the value.
+At $S=0$ overflow is impossible.
+
+Let $J$ be the retained set. Independently draw $d$ public words,
+each with independent bits at $(x,i)$ of means $2^{-\ell_{xi}}$.
+Send the index of the first word covering $J$, using any legal
+index on failure or abort. A word covers $J$ with probability
+at least $2^{-S}$, so a match exists with probability at least
+$1-e^{-1}$. Conditional on matching, the selected bits outside
+$J$ retain their independent laws. The decoder takes the distinct
+chosen rows with a set bit serving $s$. If there are more than
+$k$, sample $k$ uniformly without replacement. Search the resulting
+set for the true predicate by Lemma~\ref{p1:lem:search}, guessing
+arbitrarily on an empty set.
+
+Let $D_s$ count candidates before sampling and $Z_s$ count retained
+records serving $s$ and accepted by it. Set both to zero for the
+analysis on failure. Then
+\[
+ \E Z_s\ge c_2 b'_s,\qquad \E[Z_sD_s]\le b'_s(1+L_s),\qquad
+ \E Z_s^2\le b'_s+(b'_s)^2 .
+\]
+In the product each retained row counts itself at most once.
+Another row with a bit in $J$ requires selection and a real class
+hit. Outside $J$ its bit costs the original bit probability.
+Bounding retention by selection and a real hit gives independence
+across distinct rows for these upper bounds. Sampling preserves
+a hit with probability at least $(1-e^{-1})\min(1,kZ_s/D_s)$
+by the product of miss probabilities. With $0/0=0$, Cauchy--Schwarz
+including the task gives
+\[
+ \E\min(1,kZ_s/D_s)\ge\E\frac{Z_s}{Z_s+D_s/k}
+ \ge\frac{(\E Z_s)^2}{\E[Z_s^2+Z_sD_s/k]}
+ \ge\frac{c_2^2 b'}{2+D_2}.
+\]
+Multiply by the fixed-table search constant and fix public randomness.
+The same proof averages over random public service sets if the last
+condition of \eqref{share:code} includes this randomness.
+
+\begin{proof}[Proof of Theorem~\ref{share:rows}]
+Use the clipping estimate with $a_x=p_x$ and put
+$u_x'=\sum_s q_s e_{sx}/\delta_x$, $W=\sum_x\delta_xu_x'\ge v-9\Psi$.
+Since $u_x'\le b_x$, the two row budgets of $\F_P$ and
+\eqref{share:weight} give
+\[
+ \sum_x u_x'/\sqrt{p_x}\le8P,\qquad \sum_x u_x'/p_x\le8P^2,\qquad
+ \sum_x\Delta_x u_x'/p_x\le8dk .
+\]
+Suppose $W>0$. At each density $p$ with positive contribution
+$w_p=\sum_{p_x=p}\delta_xu_x'$ take a median $\eta_p$ of $\delta_x$
+weighted by $\delta_xu_x'$. On rows with $\delta_x\le\eta_p$,
+select each incident task independently with probability
+$q_s/(2\eta_p)$, once per task at this density. Assign a row to
+its unique selected user if one exists. Conditional on a user
+being selected, conflict has probability at most $1/2$.
+The expected sum of restricted test successes is at least
+$w_p/(8\eta_p)$ and the expected test count at most $1/(2\eta_p)$.
+Use one test per selected task and density, retaining its decoder.
+All assigned addresses are disjoint. One application of
+Lemma~\ref{adv:moment}, followed by averaging, gives for $C_0=4e^4$
+\[
+ \sum_p\frac{\lambda_pw_p}{8C_0\eta_p}\le S\ln2+
+ \sum_p\frac{kp(e^{\lambda_p}-1)}{2\eta_p}.
+\]
+Choose $A=16C_0$ and $0<\epsilon\le e^{-2}$ with
+$A\sqrt\epsilon/(1-2^{-1/2})\le1/4$. Among $kp<\epsilon W$
+discard levels $w_p<A\sqrt{kpW}$, losing at most $W/4$ by
+geometric summation. On remaining sparse levels take
+$\lambda_p=\frac12\ln(W/(kp))\ge1$ and zero elsewhere.
+Each error term is at most half its left term. Hence on those levels
+$\sum_p(w_p/\eta_p)\log(W/(kp))\le32C_0S$.
+Keep only $\delta_x\ge\eta_p$ there, so $\sum u_x'\le w_p/\eta_p$
+per level. Keep all rows at $kp\ge\epsilon W$. On the retained
+set $J$, $3W/8\le Z=\sum_{x\in J}\Delta_xu_x'\le2W$.
+Take $D_1=\max(8,32C_0,2/\epsilon)$ and use
+$z_B=\sum_{x\in B\cap J}u_x'/D_1$, $r=Z/D_1$.
+The dense levels pay zero since $r\le\epsilon W$ and the sparse
+ones satisfy the storage constraint. This proves the upper bound.
+
+Conversely for feasible $r>0$ use the one class $A_x$ serving all
+users, with $\theta_B=z_B/(N_Bp_B)$ and
+$\ell_B=\min(S,\log_+(r/(kp_B)))$. The first three conditions of
+\eqref{share:code} follow from \eqref{share:lp}. Write
+$H_s=\sum_B n_{sB}\theta_Bp_B$, $J_s=\sum_B n_{sB}\theta_B2^{-\ell_B}$.
+Then $b'_s\le H_s$, $L_s=H_s+J_s$ and
+$\alpha r/2\le b'\le\E_q H_s\le r$.
+Since $2^{-\ell_B}\le kp_B/r+1/d$, the dimension constraint gives
+$\E_q J_s\le2k$. The row-count assumption and Minkowski bound the
+two $L^2(q)$ norms by $D_0r,2D_0k$. Thus the last expectation
+in \eqref{share:code} is at most $4D_0^2r$.
+Use $D_2=8D_0^2/\alpha$ and combine with fresh search of success
+$\Omega(\Psi)$, which also covers $r=0$.
+\end{proof}
+
+\paragraph{Disjoint accepted pairs on shared addresses.}
+For the tests in Lemma~\ref{adv:moment}, now require only disjoint
+address--value pairs. If each row's union density is at most $\rho$,
+put $\gamma=\min(1,k\rho)$, $C_3=25e^{16}$. We show
+\begin{equation}\label{share:exp}
+ C_3^{-1}\sum_i\lambda_i e_i\le S\ln2+
+ \sum_i\ln(1+\gamma(e^{\lambda_i}-1)),\qquad\lambda_i\ge0 .
+\end{equation}
+The endpoints $\gamma=0,1$ are immediate. Otherwise let
+$z=(k\rho)^{-1/2}$. Add a blank to each row and swap it with the
+uniform vector $u$ by $B=I-aa^\dagger$, $a=u-\ket\perp$.
+Extend query phases by one and acceptance by zero on the blank,
+then conjugate by the swaps. The initial table becomes all blank.
+
+Let $D_i$ be the diagonal indicator that some basis symbol in
+this new representation is accepted by test $i$. For signs
+$\sigma_i=\pm1$ on any subset put $V=\prod_i z^{\sigma_iD_i}$.
+With all other symbols fixed, $V$ is a scalar times a diagonal
+$W$ equal to one on blanks and unused values. Each other symbol
+can add at most one test. Thus $W$ has entries in $\{1,z,z^{-1}\}$
+and $\|(W^{\pm1}-I)u\|\le(z-1)\sqrt\rho\le1/(T+1)$.
+Expanding $aa^\dagger-(Wa)(W^{-1}a)^\dagger$ gives
+$\|WBW^{-1}\|\le1+4/(T+1)$. Hence an ordinary query or verification
+$BZB$ with diagonal contraction $Z$ costs at most $(1+4/(T+1))^2$
+under conjugation, uniformly in the orthogonal address blocks.
+
+Write $\mathcal W_i$ for a success effect obtained by embedding
+the message, running the purified padded decoder, verifying,
+reversing and projecting onto the initial workspace.
+In a product of $l$ effects mark one verification per distinct
+index in the set $J$ of indices used. Start its sign positive
+and switch it to negative at that verification. Insert
+$V_{\rm after} A V_{\rm before}^{-1}$ for each operation $A$.
+Intermediate factors cancel and the endpoints fix the blank table.
+If another row already witnesses the marked test the sign change
+gives a scalar $z^{-2}$. Otherwise on the support of the original
+local acceptance projection $G_x$, both $W_{\rm after}$ and
+$W_{\rm before}^{-1}$ equal $z^{-1}$.
+Then $\|W_{\rm after}BG_x\|\le z^{-1}+(\sqrt2+1)\sqrt\rho\le4z^{-1}$
+and likewise for $G_xBW_{\rm before}^{-1}$. Splitting $G_x^2$
+shows that either case costs at most $25\gamma$.
+There are at most $(2T+1)l$ ordinary blocks. Thus the norm of
+the product averaged over the same table, obtained by taking
+the blank matrix element, is at most $C_3^l\gamma^{|J|}$.
+Expand the exponential in ordered products. Each trace costs at
+most $d$ times this bound, and independent Bernoulli variables
+of mean $\gamma$ give exactly $\gamma^{|J|}$ for each index string.
+By the maximum eigenvalue bound and Jensen,
+\[
+ e^{\sum_i\lambda_i e_i/C_3}
+ \le\E_H\tr\exp\left(\sum_i\lambda_i\mathcal W_i(H)/C_3\right)
+ \le d\prod_i(1+\gamma(e^{\lambda_i}-1)).
+\]
+Taking logarithms proves \eqref{share:exp}.
+
+\begin{proof}[Proof of Theorem~\ref{share:mass}]
+Averaging the tail estimate and adding the first $k$ rows gives
+$v\le9b+8h\min(P^2\rho,P\sqrt\rho)$ since each useful pair
+has accepting mass $h$. Also $v\le\min(1,np,4dkp)$ by existence
+and \eqref{share:weight}. Select each task independently with
+probability $q_s/(2h)$, possible since $q_s\le h$.
+Assign each pair to its unique selected user when possible.
+Conditional conflict probability is at most $1/2$, so expected
+total test success is at least $Gv/4$ for at most $G/2$ tests
+in expectation. Apply \eqref{share:exp} with common $\lambda$ to obtain
+\[
+ Gv\lambda/(4C_3)\le S\ln2+Gk\rho(e^\lambda-1)/2 .
+\]
+If $v>k\rho$ choose $\lambda=\ln(v/(k\rho))$. For $\lambda\ge4C_3$
+absorption gives $Gv\log(v/(k\rho))\le8C_3 S$.
+Otherwise scaling $v$ down by $e^{4C_3}$ removes the logarithmic
+charge. Thus if $v>18b$ a constant fraction is feasible for $R_+$
+using $h\rho=\delta p$. Smaller $v$ is covered by $b$.
+
+For $kp<r\le U$ choose $\theta=r/(4np)$ on all rows, marking
+the union. Then $N\theta=r/(4\delta p)\le P^2$,
+$N\theta\sqrt\rho=r/(4h\sqrt\rho)\le P$, $N\theta\rho=Gr/4$
+and $b'_s=r/4$. If $Gr\le4$, use one union class serving all users
+at length $\log(r/(kp))\le S$. Then $L_s=Dr/4+k/4\le1+k/4$.
+If $Gr>4$ and $Gr\log(B_*r/(kp))\le4S$, use the exact classes
+$F_x(y)$ at length $\log(B_*r/(kp))\le4S/(Gr)<S$.
+Then $L_s\le n\theta(p+B_*2^{-\ell})=r/4+k/4$, where $\ell$
+is that length. Both choices have total expected charge at most
+$S$ and satisfy \eqref{share:code} with an absolute constant.
+
+Take $r=R_+$. If $r\le kp$ then $r\le b$ and fresh search suffices.
+Otherwise set $a=r/(kp)$. For $a\ge L$,
+$\log(B_*a)\le2\log a\le4\log(a/D)$. For $a<L$ the first
+hypothesis gives $Gr\log(B_*a)\le GkpL\log(L^2)\le2S$.
+In either case the construction applies and $Gr\log a\le2S$,
+so $r/2\le R_*\le r$. Combine with fresh search.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{share:lengths}]
+Fix a feasible solution at length $b$. Use $\theta_x=z_x/m_x$,
+class $A_x^0$ of length $b$, and independently include $s$ among
+its users with probability $y_{sx}/z_x$ (zero for $z_x=0$).
+For $Y_s=\sum_x y_{sx}$ we have
+$\alpha_0Y_s\le\E b'_s\le Y_s$ and
+$\E L_s\le Y_s+2^{-b}\sum_x y_{sx}/m_x\le1+k$.
+By row independence and individual contributions bounded by one
+and two respectively,
+$\E(b'_s)^2\le Y_s^2+Y_s$ and $\E[b'_s L_s]\le Y_s(1+k)+2Y_s$.
+Use \eqref{share:code} with these public choices included in
+the expectation. The first three budgets hold by \eqref{share:length}.
+Optimizing and using fresh search proves the lower estimate.
+
+For $S=0$ use $v_s\le5u_s$ from Theorem~\ref{adv:one}.
+Otherwise clip with $a_x=m_x$. Omit $v_s\le18u_s$ at cost
+$O(\Psi)$. For the other tasks put $w_{sp}=\sum_{p_x=p}e_{sx}$.
+Take $A=64C_0/\ln2$ and $0<\epsilon<1/2$ with
+$A\sqrt\epsilon/(1-2^{-1/2})\le1/8$. At $kp\ge\epsilon v_s$
+use length zero with $y_{sx}=e_{sx}$ on these rows, zero elsewhere,
+and $z_x=b_x$. Since $m_x>p/2$, $\sum_x y_{sx}/m_x\le2k/\epsilon$.
+The preprocessing bounds cost at most eight times their budgets.
+A constant rescaling gives feasibility.
+
+At $kp<\epsilon v_s$ omit $w_{sp}<A\sqrt{kpv_s}$, losing at most
+$v_s/8$ per task by geometric summation. For the rest set
+$t_{sp}=\log(v_s/(kp))>1$ and
+$b=\min(S,2^{\lceil\log t_{sp}\rceil})$. Since $t_{sp}\le m$,
+$b\in\mathcal B$ and $1\le b\le2t_{sp}$.
+For each positive $b$ separately start with $z_x=0$.
+Whenever an assigned pair $(s,p)$ has
+$\sum_{p_x=p}\min(z_x,e_{sx})<w_{sp}/2$, raise $z_x$ to
+$\max(z_x,e_{sx})$ on that level, recording the last strict
+updater at each row. Each update adds more than $w_{sp}/2$ to
+$\sum_x z_x$ and occurs at most once per pair. Thus the sum
+of updated weights is at most $2\sum_x z_x$.
+Assign each positive row to its last updater. These disjoint
+tests have total success at least $\sum_x z_x$. In
+Lemma~\ref{adv:moment} take $\lambda=b\ln2/4$. Since
+$kp(e^\lambda-1)\le\sqrt{kpv_s}\le w_{sp}/A$,
+\[
+ \frac{b\ln2}{4C_0}\sum_x z_x\le S\ln2+\frac2A\sum_x z_x,
+ \qquad b\sum_x z_x\le8C_0 S .
+\]
+Use $y_{sx}=\min(z_x,e_{sx})$ on assigned levels and zero elsewhere.
+At least half the weight survives. If $b<S$, then
+$m_x>p/2\ge v_s/(2k2^b)$ so $\sum_x y_{sx}/m_x\le2k2^b$.
+If $b=S$, \eqref{share:weight} bounds this by $4k2^b$.
+Also $z_x\le b_x$, so dividing by $8C_0$ gives feasibility.
+Each retained task started with clipped mass at least $v_s/2$.
+Averaging the surviving constant fraction and summing over lengths
+proves the upper bound. There are $O(\log(2+\min(S,m)))$ lengths.
+\end{proof}

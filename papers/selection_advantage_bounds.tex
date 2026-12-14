@@ -1,0 +1,1760 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,url}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{frontlemma}{Lemma}
+\renewcommand{\thefrontlemma}{A}
+\newcommand{\F}{\mathbb F_q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\log_2}
+\newcommand{\op}[1]{\texttt{#1}}
+\newcommand{\Img}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{2em}
+\title{Selection advantage in witness-v0 Script\\
+\large Replay from one disclosure, conditional suffixes and shared ECDSA checks}
+\author{aster2024\\{\small\url{https://github.com/aster2024}}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A signer searches a pool of private openings for a witness. For each possible
+disclosure of one witness, we consider the optimal replay success probability
+on a fresh transaction.
+In the fixed-setup fresh-trial game with a discrete-log oracle, we bound the
+ratio of the signer's success probability to this optimum averaged over the
+honest disclosure distribution conditioned on release. We construct a new
+witness from the disclosed bytes.
+Counting the possible orders of the openings and the possible sets of
+disclosed bytes gives two bounds. Their minimum gives $\bits(77)_9=55.700290\ldots$
+bits for a single pool with separate eleven-operation distance gates and arithmetic
+pin checks. The join instructions in the companion compiler give
+$\bits(113)_8=54.195768\ldots$ bits across its layouts. Both bounds allow wallet
+filtering and nonuniform choices.
+
+For unanchored ECDSA checks whose byte guards, digest relations and selection rules
+preserve reflection at fixed disclosure, acceptance of a digest vector implies acceptance of its
+reflection. This excludes the single translated sum window in the finite-field
+enumeration. Sharing an opening check at each vertex of the proposed three-edge
+graphs forces independent opening scalars to agree up to sign. We also bound
+selection with public conditional suffixes and with shared verification instructions.
+For unrestricted Script we give an exact trace decomposition and counterexamples
+to an unconditional reduction to linear equations.
+\end{abstract}
+
+\section*{Realizability of the three finite-field candidates}
+In the construction of Espresso Systems~\cite{espresso}, an opening is the whole byte string
+$\Sigma_i=\mathrm{DER}(r,s_i)\Vert\mathtt{01}$, authenticated against a pool
+literal. Write $q$ for the odd prime group order, $B$ for its generator and
+$W=\{-w,\ldots,w\}\subsetneq\F$ for a nonempty proper interval.
+The accompanying small-prime-field enumeration assigns each pair of
+distinct entries a single window $\Delta\in s_i+s_j+W$. Charging twelve
+body operations per pair gives $57.0173$ bits with free reassignment and
+$71.0001$ bits with ideal pairing. The $59.3946$-bit tree and $61.6061$-bit triangle use three
+independent openings and one check of each class per vertex. All four disclosure
+counts use the enumeration's honest mass averaged over pools and its replay
+mass maximized over reachable pools and disclosures.
+Lemma~\ref{realize} proves that the three proposed gate replacements are
+unrealizable at their stated prices.
+Section~1 defines the fixed-setup game used for our Script bounds.
+
+\begin{frontlemma}[Free keys and the cost of shared checks]\label{realize}
+Consider a finite system of positive ECDSA checks. A row at digest $z_a$,
+with signature wire $i$ and key wire $j$, reads
+\[
+ z_a+r_i d_j=k_e s_i,\qquad k_e\in K(r_i),\qquad d_j\ne0 .
+\]
+Fixing all signature bytes and lift choices, put
+$u_e=(k_e s_i-z_a)/r_i$. For \emph{any} topology, existence of free keys
+for the verification rows is equivalent to all $u_e$ in each key class
+having the same nonzero value.
+For a free signature take the union over its allowed \emph{whole} encodings,
+and enforce the same bytes at every use. Evaluate the remaining byte guards
+on the recovered keys and intersect with the prescribed digest relations.
+
+For the unanchored gate interface of the enumeration, suppose free keys may
+all be negated together. Guards on their encodings permit that operation
+(as do compression, length and equality between keys). All other gate
+guards concern unchanged bytes, lengths, or the outcomes of these rows.
+Require negation-invariant public selection. For each executable choice,
+the reflected rows must be selectable under the same disclosure when all
+digests, key logs and lifts are negated. A selection rule fixed on
+reflection-invariant data suffices. The enumerator's unordered-sum candidate
+meets this hypothesis because the same pair of distinct pool indices is
+available at either sign of the digest difference.
+Digest slots are fresh field labels, with homogeneous linear
+identifications such as equal slots or equal differences. Then every
+per-disclosure feasible digest set is invariant under $z\mapsto-z$.
+Consequently no such topology realizes the enumerator's single translated
+window for general independent openings, at twelve operations or at any
+other price. An eleven-operation literal rectangle plus a single scalar
+\op{ADD} on the two authenticated strings also fails at numeric decoding.
+
+For the proposed shared rectangles, give every edge an independent opening
+with common $r$, fixed type and $K(r)=\{\pm\kappa\}$. At a common opening
+endpoint an equality of $(r,z,d)$ forces the two incident opening scalars
+to agree up to sign. A connected three-edge path, star or triangle sharing
+one opening check at each vertex uses at most two distinct canonical opening
+byte strings, hence at most two pool indices whenever the committed pool
+values are pairwise distinct. In particular the enumerator's 29- and 26-operation bodies
+with both check classes shared cannot implement those independent-edge gates.
+\end{frontlemma}
+\begin{proof}
+On each key wire any one passing row uniquely specifies $d_j=u_e$.
+Substitution in the remaining rows proves both directions, including the
+nonzero test. Two unconstrained wire names may happen to take the same
+value. If the program requires distinct keys, intersect with that guard.
+Changing the signs of every digest, key log and lift preserves every row
+with the original signature bytes. Indeed $x(-k_e B)=x(k_e B)$, even
+when $K(r_i)$ has four elements. Equality of concrete keys and of repeated
+verification triples survives. Nonidentity and compression survive as well.
+Reapplying the involution gives equality of the reflected feasible sets.
+An independent ordinary cosignature that is always completable imposes no
+condition on this projection.
+
+For $c=s_i+s_j\ne0$, the reflection of $c+W$ is $-c+W$. Equality of the
+two windows would make $W$ invariant under translation by $2c$. That
+translation generates the additive prime field, contradicting
+$0<|W|<q$. This also covers $w=0$. More quantitatively, if a decoder on a
+uniform digest vector covers \emph{every} point of the intended window,
+the sign transformation gives a decoder on its reflection in the same
+field game. With a surjective linear difference $\Delta$, the replay mass
+for those held openings is at least
+$|(c+W)\cup(-c+W)|/q$ when the decoder can try both within budget.
+For disjoint windows this is $2|W|/q$. For example at $q=17,w=1,c=7$
+the two windows contain six residues. Feasibility symmetry alone gives
+no numerical ceiling on the ratio for a different, signed-window gate.
+
+The literal block below uses one full DER opening at both of its opening
+checks. An extra \op{ADD} consumes two signed-magnitude Script numbers of
+at most four bytes each. Even the shortest passing DER signature with its
+type occupies nine bytes. The block has 11 counted opcodes and 15 bytes at
+the supplied limits; inserting \op{ADD} yields 12 and 16, and the proposed
+operation aborts on the two strings even if they have already been placed
+on top. A number produced from small witness limbs has no authenticated
+link to a DER scalar in this template. A separate witness signature called
+the sum leaves the rectangle independent of the two scalars unless the
+program binds them to it. The virtual operation has no v0 serialization
+and no witness-item convention that supplies that binding.
+For instance, starting with five body arguments
+$(T,A,B',\Sigma_i,\Sigma_j)$, the attempted prefix \op{ADD SWAP} would
+put a result in the literal block's opening slot. With the block it
+occupies 13 counted operations and 17 bytes. Its first instruction fails.
+
+At a shared opening endpoint $k_e s_i=z+rd=k_f s_j$. Propagating along
+adjacent edges puts every $s_i$ in one two-element set $\{s,-s\}$.
+Strict DER and the fixed type give at most two distinct opening strings
+and thus at most two distinct commitment values. Physical reuse of the very
+same verification triple requires identical signature bytes as well.
+With opposite endpoint signs, the vertex signs must alternate along each
+edge. A triangle would give $s=-s$ in odd characteristic.
+\end{proof}
+
+\paragraph{Two checks under one key.}
+The equation obtained by eliminating the key depends on which signatures
+are committed. For two committed rows with independent lifts at
+$z_0,z_1$, the surviving equation is
+$z_1-z_0=k_j s_j-k_i s_i$ for common $r$, with
+$k_i s_i\ne z_0$. With lifts $\{\pm\kappa\}$, the normalized difference
+can be any admissible signed sum or difference. On one chosen lift fibre
+it can equal $s_i+s_j$. Consensus takes the union of the fibres.
+For $(s_i,s_j)=(2,5)$ and $\kappa=r=1$ over $\mathbb F_{17}$ the four
+differences are $3,7,10,14$. Exactly $64/289$ full digest pairs pass with
+the stated assignment and a shared nonzero key; each difference loses one
+base digest to the zero-key guard. Independent keys give $289/289$ since
+each row has two distinct key candidates. The common-key equality body
+on the bottom-first stack $(\Sigma_j,P,\Sigma_i)$ is
+\op{OVER CHECKSIGVERIFY CODESEPARATOR CHECKSIGVERIFY}.
+It costs four operations, four bytes and three arguments. With two keys and
+the two signature/key pairs supplied in reverse execution order the body
+has three operations, three bytes and four arguments. Append \op{1}
+(one byte, zero counted operations) to end either standalone check.
+These counts exclude the preceding authentication step.
+
+If the second signature is a free short $(x,t)$, the two rows under one
+key instead give $x z_0-r z_1=x k_i s_i-r u t$, $u\in K(x)$.
+Its short \emph{total} DER length prices $x$ and $t$ jointly. Fixing a
+nonce of the signer's choice removes the other choices from this union.
+Conversely a free nonce is a full-field variable only if the guards and
+the curve relation permit the required choice. In a linear relaxation
+$A b=y$ of unrestricted nuisance variables $b$, the exact test is
+$\lambda^\top y=0$ for each $\lambda$ with $\lambda^\top A=0$.
+A column supported on one residual with nonzero coefficient removes that
+row on projection. A nonzero-only variable can remove one possible value
+from its image; a shared variable can leave a difference of rows. In
+particular a sole unrestricted shift makes membership in any nonempty
+window automatic for honest and replay trials. This last assertion concerns
+the full-field relaxation. The exact ECDSA test uses $K(x)$ and the byte guards.
+
+One can also put $\Sigma_i$ and $\Sigma_j$ on the two long sides of a
+single crossed rectangle. Write $D=z_0-z_1$. On the intended common-$r$
+fibre the short checks require $D+k_i s_i=u t$ and
+$-D+k_j s_j=v t$. For $v=-u$ this forces $k_i s_i=-k_j s_j$.
+For $v=u$ it forces both $2D=k_j s_j-k_i s_i$ and
+$2u t=k_i s_i+k_j s_j$. The width guard on $t$ then filters the opening
+pair itself. It gives no window of that width about the endpoint center.
+These alternatives exhaust the two-lift fibre. The earlier elimination
+criterion covers the other possible first components of the short signature.
+The pool serializer below gives this split rectangle 33 operations,
+217 bytes and seven arguments for $N=8$.
+
+An exact small-curve check keeps the nonce/first-component relation.
+On $y^2=x^3+2x+2$ over $\mathbb F_{17}$, the point $(5,1)$ has order 19.
+Use opening first scalar 5, second scalars 2 and 5, and the short-scalar
+guard $t\in\{1,2\}$. For this fixed assignment, among the $19^2=361$
+digest pairs, none pass with short first scalar 5. Allowing every legal
+short first scalar gives 146 passing pairs. The ideal radius-one window
+$D\in 7+W$ contains 57 pairs, of which exactly 22 also pass the rectangle.
+The verifier obtains the same sets by point verification with all nonzero
+keys and by eliminating each key over its actual lift set. Here the short
+guard specifies two scalar values in the toy group.
+
+\paragraph{The middle digest in a chain.}
+For opening $i$ on $(z_0,z_1)$ and $j$ on $(z_1,z_2)$ list the four
+numerators of the key test in occurrence order:
+\[
+ e_0\kappa s_i-z_0,\quad e_1\kappa s_i-z_1,\quad
+ f_1\kappa s_j-z_1,\quad f_2\kappa s_j-z_2,\qquad e_\ell,f_\ell=\pm1 .
+\]
+After division by the common $r$, equate entries in each block of an
+arbitrary partition and exclude zero. This lists all 15 key identifications.
+Sharing the middle key identifies the signed openings. With four independent
+keys the rows impose no restriction on the digests. Sharing just the outside
+key preserves the signed endpoint difference; the two middle keys can then
+be completed independently. With one key for each local edge there are
+two conditions, $z_1-z_0=(e_1-e_0)\kappa s_i$ and
+$z_2-z_1=(f_2-f_1)\kappa s_j$, with their individual nonzero guards.
+Their sum discards the test on the \emph{given} $z_1$. If the differences
+are themselves identical, substitute $z_2=2z_1-z_0$ in both conditions.
+For $q=7$, $\kappa=1$ and openings $1,2$, the only common difference
+is zero, and all seven constant triples pass the nonzero-key guards.
+For two oriented local window predicates the residuals instead add:
+the endpoint residual belongs to $W+W$ and both tests at the given middle
+digest must still hold. Equating the residuals adds a further linear
+condition. Neither operation yields the enumerator's single $W$ test.
+If $z_1$ is replaced by a freely assignable intermediate, project it;
+this changes the experiment. The partition rule covers crosswise and
+multiple identifications. When the first components differ, each row $e$
+using opening $i$ at $z_a$ contributes $(k_e s_i-z_a)/r_i$ to its key
+block, with $k_e\in K(r_i)$.
+
+\paragraph{Bytecode and witness accounting for a general wiring.}
+A physical verification consumes one signature, one key and the current
+digest context. In the enumerator's shared price $2v+(v-1)+6e$ the terms
+are two checks per vertex, separators, and six stack/length operations
+per edge. For three edges, retaining two separate opening rows per edge
+already replaces $v$ by six in the first class. With all other charges held
+fixed this changes $29$ to $31$ on a tree and $26$ to $29$ on a triangle.
+Equality of $z$ by itself saves no physical check. These subtotals still
+assume the short checks and stack moves can be shared as charged.
+
+The verifier serializes each wiring of the rows as a v0 program.
+Let $h$ count opening wires, $t$ the distinct
+short signature wires, $K$ the distinct key wires, $m=h+t+K$, $u$ the
+distinct positive triples, and $v$ the number of digest contexts. Group
+checks in context order, with one executed separator between adjacent
+groups and type ALL throughout. Prior to the script, the witness consists,
+bottom first, of the $h$ openings, $t$ short signatures, $K$ compressed
+keys, then the $h$ selection depths in reverse consumption order.
+The script itself is its last, separate witness item. Write $L(x)$ for
+the byte size of the minimal Script instruction pushing number $x$.
+The complete test program has one variable pool, no tags and no cosignature.
+\begin{enumerate}
+\item Push the $N$ pool literals in reverse order, 21 bytes each. To
+select opening $i$ (zero based), with $n=N-i$ live literals, emit
+\op{<n> ROLL ROLL <a> PICK HASH160 EQUALVERIFY} with
+$a=n+h-i-1+m-1-i$. This costs five counted operations and $5+L(n)+L(a)$
+bytes. Remove the $N-h$ remaining entries in pairs and a possible singleton.
+\item For each short signature with base stack depth $b$, emit
+\op{<b> PICK SIZE <59> EQUALVERIFY DROP}, four operations and
+$4+L(b)+L(59)$ bytes. For each distinct triple emit
+\op{<bS> PICK <bP+1> PICK CHECKSIGVERIFY}; the two depths are measured
+on the base stack before the copies. This costs three operations and
+$3+L(b_S)+L(b_P+1)$ bytes. Each separator costs one operation and one byte.
+\item Drop the $m$ original operands in pairs and a possible singleton,
+then push \op{1}. Each drop is one byte and one counted operation, and
+the final push costs one byte. Thus the operation count is
+\[
+ 5h+\lceil(N-h)/2\rceil+4t+3u+(v-1)+\lceil m/2\rceil .
+\]
+\end{enumerate}
+These instructions specify every script byte given the literals and wiring.
+There are $h+m$ arguments, plus the script. If $C(x)$ is the CompactSize
+prefix length and $\mathcal A$ the argument list just specified, the exact
+serialized witness length is $C(h+m+1)+C(|S|)+|S|+
+\sum_{a\in\mathcal A}(C(|a|)+|a|)$. Each key is 33 bytes, each short
+signature here 59 bytes, and each index is its minimal signed-magnitude
+encoding (zero is empty). Opening lengths are those of the actual DER strings
+including type. This formula also counts the prefix of a script over 252 bytes.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr rrr@{}}\toprule
+&\multicolumn{3}{c}{Separate endpoint keys and shorts}
+&\multicolumn{3}{c}{One key per vertex, one short}\\
+Eight-entry pool & Ops & Bytes & Args & Ops & Bytes & Args\\\midrule
+Two-edge chain &51&246&10&46&238&8\\
+Three-edge path &75&285&15&65&268&11\\
+Three-edge star &75&285&15&65&268&11\\
+Triangle &74&284&15&64&266&10\\\bottomrule
+\end{tabular}
+\end{center}
+At each edge the two short rows use the opposite endpoint keys. Even a
+common short signature can require different physical triples. The table
+counts the emitted and parsed programs including pool, cleanup and final
+truth value. Some wirings have empty support for independent openings.
+For the opening-only three-vertex chain, let $K=1,2,3,4$ be the number
+of key classes in any of its 15 partitions. The four counts
+(ops, bytes, arguments) are respectively $(29,210,5)$, $(29,210,6)$,
+$(30,211,7)$ and $(30,211,8)$ for distinct digest contexts.
+These counts describe the serialization above.
+For the virtual field instruction and the inconsistent independent-vertex
+merger there is no implementing byte string or witness stack to count at
+the proposed prices.
+
+Over $\mathbb F_7$ the verifier compares direct nonzero-key enumeration
+with eliminations on every full digest vector, using the fixed openings
+$1,2$ or $1,2,3$, lifts $\{\pm1\}$ and short scalar choices in $\{1,2\}$.
+It visits every partition of the four or six endpoint key occurrences,
+every partition of the edge shorts, and the opening-only variant. This
+gives 45 chain wirings and 1,218 each for the three-edge path, star and
+triangle. Allowing all identifications of digest contexts gives respectively
+225, 18,270, 18,270 and 6,090 labelled wiring configurations. The verifier reads back
+every one, checking the opening lookups, the actual operands at each
+verification and the final stack. Equality of two \emph{values} at distinct
+contexts is already included in the full digest-vector test. These stack
+readbacks use symbolic operands. The algebraic criterion allows any number
+of rows.
+Under the enumerator's separate ideal sum rule we independently recover
+$\theta=56955/83521$, worst $\alpha=3/17$ and $\theta/\alpha=18985/4913$
+at $p=17,w=1$ over all $17^4$ labelled pools. Those probabilities belong
+to the ideal predicate. The reflection proof concerns the union of actual
+lift choices in the stated interface. A guard that authenticates an
+oriented key, a different commitment encoding, or an arbitrary Script
+circuit requires its own analysis. For instance, with a key on top,
+\op{DUP HASH160 <20-byte literal> EQUALVERIFY} retains the key and costs
+three operations and 24 bytes. A literal for the oriented key can
+distinguish its negation. Such an anchor changes the free-key hypothesis.
+Theorem~\ref{b5} specifies how the
+exclusions enter the resource bound.
+
+\section{What one trial measures}
+Fix the lock, honest setup (including its private material), spent output, input
+index, and admissible transaction templates. The adversary observes one successful
+honest witness. A forgery spends the same output with a different message,
+for example a different payment. A change to the witness alone does not count.
+One trial tests one new transaction candidate. Let $\theta>0$ be the honest probability
+of releasing a witness and $Y$ its transcript conditioned on release. With one fresh
+target candidate, write $\alpha_y$ for optimal success after disclosure $y$.
+Strategies have public algorithms and the disclosed bytes, with no auxiliary
+input containing unopened secrets. We use
+\[
+ \alpha=\E_Y\alpha_Y,\qquad G=\bits(\theta/\alpha).
+\]
+Our lower bounds on $\alpha$ also hold for the best single uniform strategy over
+transcripts: each replay decoder is such a strategy.
+A uniform upper envelope $\alpha_{\rm pub}$ valid for every released witness, as used
+for the forgery target in the source paper~\cite{espresso}, also satisfies our bounds
+on $\bits(\theta/\alpha_{\rm pub})$ if it bounds the same game. A particular rare
+transcript can behave differently. A proof of a forgery target from an \emph{upper}
+bound on $\alpha$ does not supply the lower bound on $\alpha$ needed here.
+
+For the numerical applications a fresh trial supplies a joint challenge with the same
+law for honest and target trials, independent of the earlier disclosure given setup.
+Equal law refers to the puzzle inputs and eligibility guards after identification of
+the two templates. Transaction-specific public fields are reinserted on the appropriate
+side. For example, in the fresh-label game take a new canonical digest vector for each
+payment and nonce, fix the same locktime eligibility, and make the ordinary cosignature
+on the actual new payment. Components of a vector may be correlated. A complete
+candidate can be a table read adaptively. We count candidates in $G$ and in the work
+lemma; each primitive-oracle evaluation is charged separately for a query-cost
+comparison. These choices distinguish searching witness paths on one transaction
+from keeping part of one transaction and resampling other transactions.
+
+\section{Consensus semantics and the hash model}
+\paragraph{Execution.}
+Use an otherwise valid spending transaction, its UTXO data and activated
+witness-v0 rules~\cite{b141,core}. For native P2WSH the output program is
+\op{00 20} followed by a 32-byte digest, and the input scriptSig is empty.
+For P2SH-wrapped P2WSH first verify P2SH and require scriptSig to be exactly the
+push of the witness program. The witness ends with a byte string $S$ of length at
+most 10,000, with $\mathrm{SHA256}(S)$ equal to the program. Its preceding items,
+each at most 520 bytes, initialize the main stack in order with the last argument
+on top. The alternate stack starts empty. The 520-byte argument limit excludes $S$.
+
+The machine state is the byte program counter, main and alternate byte-string stacks,
+conditional-execution stack, opcode counter, and offset $\ell$ immediately after the
+last \emph{executed} \op{CODESEPARATOR}, initially zero. Take the ordinary v0
+\op{EvalScript} transition for each decoded opcode, with the following interfaces to
+the environment. Malformed pushes, oversize push payloads and disabled opcode errors
+are checked at their interpreter positions, including unexecuted arms as in Core.
+Every parsed opcode greater than \op{OP\_16} costs one, even in an inactive arm.
+An executed \op{CHECKMULTISIG} or its VERIFY form also charges its decoded key count
+($0$ through $20$). The limit is 201. Execute control delimiters under v0 nesting
+rules. An active \op{IF}/\op{NOTIF} consumes a value using \op{CastToBool};
+empty, zero and negative zero are false. A skipped separator leaves $\ell$ alone.
+After opcode steps the combined main and alternate stack size is bounded by 1,000.
+At successful termination the conditional-execution stack is empty and the \emph{main} stack has
+exactly one truthy element. This witness-program clean-stack check is consensus.
+The final alternate stack has no separate emptiness requirement.
+
+Stack moves copy, remove, or permute whole byte strings. \op{PICK}/\op{ROLL}
+decode a depth, pop it, and copy/move the item at that depth, failing on a bad
+depth. Byte equality compares lengths and bytes. Ordinary arithmetic decodes
+little-endian signed-magnitude Script numbers of at most four bytes; results are
+re-encoded, and a later numeric use can fail on result width. Boolean, comparison,
+size, hashing and stack rules retain their standard v0 meanings. \op{VERIFY} aborts
+on false. For other opcodes use the deterministic consensus interpreter transition
+itself~\cite{core}, including failure of disabled operations. The abstraction changes
+its hash functions and the adversary's computational resources only.
+
+\paragraph{Locktime and sequence.}
+\op{CLTV} peeks at a nonnegative Script number of at most five bytes. Its type
+(height below $500\,000\,000$, timestamp otherwise) must match transaction locktime,
+its value must be at most that locktime, and this input's sequence must differ
+from $\mathtt{ffffffff}$. \op{CSV} peeks at a nonnegative number of at most five
+bytes. A set disable bit (bit 31) in the operand makes this check succeed as a NOP.
+Otherwise require transaction version at least two under the BIP~112 version test,
+the input sequence disable bit clear, matching bit 22 (time versus blocks), and
+operand low 16 bits at most the sequence low 16 bits. Other reserved bits are
+masked for the comparison. Neither instruction pops the operand. Block-level
+finality and BIP~68 relative age are part of the external transaction environment.
+Both Script tests read actual transaction fields even if there are no signatures.
+
+\paragraph{Digest.}
+Let $v\in\{0,\ldots,255\}$ be the last byte of the supplied nonempty ECDSA
+signature, $m=v\bmod32$, and $a$ its bit~7. Let $D(x)=H_{256}(H_{256}(x))$
+with $H_{256}$ standing for SHA-256; let $\mathbf0$ be 32 zero bytes. With
+serialized outpoints $o_j$, sequences $u_j$, outputs $O_j$ and input $i$, put
+\[
+\begin{split}
+ P&=\begin{cases}\mathbf0&a=1,\\D(\Vert_j o_j)&a=0,\end{cases}\\
+ U&=\begin{cases}\mathbf0&a=1\text{ or }m\in\{2,3\},\\D(\Vert_j u_j)&\text{otherwise},\end{cases}\\
+ V&=\begin{cases}\mathbf0&m=2\text{ or }(m=3,\ i\ge n_{\rm out}),\\
+ D(O_i)&m=3,\ i<n_{\rm out},\\D(\Vert_j O_j)&m\notin\{2,3\}.\end{cases}
+\end{split}
+\]
+The BIP~143 preimage concatenates these fields in order~\cite{b143}:
+\[
+\begin{gathered}
+ \mathrm{LE32}(\mathrm{version}),\ P,\ U,\ o_i,\ 
+ \mathrm{CompactSize}(|S[\ell:]|)\Vert S[\ell:],\\
+ \mathrm{LE64}(\mathrm{spentAmount}_i),\ u_i,\ V,\ 
+ \mathrm{LE32}(\mathrm{locktime}),\ \mathrm{LE32}(v).
+\end{gathered}
+\]
+Outpoints are transaction hashes in wire order plus LE32 indices, $u_j$ are LE32,
+and each output contains its LE64 value and length-prefixed scriptPubKey.
+The scalar $z$ is the big-endian integer of $D(\mathrm{preimage})$ reduced modulo
+the secp256k1 group order $q$. The suffix retains every remaining byte, including
+later separators and inactive branches. There is no signature deletion.
+An out-of-range SINGLE uses the zero \emph{output component}; the preimage is
+still hashed. The six standard bytes are \op{01,02,03,81,82,83} for
+ALL, NONE, SINGLE with or without ANYONECANPAY. Every other byte follows the
+formulas, including zero; unused bits still occur in the final four bytes.
+
+\paragraph{Signature interface.}
+For a nonempty signature enforce BIP~66 strict DER (9--73 bytes including type,
+minimally padded nonnegative DER integers; zero and out-of-range scalars cannot
+verify). An empty signature can yield false. Distinguish an encoding abort from
+a false verification. Decode the supplied public key using consensus point parsing.
+For a valid nonidentity key $P=dB$ with generator $B$ and $1\le r,s<q$, verification
+is exactly
+\[
+ Q=s^{-1}(z B+rP)\ne 0,\qquad x(Q)\bmod q=r.
+\]
+The VERIFY variant requires success. The boolean variant exposes its result on the
+stack. For multisig, read the key and signature counts and lists, subject to
+$0\le n_{\rm sig}\le n_{\rm key}\le20$, and consume the historical dummy
+(required empty by NULLDUMMY). Match signatures to keys in the interpreter's ordered
+subsequence scan, including early failure when too few keys remain. Apply encoding
+checks to the pairs actually examined, with each signature's own byte and the
+current suffix. Whole-transaction weight and block sigop-cost rules also apply.
+
+\paragraph{Policy.}
+Standard P2WSH relay additionally limits $S$ to 3,600 bytes and the witness to
+100 arguments \emph{before} $S$, at most 80 bytes apiece. Standard flags also
+constrain type bytes, high-$s$, v0 key compression, minimal pushes and numeric
+encodings, MINIMALIF and NULLFAIL~\cite{core}. The adversary may use a consensus-valid
+nonstandard witness in the consensus game. The 3,600-byte budget in our results is
+a design restriction on the locking script.
+
+\paragraph{Oracles and freshness.}
+Use independent classical random functions for SHA-256, RIPEMD-160 and SHA-1 with
+their actual output widths. \op{HASH160} composes RIPEMD-160 with SHA-256 and
+\op{HASH256} uses $D$. P2WSH, BIP~143, Script and both parties use the same
+primitive tables. Count calls to their components, including preprocessing if
+work is measured from setup. An unrestricted discrete-log oracle returns the
+scalar of every valid group point. It permits signing any digest under any valid
+key, subject to verification, byte, resource and sharing constraints.
+
+Actual BIP~143 gives a joint distribution with aliases: identical preimages yield
+one value, hash-chain inputs may reoccur, and scalar reduction has its actual
+distribution. The exact trace results hold for every oracle table. The fresh-label
+applications need the equal-law experiment of Section~1. Distinct suffix/type
+serializations on a single candidate follow from the length and type fields.
+Independence across payments takes an additional argument: NONE may omit the only
+changed output, while SINGLE with ANYONECANPAY can preserve an input/output pair
+when it moves. Even for ALL the shared inner/outer SHA-256 table must be respected.
+The transfer inequality below applies when comparing a fresh-label experiment
+to a concrete transaction sampler.
+
+\section{An exact trace and its linear part}
+For $0<r<q$ define the lift set
+\[
+ K(r)=\{\log_B Q:\ Q\ne0,\ x(Q)\bmod q=r\}.
+\]
+It contains at most four scalars: coordinates $r$ and $r+q$ below the field
+prime can each have two square roots. For the published opening $R=2^{-1}B$,
+$r=x(R)\bmod q$, the construction has just the two lifts $\pm2^{-1}$~\cite{espresso}.
+
+\begin{lem}[Guarded trace decomposition]\label{trace}
+Fix an instruction and stack-routing trace, its branch decisions, and its sequence
+of signature comparison outcomes. An accepting run exists on this trace exactly
+when the following constraints have a simultaneous solution:
+(1) the deterministic byte, number, branch, locktime, encoding and resource
+transitions described above, including each hash edge $u=H(x)$ and its consumers;
+(2) for each well-formed successful comparison a lift $k\in K(r)$ satisfying
+\[
+                         z+r d=k s .                                      \tag{1}
+\]
+and (3) for each required false comparison the actual v0 failure condition.
+For valid key and in-range scalars the latter condition is
+$z+r d\ne k s$ for \emph{every} $k\in K(r)$.
+\end{lem}
+\begin{proof}
+Label each stack cell by its defining instruction or input. Copies reuse that
+label. Run the deterministic transitions in program order, constrain each
+guard to the specified outcome and intern digest inputs by their full bytes.
+For a true check, the verification point supplies the lift in (1). Conversely,
+(1) makes its verification point $kB$, which is nonzero and has the required
+coordinate. Complement this test after the encoding checks for a false outcome.
+The ordered multisig comparisons use the same argument at every step. Induction
+reconstructs the intermediate stacks and offset, hence the final stack check.
+Taking the union over consistent traces handles adaptive routing.
+\end{proof}
+
+\begin{cor}[Linear normal form on a fixed fibre]\label{lnf}
+Suppose the byte program, apart from its ECDSA checks, uses (i) openings of
+specified hash commitments or prescribed chains, (ii) size, range and encoding
+guards, and (iii) equality and stack routing. Fix locktime/sequence eligibility,
+any public index computation or pin schedule and its feasible routing. Require
+positive verification leaves (or explicitly retain any false-leaf guards).
+Fix each type byte and suffix, each first scalar $r$ and each verification lift.
+Treat shared digest, signature and key variables consistently. The positive
+ECDSA equations are a single affine system over $\F$ in the digest scalars,
+second signature scalars and key logs. It is intersected with the three families
+of byte constraints and their decoding maps. Variables unrestricted on all of
+$\F$ can be projected out by ordinary linear elimination. A restricted variable's
+admissible domain must travel with the projection.
+\end{cor}
+\begin{proof}
+In each row of (1) the coefficients of $(z,d,s)$ are $(1,r,-k)$.
+Duplicated bytes use the same parse, while the verification points of two uses
+of the same signature can differ. All remaining operations are the stated
+guards by hypothesis. Solvability of $Ax=b$ for unrestricted $x$ is
+$b\in\Img A$. This argument applies on each specified fibre, including fibres
+reached by a choice made after reading digests.
+\end{proof}
+
+Binding is needed when identifying \emph{all} admissible openings with
+authentic key-generation strings. For the upper bound on $G$ we use authentic
+revealed strings, so extra openings can only help. Pin depths may use arithmetic
+and need their public feasibility test before Corollary~\ref{lnf}. A commitment
+to the entire opening fixes its trailing byte. For a free signature its type,
+$r$ and lifts are union indices. Forcing the type to ALL or equating recovery
+signs from different checks would change the accepted set.
+
+\begin{prop}[Obstructions to the unrestricted normal form]\label{obstruct}
+A predicate of the witness bytes alone cannot characterize every accepting
+witness-v0 trace across transaction environments. Even with a digest supplied
+as a field input, some fixed-byte traces have an acceptance set that is not
+the projection of a pure conjunction of affine equations over $\F$. Here
+every auxiliary field variable is unrestricted. The projection claim excludes
+newly introduced range-guarded auxiliary variables.
+\end{prop}
+\begin{proof}
+The script \op{1 CLTV DROP 1} on an empty argument stack distinguishes
+transactions with locktimes 0 and 1, with a nonfinal sequence and a sufficiently late
+block. The two runs have identical witness and program bytes, so every predicate
+of those bytes alone agrees on them. A numeric example is
+\op{ADD 7 NUMEQUAL}: single-byte unequal inputs $(2,5)$ and $(2,4)$ have
+identical length and equality patterns relative to the literal, and different
+results. Its numeric data relation must be enforced.
+
+For a signature-only example fix a literal valid $\Sigma=(r,s,v)$ with the
+two-lift $r$ above and a fixed valid $P$. Use
+\op{<Sigma> <P> CHECKSIG NOT}. At consensus both successes and failures with
+well-formed bytes return a boolean. As a predicate of its digest the acceptance
+set is $\F\setminus\{c_1,c_2\}$, where $c_1,c_2$ are the distinct values
+$ks-rd$ for $k=\pm2^{-1}$ and $s\ne0$. A projection of a conjunction of
+affine equations in unrestricted field variables is empty or affine. On a line
+its size is therefore $0,1$ or $q$, whereas this set has $q-2$ elements.
+Allowing range-guarded auxiliaries gives the exact description
+$a=z-c_1,\ b=z-c_2,\ a,b\in\F^\times$. This is the domain qualification
+in Corollary~\ref{lnf}. The signature example uses consensus flags;
+standard NULLFAIL would abort the failing check. Finally a variable $r$ gives
+the bilinear term $r d$
+and the nonlinear test $k\in K(r)$. Taking discrete logs provides access to
+$K(r)$ but does not turn its graph into a linear relation. Listing every finite
+input as a separate case would have no resource interpretation as a count of
+replayable secrets.
+\end{proof}
+
+In the authentic four-check rectangle let $\Sigma=(r,s,1)$, $T=(x,t,v)$.
+At $v=1$ the opening gives $r d_A=k_1s-z_1$, $r d_B=k_2s-z_0$.
+The other two checks give
+\[
+ r z_0-x z_1=r u t-xk_1s,\qquad r z_1-x z_0=r w t-xk_2s,
+ \qquad u,w\in K(x).
+\]
+The determinant is $r^2-x^2$. The $x=r$ case gives the intended difference,
+$x=-r$ constrains a sum, and the other fixed lifts and scalars determine at
+most one canonical pair. At $v\ne1$, replacing the short-signature digests
+by their own $y_0,y_1$ gives two equations determining the canonical pair for
+fixed $y_0,y_1,x,t$ and lifts, since $x\ne0$. This is the distinction in the
+soundness and hash-type appendices of~\cite{espresso}. Probability estimates
+for these cases require their joint digest law. For replay it suffices to
+construct honest feasible witnesses.
+
+\section{Replay from one disclosure}
+For a finite set of certificate names $I$, partition the successful outcomes
+of one honest attempt by the name it releases. Let $p_t$ be the unconditional
+mass of cell $t$, so $q_t=p_t/\theta$ is its distribution on a release.
+Cells may encode ordered choices, unordered material, or leaves in a decision tree.
+It is the \emph{chosen} outcome that is partitioned: a candidate can admit many
+witnesses. Randomized tie-breaking is part of the honest experiment.
+
+A replay certificate consists of bytes extractable from the release and a
+\emph{public constructor}. For a transcript of type $t$ it must construct an
+accepted witness on every candidate for which an honest run can return an outcome
+of type $t$. The constructor sees the new candidate and the old release; it
+does not see the new honest witness, the owner's random choices, or a list of
+unrevealed secrets. The allowed per-trial budget must cover the constructor's
+queries. Section~5 constructs such a witness for the fixed-order script.
+
+\begin{thm}[Replay mass]\label{replay}
+More generally let $R_{tu}\in\{0,1\}$ say that one constructor for transcript
+type $t$ covers \emph{every} successful run of type $u$ on the new candidate.
+Assume $R_{tt}=1$ and the fresh-trial law of Section~1. Put
+$b_t=\sum_u R_{tu}q_u$ and $M=|\{t:q_t>0\}|$. Then
+\[
+ \alpha_y\ge\theta b_t\ (y\text{ of type }t),\qquad
+ G\le-\bits\Big(\sum_t q_t b_t\Big)
+    \le-\bits\Big(\sum_t q_t^2\Big)\le\bits M .
+\]
+With independent fresh candidates on each retry and $W_S=1/\theta$, the
+constructed strategy's expected candidate count obeys
+\[
+ \E W_A\le W_S\sum_{q_t>0} q_t/b_t\le M W_S,\qquad
+ \Pr[W_A> M W_S/\delta]\le\delta\quad(0<\delta<1).
+\]
+\end{thm}
+\begin{proof}
+Couple the target candidate to a new honest attempt, giving that attempt its
+own coins. Whenever it returns $u$ covered by the old $t$, the constructor
+accepts. These chosen outcomes are disjoint even when their feasible sets overlap.
+Their unconditional masses sum to $\theta b_t$. Average over $Y$, use
+$b_t\ge q_t$, and apply Cauchy--Schwarz to $\sum q_t=1$. For the work result,
+condition on the release \emph{before} applying the geometric mean waiting-time
+formula for its mean, $1/\Pr[\mathrm{success}\mid Y]$. Average, then apply Markov. In general
+$1/\alpha$ differs from $\E[1/\alpha_Y]$.
+\end{proof}
+
+For the per-disclosure supremum convention one also has
+$\sup_y\alpha_y\ge\theta\max_t q_t$. No $M$-factor pointwise guarantee on
+\emph{every} rare disclosure follows just from counting names. If the target
+coupling for a fixed release fails with probability at most $\epsilon_y$, the
+same indicator proof gives $\alpha\ge\theta\sum_t q_t b_t-\E_Y\epsilon_Y$.
+The geometric statement separately needs independent retries or a uniform
+conditional success lower bound after every failed retry.
+
+\begin{lem}[Two counts for a pool]\label{two}
+Fix $N$ distinct public commitments with authentic opening strings and,
+where used, authentic derived tags. Each honest release uses $h$ distinct
+ordered openings and $c$ other, distinct tag entries. Assume:
+\begin{enumerate}
+\item The layout checks the indices and authenticating bytes on a public selection
+schedule. A valid static selection plan for an order, once disclosed, can be
+reused for that order. The tag bytes or the choice among its valid plans do
+not affect the transaction puzzle for that order.
+\item The remaining honest witness can be generated from the assigned opening
+bytes, public candidate and static plan. For the unordered certificate one
+can test assignments and plans of \emph{disclosed} bytes and construct a witness
+when one works. No hidden material is an input to this completion. A public
+constraint graph, lengths, and public branch choices may occur in it.
+\end{enumerate}
+With $(N)_h=N!/(N-h)!$, the following holds without assumptions about
+uniformity of the released orders or a unique matching permutation:
+\[
+ 2^G \le U(N,h,c):=\min\left\{(N)_h,\,
+                 {N\choose h}{N-h\choose c}\right\}.                   \tag{2}
+\]
+\end{lem}
+\begin{proof}
+For an ordered name retain its disclosed static plan and bytes. If a fresh run
+can return this order, use that plan and complete the new puzzle. This meets the
+diagonal case of Theorem~\ref{replay} even when the new run chose another plan.
+For the second naming retain the opening set and the disjoint tag set, keeping
+the two roles distinct. Try the public assignments of these bytes; a successful
+new run with these sets has one such assignment. The constructor needs no
+new preimage queries. If local computation matters, its cost must be charged:
+there are at most $h!c!$ orderings in a fixed schedule. Both namings exist
+for the same game, so take the smaller upper bound. Acceptance on additional
+malformed or unintended layouts would increase the optimal target success.
+\end{proof}
+
+The simpler disclosed-set bound alone needs only the second completion property.
+An authenticated tree in which leaves have different pools or roles can use the
+sum of their certificate counts; a pooled tree for which one disclosed set works
+across paths counts each set just once. This is a bound on material that survives
+a change of transaction. The number of satisfying byte witnesses, curve lifts
+or multisig matches is generally a different quantity.
+
+\section{The fixed-order puzzle and the bytecode budgets}
+\paragraph{Reconstructing an honest distance witness.}
+Let $\kappa=2^{-1}\pmod q$, $R=\kappa B$, $r=x(R)\bmod q$, and take the
+authenticated signature $\Sigma=(r,s,1)$ in its exact setup encoding.
+The trial gives canonical adjacent digests $z_0,z_1$ and
+$\Delta=(z_0-z_1)/\kappa$. The honest test finds a sign $e$ and a positive
+$t=|\widetilde{\Delta+es}|$ of the required DER width; the tilde denotes the
+centered representative. With $T=(r,t,1)$ put
+\[
+ A=(esR-z_1 B)/r,\qquad A'=(-esR-z_0 B)/r.
+\]
+Use nonidentity keys, retrying on a zero key just as the owner does.
+Then $\Sigma$ verifies at $(A,z_1),(A',z_0)$ and $T$ at
+$(A,z_0),(A',z_1)$. Their verification numerators are respectively
+$esR,-esR,(\Delta+es)R,-(\Delta+es)R$. Compress the keys, encode $T$ and test
+its exact total length. The original byte string $\Sigma$ enters both its
+hash check and its signature checks. An ordinary final cosignature can be
+made using the discrete-log oracle. This uses only the new candidate, opening
+bytes and disclosed static plan. The published upper estimate for exceptional
+$x\ne r$ signatures concerns the forgery target.
+
+\begin{cor}[Fixed positions, including 422]\label{t2}
+In the fresh-trial game, for $h$ distinct ordered positions over one $N$-entry pool the replayable
+fixed-order construction of Lemma~\ref{two} has $G\le\bits (N)_h$.
+For the 422 script of~\cite{espresso} with $N=113,h=8$, this gives
+\[
+ G\le\bits(113\cdot112\cdot111\cdot110\cdot109\cdot108\cdot107\cdot106)
+   =\bits(20632508204394240)=54.195768732\ldots .
+\]
+(Enforcing 422's three script join equations alone gives $|\mathcal V|=10{,}518{,}987{,}769{,}612{,}830$ and $G\le\bits|\mathcal V|<53.223846$~bits even without wallet filtering~\cite[Thm.~4]{PrefixTiers}.)
+\end{cor}
+\begin{proof}
+In \op{script\_of} the pin block finishes before the first puzzle check.
+The old witness numbers and tags therefore reproduce the same pool removals
+on the new candidate. Remove each selected original once. The first position
+has at most $N$ choices, the next at most $N-1$, down to $N-h+1$.
+Given an honest hit on the same order the construction above supplies all
+the new transaction-dependent fields. Theorem~\ref{replay} applies with an
+ordered name. Wallet rejection of otherwise good orders, including the
+cap on arrangements, removes honest mass.
+\end{proof}
+
+In the uniform fresh-digest idealization, the adjacent differences are jointly uniform
+because the map $(z_0,\ldots,z_h)\mapsto(z_0,\Delta_1,\ldots,\Delta_h)$
+is bijective. Bucket separation gives disjoint per-scalar windows. The
+estimate of the attained ratio in~\cite{espresso} uses these facts. With
+the cap set to one, the generator retained 19,644 of 60,000 sampled orders.
+Multiplying $(113)_8$ by the retained fraction in this histogram gives $52.584895$ bits on a
+log scale. Applying the paper's approximate exact-width factor $(255/256)^8$
+gives $52.539722$ bits in its reported forgery-target convention. The certified integer interval for $|S_{\rm valid}|$ in~\cite[Thm.~8]{PrefixTiers} places $\bits|S_{\rm valid}|$ in $(51.9,\,53)$~bits and tightens the cap-1 422 bound in Theorem~\ref{replay} to $G<53$~bits.
+Counting all possible role-labelled disclosure sets instead gives
+$\bits\bigl(\binom{113}{8}\binom{105}{3}\bigr)=56.412784$ bits.
+
+\paragraph{Separate distance gates and arithmetic pins.}
+The following restrictions describe emitted instructions and the honest path.
+Use one $N$-entry literal pool of distinct 20-byte values, each costing at
+least 21 script bytes. Use distinct selected entries, the public static
+plan of Lemma~\ref{two}, and the distance reconstruction above.
+An opening lookup has four dedicated counted instructions, a variable
+\op{ROLL} plus a depth push and \op{PICK HASH160 EQUALVERIFY}.
+Each position's witness depth is brought out by another dedicated instruction,
+which may be scheduled early and shared with its pin calculation. A pin
+consumes a different entry, with four dedicated instructions
+\op{ROLL}, fixed-depth \op{ROLL}, \op{RIPEMD160}, \op{EQUALVERIFY}.
+An arithmetic pin additionally has a separate copy instruction and at least
+one separate arithmetic operation, as in a duplicated binary join. These
+instruction occurrences are charged to this pin alone. Inputs may be common
+to multiple pins. Allow any such join with transaction-independent authentication,
+any number of positions unreferenced by pins, and arbitrary wallet filtering.
+After selection discard the residual pool using binary drops and a possible
+unary drop. Each position has its own literal distance block:
+\begin{center}\small
+\begin{tabular}{ll}
+\op{OVER 3 PICK CHECKSIGVERIFY} & copy and verify\\
+\op{3 PICK SIZE <D> EQUALVERIFY OVER CHECKSIGVERIFY} & exact length and verify\\
+\op{CODESEPARATOR CHECKSIGVERIFY CHECKSIGVERIFY} & change context and verify twice
+\end{tabular}
+\end{center}
+The gate costs four copy operations, four checks, one separator and two length-test
+operations. The family ends with a compressed cosigning key and one
+\op{CHECKSIG}. All other consensus and desired relay conditions still apply.
+Our necessary inequalities relax item, stack and non-pool byte costs.
+
+\begin{thm}[Arithmetic pin family]\label{b5}
+For this separate-block, arithmetic-pin family with at most 201 counted
+operations and 3,600 script bytes, in the fresh-trial game,
+\[
+             2^G\le(77)_9=58540730382288000.
+\]
+Thus the bound is $55.700290264$ bits to nine decimals, reported to two
+decimals as $55.70$. For the join macros in the companion compiler
+of~\cite{espresso}, across valid schedules and pool sizes, $2^G\le(113)_8$.
+The same ceilings hold if the grammar offers the following three optional
+replacements, requiring each replacement to realize its stated predicate for
+all admissible independent entries before composition. The pair alternative
+is the enumerator's single translated window using the literal extra
+\op{ADD} or the unanchored verification interface of Lemma~\ref{realize}.
+The tree and triangle alternatives require three distinct canonical opening
+strings and both classes of verification shared at each vertex at the
+enumerator's prices. None of the three is a feasible production of this
+grammar. Repricing a different predicate, e.g.\ a union of signed windows
+or a graph with only short-check sharing, requires its own cost inequality.
+\end{thm}
+\begin{proof}
+For the optional replacements, Lemma~\ref{realize} excludes the single
+window and the independent three-edge mergers. The remaining feasible
+positions are the specified literal rectangles.
+There are $5h$ lookup/depth instructions, $11h$ gate instructions,
+at least $6c$ pin instructions and one cosignature. Precisely $N-h-c$
+literal entries remain on the honest path. Cleanup costs at least
+$\lceil(N-h-c)/2\rceil$ in this grammar. Therefore
+\[
+ 16h+6c+1+\lceil(N-h-c)/2\rceil\le201,\qquad 21N\le3600.             \tag{3}
+\]
+Each published join consists of a \op{2DUP} or \op{3DUP} and
+\emph{two} of \op{SUB}, \op{ADD}, \op{ABS}. For these joins replace $6c$
+by $7c$. The instruction fetching a pinned depth is counted once in $5h$.
+The other charges refer to disjoint occurrences. No step requires
+that transcripts pin $h-1$ depths or represent all $h!$ orders.
+
+If the fixed charge is $a h+b c+e$, enumerate
+$1\le h\le\lfloor201/a\rfloor$ and $0\le c\le\lfloor(201-ah-e)/b\rfloor$
+(set $c=0$ in a no-tag row). Let
+\[
+ n=\min\{\lfloor3600/21\rfloor,\ h+c+2(201-ah-bc-e)\}.
+\]
+Discard $n<h+c$. Both counts in (2) increase with $n$, so evaluate $U(n,h,c)$
+at this endpoint. Table~\ref{tab:opt} gives the exact integer maxima.
+These loops include tag counts too small to encode all permutations.
+The companion verifier checks the maxima by scanning every feasible
+$N$ separately, using $\binom{N}{h+c}\binom{h+c}{c}$ for the set count.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr r r}\toprule
+Resource relaxation & $h$ & $c$ & $N$ & Maximum integer & Bits\\\midrule
+Magic pin & 11 & 0 & 83 & 644330671700683968000 & 69.126363 \\
+Tag checks & 10 & 5 & 77 & 3980769665995584000 & 61.787753 \\
+Pin macros & 9 & 4 & 77 & 58540730382288000 & 55.700290 \\
+Without cosignature & 9 & 4 & 79 & 74684882115043200 & 56.051666 \\
+Published join macros & 8 & 3 & 113 & 20632508204394240 & 54.195769 \\
+Separator in existing arm ($+1$) & 9 & 4 & 75 & 45576139374864000 & 55.339128 \\
+Replace separator ($+2$) & 9 & 4 & 73 & 35229123949219200 & 54.967618 \\
+Add conditional block ($+3$) & 9 & 4 & 71 & 27025081385702400 & 54.585148 \\
+Shared checks & 17 & 0 & 147 & 7509179688415371671859 & 72.669145 \\
+\bottomrule\end{tabular}
+\caption{Maxima of necessary resource inequalities, rounded only in the last column.
+The maximizing triples are parameters of an upper bound.}\label{tab:opt}
+\end{table}
+
+In Table~\ref{tab:opt}, the magic-pin row gives the hypothetical
+order cap $(N)_h$ with charge $15h$ and $\lceil(N-h)/2\rceil$ cleanup.
+The tag-check row gives (2) with $15h+4c$ fixed. Removing the ordinary check
+in (3) gives the row without a cosignature. The actual 422 selection subtotal
+is $5\cdot8+7\cdot3=61$. The script uses 61 operations for selection, 51 for cleanup,
+88 for distance gates and one for the final check. Its 2,686 bytes comprise
+2,373 bytes of pool literals, 107 of selection, 51 of cleanup, 120 of distance
+gates and 35 of cosignature. There are 44 witness arguments and 33 actual ECDSA
+checks. We checked the byte and opcode counts with the companion compiler and synthetic 20-byte literals.
+
+\paragraph{Tag choices and shared operations.}
+The inequality $\binom{N-h}{c}\ge h!$ would follow for a fixed opening set
+if every order had to be represented by its own disjoint collection of tag sets.
+Cap-one release only applies to orders the wallet keeps. For example, accepting
+one prescribed order per set needs no tags at the combinatorial level.
+Equation (2) accounts for the lost orders directly. Two arithmetic outputs may
+reuse a partial sum. A public branch may already encode part of the order, and
+another check may consume unused stack cells. The cost of a pin therefore
+depends on which instructions it shares.
+
+The 51 verified theorems in the accompanying Lean development
+use the witness-v0 stack model and only standard axioms. For arbitrary
+programs in that model, cleanup requires at least one operation per two
+residual entries longer than four bytes. This bound is tight for 20-byte
+truthy pool inputs with $R\le 402$. The dataflow-taint copy bounds are
+$W_f+U+A\le W_0+\Sigma\mathrm{cap}\le W_0+3D$ and
+$W_f+U+A\le W_0+3D_c$. They give $D,D_c\ge\lceil(c+A)/3\rceil$ when $W_0=h$ and
+$U\ge h+c$. The development verifies two schedule fragments. Both copy bounds
+are tight on the first. On the second, the capacity bound is tight at
+$17=17$, while $W_0+3D=W_0+3D_c=18$ has slack $1$. The rounded copy lower bounds
+$D,D_c\ge\lceil(c+A)/3\rceil$ are tight on both fragments. The development
+also proves the deduplicated additive sum
+$\mathrm{cost}(G\setminus CA)+A+\lceil(c+A)/3\rceil+\lceil(R-e-d_G)/2\rceil$.
+Using this sum in the full $16h+4c+1$ instruction count requires disjointness
+of core operations from copy and arithmetic steps, a push of the full pool,
+consumption of chosen entries by core operations alone, $W_0=h$, and $U\ge h+c$.
+These steps and the one-way correspondence from Bitcoin Core to the Lean model
+remain unformalized. The 17-operation shared-copy schedule refutes a general
+lower bound of six operations per pin. Equation
+(1) alone gives no eleven-instruction lower bound per independent relation.
+
+\paragraph{Unary-hash forests.}
+Appendix~\ref{app:unary-forest} proves replay bounds for witness-v0
+expressions that combine chains of the five hash opcodes, \op{EQUAL},
+authenticated signature checks and conditional arms. Under the 201-op and
+3,600-byte limits, isolating the first operand of each binary node on the
+alternate stack gives $2^G\le 8\cdot3^{27}=61{,}004{,}779{,}879{,}896$
+($G\le 45.793987519$ bits, rounded). The $67$-bit fixed-wiring ceiling
+covers a strictly larger script family and is weaker than the $55.70$-bit
+ceiling of Theorem~\ref{b5}. The composition rule preserves the bounds of
+Theorems~\ref{b5}, \ref{branch} and \ref{share}, and of interleaved
+shared-copy schedules, whenever their per-disclosure constructors apply to
+the actual suffix within the common query budget. A companion Python script
+verifies the recurrence values and checks the example scripts byte for byte.
+It executes both arms of each example, counting 34 operations in the
+218-byte script and 33 in the 217-byte script. Both have six structural names.
+
+\section{Conditional separators}
+\begin{thm}[Suffixes, histories and selection]\label{branch}
+Fix the transaction, input, amount and program. If the program contains $s$
+separator opcodes, the entire witness search can use at most $256(s+1)$ distinct
+final BIP~143 preimages. Suppose exactly $k$ specified checks are visited in
+order and that $b$ static IF/NOTIF sites control the execution. The number of
+joint suffix histories at those checks is at most
+\[
+                  L=\min\{2^b,\binom{s+k}{k}\}.
+\]
+If within each such history there are at most $M$ replayable certificates, and
+the history together with one of them suffices for reconstruction, then
+$G\le\bits M+\bits L$ in the fresh-trial game. For arbitrary branch trees
+use $2^G\le\sum_{\lambda}M_\lambda$ over replayable leaves.
+
+Suppose the only change to the pool family of Theorem~\ref{b5} is public
+conditional suffix selection. Require joint feasibility. For each of the two namings in
+Lemma~\ref{two}, for \emph{every} old disclosure $y$ and \emph{every} new
+accepting honest outcome with the same name, the bytes held in $y$ admit one
+assignment, static authentication/tag plan and executable selector path that
+work together on the new candidate. The held bytes must pass authentication
+on that path and reach suffixes that complete all the new distance gates,
+including their length and eligibility guards. A public decoder for each
+naming can find such a witness from $y$ and the candidate within the total
+per-trial query budget. Under these hypotheses (2) holds with no history multiplier.
+\end{thm}
+\begin{proof}
+Number separator offsets in program order, including the initial zero. Only an
+executed separator changes the offset. The preimage is determined by the
+current offset and the actual type byte. Pushed byte \op{ab} is data and adds
+no opcode. At successive checks the index is nondecreasing. Stars and bars
+counts $k$ choices with repetitions from $s+1$ indices. V0 has no loops, so
+the $b$ boolean decisions, padding skipped tests, also determine the path,
+when these are its only control choices. Apply Theorem~\ref{replay} to
+the pair (history,certificate) or the disjoint union of leaf names.
+If other instructions or secret pin plans distinguish paths with the same
+history they must also be named or reconstructed.
+
+For either pool naming, hold $y$ fixed. The decoder tests plans and selector
+paths using the held bytes, respecting each earlier branch as it forms the
+digest pair at the next gate. Joint feasibility gives an accepting choice
+whenever the new honest run releases that name, even if the two runs use
+different plans. The decoder searches without seeing the new honest outcome.
+This proves diagonal coverage for each naming in Theorem~\ref{replay}, giving
+(2). A publicly computable selector may lead to an arm that rejects the held
+tags. Public computability alone does not imply coverage.
+\end{proof}
+
+\paragraph{Exact incremental charging.}
+A newly inserted \op{IF CODESEPARATOR ENDIF} costs three counted opcodes
+and three bytes when the condition is supplied at stack top. Replacing a
+pre-existing mandatory separator by that sequence costs two extra opcodes
+and bytes. Inserting a separator in an already required arm costs one.
+\op{IF CODESEPARATOR ELSE CODESEPARATOR ENDIF} costs five in total.
+Fetching or authenticating a condition has its own cost. For disjoint changes
+let $b_a$ count separators inserted in existing arms, $b_r$ count replacements
+and $b_i$ count complete new blocks. Add $b_a+2b_r+3b_i$ to the left side of
+the opcode inequality in (3), plus any additional routing. The $+1$ case
+assumes the enclosing conditional is already paid for. For one change with
+net cost $+1,+2,+3$, respectively, the maximizing triples $(h,c,N)$ are
+$(9,4,75),(9,4,73),(9,4,71)$. Their caps are $\bits(75)_9,\bits(73)_9,
+\bits(71)_9$, or $55.339128$, $54.967618$, and $54.585148$ bits to six
+decimals (Table~\ref{tab:opt}).
+
+\paragraph{A path-counting check.}
+Repeat \op{IF CODESEPARATOR ENDIF <P> CHECKSIGVERIFY} $b$ times and end in
+\op{1}, using a fixed valid compressed key $P$. Supply a signature and boolean
+per block in consumption order, boolean on top. Each block has four counted
+opcodes and 38 bytes. At $b=50$ the script has 200 counted opcodes, 1,901
+bytes and 100 arguments. Use minimal booleans and ordinary low-$s$ signatures
+for the actual digest. Its $2^{50}$ distinct suffix histories follow because a
+taken branch gives a new offset at that block, and a skipped one retains the
+previous offset. There are only 51 possible suffixes. With an ordinary signer
+and the discrete-log oracle, both sides can pass on every candidate, so $G=0$.
+This example distinguishes the linear number of individual suffixes from the
+exponential number of joint histories. It also shows why histories alone
+do not measure selection advantage. For one input on one candidate the table uses at most
+four distinct aggregate preimage inputs (prevouts, sequences, all outputs,
+indexed output) and $256(s+1)$ distinct final preimage inputs. Thus
+$4+256(s+1)$ bounds the number of distinct inputs to $D$. Caching across
+checks and paths gives at most that many evaluations of $D$, hence at most
+$2[4+256(s+1)]$ primitive SHA-256 calls for the BIP~143 table. An uncached
+implementation may hash the same input repeatedly. Local path search can
+take exponential time even with the table in hand. Searches that resample
+transaction fields or keep a partial transaction across trials need a separate
+work analysis.
+
+\section{Shared verification checks}
+\begin{lem}[Verification graph on a lift fibre]\label{graph}
+Use only positive (passing) comparisons for the equation rows. A failing
+comparison retains its full guard from Lemma~\ref{trace}, including the
+inequalities for every lift when the key and scalars are valid.
+Create one vertex per distinct digest argument and one per distinct key,
+and label each positive comparison edge with its signature. A signature
+can label many edges. On a fixed first-component and lift assignment,
+all occurrences of an identical passing $(\mathrm{sig},\mathrm{pk},\mathrm{digest})$
+triple must use the same lift $k=k'$. Reject an inconsistent assignment before
+deduplicating. One equation (1) per remaining distinct passing triple suffices.
+In the common-$r$ case put $p_j=-rd_j$.
+The rows become potential differences
+\[
+                        z_i-p_j=k_e s_{\sigma(e)} .
+\]
+For fixed second components and lifts, on a connected component these
+equations are consistent exactly when the signed edge-label sum vanishes
+around every cycle, before external vertex restrictions. If consistent,
+the potentials have one additive degree of freedom per component.
+\end{lem}
+\begin{proof}
+For a duplicate triple the two rows have the same $z,r,d,s$. Subtraction
+gives $(k-k')s=0$. A passing signature has $s\ne0$, so choosing $k\ne k'$
+makes that lift assignment immediately infeasible. Equal lifts give identical
+equations. Both occurrences remain in the execution trace.
+
+Choose one root value per component and assign potentials along a spanning
+forest. Each remaining edge is satisfied exactly when its fundamental cycle
+closes. Equivalently the incidence matrix has rank $|V|-\#\mathrm{components}$.
+Prescribed digest values must agree with the resulting potentials, and
+nonzero keys, encoding guards and lengths must still hold. For differing
+first components use the weighted rows (1) directly. Repeated public keys
+share $d_j$, repeated signatures share $(r,s,v)$, and repeated digests share
+$z_i$. None of these identifications asserts independent distance tests.
+\end{proof}
+
+\paragraph{Shared-vertex scalar equality (corollary of Lemma~\ref{graph}).}
+Suppose two distance checks share the exact same committed verification
+vertex, so their positive rows have identical $(r,z,d)$. Then
+$k_e s_i=z+rd=k_{e'}s_j$. With $k_e,k_{e'}\in\{\pm\kappa\}$ and
+$\kappa\ne0$, this forces $s_j=(k_e/k_{e'})s_i=\pm s_i$. Around a cycle
+of such identifications the ratios must multiply to $+1$, since the scalars
+are nonzero. In particular an odd cycle whose edges all force opposite signs
+is infeasible in the odd-order field. The small-field enumeration in the
+opening section exhibits this shared-scalar restriction. Rectangles sharing a
+short check may use different committed vertices.
+
+\begin{thm}[Selection bounds for shared checks]\label{share}
+In the fresh-trial game consider one literal pool of $N$ entries. Each
+entry has a fixed concrete opening byte string used by the honest algorithm.
+Each release supplies the openings of exactly $h$ distinct entries and no
+other private certificate. The graph may share signatures, first components,
+keys or digest vertices. Assume the following public set decoder and cost model.
+
+For each new candidate, one public digest table containing \emph{all}
+transaction-dependent hashes needed by any assignment is obtainable within
+the total per-trial oracle budget. Include in that same budget any fixed
+queries to authenticate the held bytes or prepare public data. From the held
+openings, the public data and this table, the decoder can enumerate assignments
+and complete and test their auxiliary fields, respecting every shared byte and
+guard. This search covers each honest completion on those openings. Local
+enumeration over all consistent assignments is uncharged and requires no
+further oracle queries per assignment. Then $G\le\bits\binom Nh$. For $h=1$ this gives
+$G\le\bits 171=7.417853$ bits to six decimals, irrespective of graph size,
+under the 3,600-byte and 20-byte literal-pool rules.
+
+For a more specific class, use five dedicated lookup instructions per opening
+as above, no private tags, and the same residual-pool cleanup. Use one
+crossed four-check rectangle per distinct opening. Each rectangle has two
+distinct positive checks of its opening, and two distinct positive checks
+of its short signature. The opening-check occurrences are disjoint between
+openings and disjoint from short checks. Short-check occurrences may be used
+by multiple rectangles with identical operands and context. Let $j$ bound
+the number of rectangles served by any short check. Use explicit CHECKSIG
+or CHECKSIGVERIFY for these physical occurrences. Then
+\[
+ \begin{split}
+ f_j(h)&=7h+\max(2,\lceil 2h/j\rceil),\\
+ n_j(h)&=\min\{171,h+2(201-f_j(h))\},\\
+ 2^G&\le\max_{h\ge1:\,n_j(h)\ge h}\binom{n_j(h)}h .
+ \end{split}\tag{4}
+\]
+Take $2$ for the short-check charge if $j$ is unrestricted.
+The ceilings for $j=2,3,\infty$ are respectively $72.669145$, $74.952094$
+and $79.069321$ bits to six decimals.
+\end{thm}
+\begin{proof}
+Index a release by its unordered set of pool indices. Two releases with
+the same name have identical opening bytes by the fixed-opening hypothesis.
+Obtain the public table once. Whenever the new honest run releases that
+name, its assignment and completion occur in the search and pass all guards.
+Returning the first passing completion gives diagonal coverage in
+Theorem~\ref{replay}, using the one preparation budget however many
+assignments fail first. There are at most $\binom Nh$ such names.
+On a fixed-lift graph with disclosed signature
+scalars, the construction in Lemma~\ref{graph} solves for free keys and checks
+all side conditions. For other honest rectangles one can enumerate legal
+first components, second scalars, key logs and signs, and test the length,
+key and byte-sharing guards jointly. For this decoder every trial assignment
+uses the same table. If assignments instead trigger fresh dynamic hash
+queries, a budget for completing a given assignment alone does not bound
+the whole search. Charging CPU time would also require a separate bound on
+the enumeration.
+
+There are $5h$ independent lookup instructions and $2h$ physically distinct
+opening comparisons. The $2h$ short-check incidences use at least
+$\lceil2h/j\rceil$ physical instructions and at least two because one
+rectangle needs two. Ignore separators, key routing and other costs, and
+charge $\lceil(N-h)/2\rceil$ for this family's cleanup. This gives (4).
+Scanning $1\le h\le\lfloor201/7\rfloor$ suffices. The maximizing $(h,N)$
+are $(17,147),(18,144),(19,151)$ respectively. The argument counts a
+shared check once and gives no new secret choice for a cycle.
+\end{proof}
+
+The graph model includes a simple exact check. In the additive group of
+order 11 use a signed lift pair $\{1,-1\}$, $r=1$, one disclosed scalar
+from $\{1,2,3\}$ and a shared nonzero key log $d$. Test $z_i+d=\pm s$ at
+three digest vertices with independent uniform $z_i$. This specifies a
+finite linear-fibre model with ideal authentic openings. Of $11^3=1331$
+digest triples each scalar covers 71, and the union covers 191. With the
+first matching scalar released in increasing order, its three cell sizes
+are $(71,60,60)$. For any disclosed scalar all feasible $d$ and signs
+are available to the forger. Hence $\theta=191/1331$,
+$\alpha=71/1331$ is optimal in this model, and the exact ratio is $191/71$.
+The verifier enumerates key logs and, independently, lift signs. These
+probabilities refer to the stated additive-group model.
+
+\clearpage
+\section{Summary of results and open problems}
+The one-disclosure bound applies to nonuniform release, publicly replayable
+conditional paths, and graphs with shared verification instructions.
+In the fresh-trial game the arithmetic-pin family, its jointly feasible
+public suffix variants, and the specified untagged rectangles with $j\le3$
+all have ceilings below 75 bits. With unrestricted short-check sharing the
+resource inequality in (4) gives $79.069321$ bits. For unary-hash forests,
+Appendix~\ref{app:unary-forest} gives the proof of the $45.79$-bit
+altstack-isolated ceiling and the $67$-bit fixed-wiring ceiling. The latter
+is weaker than the $55.70$-bit ceiling of Theorem~\ref{b5} and
+covers a strictly larger family.
+Table~\ref{tab:status} gives the conditions for each bound.
+
+\begin{table}[!ht]
+\centering\small
+\caption{The bounds on $G$ in this table use the fixed-setup, one-disclosure fresh-trial
+game of Section~1 with the discrete-log oracle. Each resource maximum applies
+to the indicated family.}\label{tab:status}
+\begin{tabular}{@{}l p{0.77\linewidth}@{}}
+\toprule
+Result & Hypotheses and conclusion\\
+\midrule
+Lemma~\ref{realize} & Positive rows, shared byte wires and free nonzero keys.
+Reflection uses negation-invariant guards, public selection, and digest relations. Shared
+opening collapse uses common $r$, lifts $\pm\kappa$ and fixed-type DER.
+The three enumerator replacements fail at their stated prices.\\
+Lemma~\ref{trace} & Fixed v0 trace and oracle tables. Byte transitions, guards,
+hash edges and positive or negative comparison outcomes characterize acceptance.\\
+Corollary~\ref{lnf} & Specified byte families, fixed routing, eligibility, digest
+contexts, types, $r$ and passing lifts. Positive rows are affine with all decoding
+and domain guards retained.\\
+Proposition~\ref{obstruct} & CLTV separates identical witnesses across environments.
+The digest counterexample excludes pure affine conjunctions with unrestricted
+auxiliaries under projection.\\
+Theorem~\ref{replay} & A public budgeted decoder covers all marked cells,
+including its own. The release-weighted collision bound holds. Waiting-time and tail
+bounds additionally assume independent fresh retries.\\
+Lemma~\ref{two} & One pool, distinct disjoint roles, reusable static plans
+and completion from the held bytes within budget for both namings.
+The smaller of the order and role-set counts bounds $2^G$.\\
+Corollary~\ref{t2} & Fixed replayable orders of distinct entries give $(N)_h$.
+The unfiltered order count for the 422 script gives $54.195769$ bits (rounded).\\
+Theorem~\ref{b5} & One literal pool, separate eleven-op gates, dedicated lookup,
+pin and drop costs, cosignature, 201 ops and 3,600 bytes.
+Rounded caps in bits are $55.700290$ for arithmetic pins and $54.195769$ for the compiler's joins.\\
+Theorem~\ref{branch} & Fixed candidate, input and program for suffix counts. Histories use $k$
+ordered checks controlled by $b$ branch sites. Replay within a
+history requires completion. Dropping the history factor requires joint feasibility
+and a budgeted decoder for each naming.\\
+Lemma~\ref{graph} & Passing rows, equal lifts on duplicate triples. Common $r$
+and fixed edge labels give the cycle criterion for free potentials. At identical
+$(r,z,d)$, lifts $\pm\kappa$ force $s_i=\pm s_j$.\\
+Theorem~\ref{share} & Fixed concrete openings, $h$ held entries, no other private
+certificate, one budgeted public table, free consistent local search. The
+$\binom Nh$ bound applies to these graphs. Equation (4) also requires the stated
+rectangle, lookup, cleanup and sharing costs.\\
+Lean model & The 51 verified witness-v0 stack theorems cover cleanup
+$\lceil(R-e)/2\rceil$, dataflow-taint copy bounds ($W_0+\Sigma\mathrm{cap}$,
+$W_0+3D$, $W_0+3D_c$) and the deduplicated additive sum with term $\mathrm{cost}(G\setminus CA)$.
+Core-cost disjointness and correspondence with Bitcoin Core remain unformalized.\\
+Unary forest & Appendix~\ref{app:unary-forest} proves the bounds for 201 ops
+and 3,600 bytes. The altstack-isolated ceiling is $45.793987519$ bits
+(rounded). The $67$-bit fixed-wiring ceiling is weaker than the
+$55.70$-bit ceiling of Theorem~\ref{b5} and covers a strictly larger
+family. The companion script checks the counts and runs the examples.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Open problems}
+\paragraph{Transaction sampling.}
+Bound $\E_Y\epsilon_Y$ for a concrete BIP~143 sampler, accounting for aliases,
+shared hash layers, scalar reduction and conditioning on release.
+
+\paragraph{Wallet filtering.}
+Determine the exact retained count $|S_{\rm valid}|$ within the certified integer interval of~\cite[Thm.~8]{PrefixTiers} for the cap-1 filtered 422 script (cf.\ Section~5's sample count $19{,}644/60{,}000$).
+
+\paragraph{Authentication and cleanup.}
+Determine whether the $55.70$-bit ceiling holds for all eleven-operation gate
+layouts with unrestricted authentication or cleanup, and whether the $69.13$-bit
+ceiling holds for all digest-only scripts under CLEANSTACK.
+
+\paragraph{Conditional search.}
+Appendix~\ref{app:unary-forest} gives a $67$-bit ceiling for conditional
+expressions with fixed wiring. It remains to determine whether a sub-75-bit
+ceiling holds for arbitrary secret-dependent conditional programs and to
+bound the work of searches that retain transaction fields between trials.
+
+\paragraph{Shared checks and attainable advantage.}
+Determine whether a sub-75-bit ceiling holds for $j>3$ or for arbitrary
+P2WSH, and whether a gate can attain $G\ge58.7$ bits under the limits of
+201 counted operations and 3,600 script bytes.
+
+\clearpage
+\appendix
+\section{Branch-replay bounds for witness-v0 unary-hash expressions}\label{app:unary-forest}
+\newtheorem{uflemma}{Lemma}[section]
+\newtheorem{ufthm}[uflemma]{Theorem}
+\newtheorem{ufcor}[uflemma]{Corollary}
+
+A hash test can pass one bit to the rest of a script, or it can authenticate
+bytes that a signature check will read. A conditional can use both interfaces.
+We give a syntax for which one disclosure suffices to reconstruct a witness
+whenever a fresh release has the same certificate name. Counting these names
+gives the bounds.
+
+\subsection{Byte origins}
+Fix the lock, honest setup and private material, spent output, input index
+and admissible templates as in Section~1. The wallet may filter candidates
+and randomize its choice of a witness. It releases with probability
+$\theta>0$. The disclosure includes the transaction and the complete released
+witness. On a fresh transaction with a different message, the puzzle inputs
+and eligibility guards have the law of an independent honest attempt given
+the setup. Digests within a candidate may coincide or be correlated. We use
+the shared hash tables and unrestricted discrete-log oracle of Section~2.
+The optimal success probability averaged over releases is $\alpha$, and
+$G=\bits(\theta/\alpha)$.
+
+\begin{uflemma}[Byte origins]
+Label each stack item in a successful run by its producing occurrence.
+Copies and moves preserve this label. Every newly introduced value longer
+than five bytes is a witness item, a script push or the output of a unary
+hash. Following consecutive hash edges back to their root can also reach a
+non-hash intermediate result. With a cutoff of four bytes, the possible
+roots include five-byte arithmetic results.
+\end{uflemma}
+\begin{proof}
+Each of \op{RIPEMD160}, \op{SHA1}, \op{SHA256}, \op{HASH160} and
+\op{HASH256} reads one item. Byte equality and signature checks that return a
+bit produce the empty string or \op{01}. Stack instructions move whole items.
+The v0 bounds on item length and stack height bound the outputs of \op{SIZE}
+and \op{DEPTH}. Ordinary arithmetic decodes signed-magnitude
+\op{CScriptNum} operands of at most four bytes and encodes the result anew.
+\op{ADD} and \op{SUB} can require five bytes. For example, adding one to
+\op{ffffff7f} yields \op{0000008000}. The locktime and sequence checks can
+inspect a five-byte operand and leave it in place. The disabled concatenation
+and bitwise instructions produce no output on a successful run.
+
+Contract the moves and copies. Every hash output has one parent, and copies
+of a value can feed several hashes. These edges form a forest when distinct
+producing occurrences retain their labels even if their bytes agree. An
+\op{EQUAL} result can depend on two trees, and a branch can select the root
+of the next chain. The forest describes the origin of bytes.
+\end{proof}
+
+\subsection{Expression grammar}\label{app:uf-grammar}
+Give each syntactic occurrence a distinct position. A leaf consumes a segment
+at the top of the main stack with prescribed slot count and roles, preserves
+the unread witness below it and the incoming alternate stack, and leaves one
+result. Assemble the segments for a path in reverse order of consumption.
+Local routing is fixed and may use \op{PICK} or \op{ROLL} at constant depths.
+Temporaries in different leaves have distinct slots. Their bytes may coincide.
+A required shared variable belongs to a single verification leaf.
+
+\paragraph{Private equality leaf $A_i$.}
+Compare $F(x)$ with a script literal, or $F(x)$ with $H(y)$, by whole-item
+\op{EQUAL}. The chains are finite compositions of the five hash opcodes, in
+any order and with repetitions. There is at least one hash in total. One
+side of a two-root comparison may be the identity. Each witness root ranges
+over byte strings in a specified legal length interval, which may lie
+entirely above four bytes. The test is defined on its whole domain and
+consumes the roots and intermediates. Fix a public default tuple in that
+domain, for example a zero string of an allowed length in each slot. Its bit
+$b_i^0$ may be true. If the honest bit differs from $b_i^0$, retain position
+$i$ and the original tuple. Otherwise retain nothing. The wallet may vary
+both its preimages and its failing inputs between candidates.
+
+\paragraph{Authenticated verification leaf $D_i$.}
+Authenticate each of one or more inputs by a separate \op{DUP}, nonempty
+hash chain, literal push and \op{EQUALVERIFY}. This leaves the original
+bytes available for fixed routing into a verification block with at least
+one physical signature opcode. The leaf returns a bit on successful
+execution. At a given position the honest setup supplies the same tuple on
+every visit. Different positions can use different tuples. Retain $i$ and
+all its authenticated bytes whenever the leaf is visited, for either output
+bit. The fixed-tuple assumption concerns the wallet. A replay witness may
+use any material accepted under the rules of the game.
+
+\paragraph{Public leaf $P$.}
+Use a numeric or Boolean constant, a freely chosen canonical witness bit,
+a verification block with no private inputs, or an independent ordinary
+signature check. The certificate is empty. Fix the default equality bits
+and the public tables of hashes of Boolean strings at setup. Freshness
+refers to this same setup.
+
+\paragraph{Verification wiring.}
+A straight sequence of instructions has fixed signature and key slots.
+Each signature is a literal or a whole authenticated DER encoding with its
+type byte. Each key is a valid compressed key supplied as a constant, as
+part of the fixed honest opening, or freely as a nonidentity key local to
+the leaf. A slot may be read repeatedly. Use \op{CHECKSIG},
+\op{CHECKSIGVERIFY}, or \op{CHECKMULTISIG} and its VERIFY form with fixed
+counts and an empty dummy. A \op{CODESEPARATOR} may occur at a fixed
+position. Fixed wiring can send check results to numeric instructions,
+to \op{VERIFY}, or to the output. The signature comparisons are the only
+observations of a free key, apart from encoding and length tests constant
+on its canonical domain. This permits several checks of one key at
+different digests. The independent ordinary signature leaf uses one
+exclusive free signature slot, a fixed standard type and a fixed valid key.
+It returns the actual \op{CHECKSIG} bit.
+
+\paragraph{Expression nodes.}
+A public unary operation transforms one result. It may apply arithmetic or
+a comparison with fixed constants, apply \op{VERIFY} and push a fixed
+result, or hash a canonical Boolean string along a fixed chain and compare
+with a literal. Numeric widths, encoding rules and failures are those of v0.
+
+A strict binary node emits its first child, \op{TOALTSTACK}, its second
+child, \op{FROMALTSTACK}, and a binary numeric or Boolean operation. Both
+children execute. Stack order determines the operands, with an optional
+fixed \op{SWAP}. This node has at least three counted operations of its
+own. For instance, two comparison bits can be added and the sum compared
+with a constant.
+
+A conditional emits its condition, \op{IF}, its true arm, \op{ELSE}, its
+false arm and \op{ENDIF}, with \op{NOTIF} also allowed. The condition is a
+canonical bit and the arms have compatible output types. A constant arm
+pushes its value. A conditional result may feed any enclosing expression,
+including another condition.
+
+\paragraph{Path budgets.}
+The root leaves the single main-stack item \op{01}. Each opcode is charged
+at its own occurrence. Control instructions and leaf instructions occupy
+distinct positions. Check the script and item sizes, combined stack height,
+signature-operation limits and external eligibility on each path. Reserve
+the witness weight on that path using the slot count, the maximum legal
+encoded length of every slot and all CompactSize prefixes. Include the
+witness script, base transaction and reserved cost of the other inputs in
+the template's weight budget. A replacement root, key or ordinary signature
+then fits at its reserved width. A consensus witness argument is at most
+520 bytes. For standard relay require the applicable flags and at most 100
+arguments of at most 80 bytes each. We impose a script design limit of
+3,600 bytes.
+
+\subsection{Filling verification slots from one disclosure}\label{app:uf-slots}
+Let $B$ generate the group of order $q$. For a known nonempty signature
+with scalars $1\le r,s<q$ and type $v$, find the nonidentity points $Q$
+with $x(Q)\bmod q=r$. On secp256k1 the only possible field coordinates are
+$r$ and $r+q$ when in range, each with at most two lifts. The discrete-log
+oracle gives $K(r)=\{\log_B Q:x(Q)\bmod q=r\}$. For the digest $z$ of the
+actual suffix and type, form
+\[
+ V(r,s,z)=\{r^{-1}(ks-z)\bmod q:k\in K(r)\}\setminus\{0\}.
+\]
+Indeed, $s^{-1}(zB+rdB)$ passes the ECDSA point test exactly when the
+nonzero key scalar $d$ belongs to $V(r,s,z)$. For a chosen lift this is the
+affine equation $z+rd=ks$. A repeated key uses one scalar throughout.
+Intersect the sets for required true rows and the complements for required
+false rows, within $\F\setminus\{0\}$. Substitute fixed keys directly.
+
+Suppose a free key slot can take part in $m$ signature/digest comparisons.
+Try every scalar in the union of their sets $V$, and one nonzero scalar
+outside the union if one exists. All outside scalars give the same all-false
+vector. These at most $4m+1$ representatives therefore realize every
+possible comparison vector. Take the product across free slots, permitting
+equal values in distinct slots. Running the block on these choices gives
+all reachable outputs.
+
+For multisig include every signature/key pair the ordered scan could visit.
+Execute the scan with its early exits, check encodings on the pairs examined,
+and enforce \op{NULLDUMMY} and the selected flags. Under \op{NULLFAIL}, a
+failed multisig invokes the empty-signature rule on failure of the whole
+operation. An individual unsuccessful comparison may advance the scan. A
+failed single check with a nonempty signature aborts under that flag.
+The comparison vectors thus determine the matching order as well as the
+outcome, without a matching index in the certificate.
+
+For the independent ordinary signature, the empty string gives false. For
+true, obtain the key scalar $d$ by discrete log and sign at the prescribed
+type. Choose two legal nonzero nonces with distinct nonzero first scalars
+$r$. At most one gives $z+rd=0$. Low-$s$ normalization preserves the
+successful check. In the other verification slots, every occurrence keeps
+the exact signature encoding and type, including all width and scalar
+restrictions.
+
+\subsection{Replay by certificate name}\label{app:uf-replay}
+A name is the set of positions of the nondefault $A_i$ bits and the visited
+$D_i$ leaves. Rerun the disclosed transaction to extract the name and its
+tuples. On the fresh candidate enumerate public bits and the verification
+choices of Appendix~\ref{app:uf-slots}. At a named $A_i$ use its disclosed
+tuple and at any other $A_i$ use the default. A visited $D_i$ requires its
+disclosed tuple. Track the offset after the last executed separator, starting
+at zero. Each check uses the entire suffix from that offset, including bytes
+in subsequently skipped arms. Return the first accepted complete witness.
+
+\begin{uflemma}[Same-name coverage]\label{lem:uf-coverage}
+For each disclosure, the enumeration succeeds on every fresh candidate on
+which the wallet can release the same name.
+\end{uflemma}
+\begin{proof}
+Follow one such fresh honest execution. Its public bit choices occur in the
+enumeration. A named equality test returns the unique bit different from
+$b_i^0$ on its old tuple. An unnamed one returns $b_i^0$ on the default
+tuple. Both agree with the fresh bit, even in the presence of hash
+collisions. Every visited verification leaf has its complete fixed tuple in
+the old disclosure. With these bytes and the current digests the slot
+representatives reproduce the fresh comparison vector, including the false
+comparisons on a successful execution. Thus all numeric results, restored
+stack items and subsequent branches agree with the fresh trace, by
+induction. The old trace could have taken the other arm at an empty name.
+Independent witness segments assemble to one spend within the weight
+reserved for the path. This witness is among the enumerated choices for a
+decoder that sees only the candidate and the old disclosure.
+\end{proof}
+
+\paragraph{Queries per candidate.}
+For $s_0$ static separators one table suffices for all assignments. It has at
+most $256(s_0+1)$ final BIP~143 inputs indexed by suffix and type, and at
+most four aggregate inputs. Double SHA-256 costs at most
+$2[4+256(s_0+1)]$ primitive calls. Use the actual serializations, or the
+joint table supplied in the fresh-label experiment, preserving aliases.
+Let $H_A,H_D,H_B$ count the primitive calls in the equality chains,
+authentication chains and Boolean rehashes, respectively, summed over their
+syntactic occurrences. Count both operands of a comparison and charge two
+calls for each composite hash. An additional
+\[
+ 2H_A+H_D+2H_B
+\]
+calls suffice. An equality leaf has at most a default and a disclosed tuple,
+an authenticated input has one disclosed value, and a Boolean chain has
+only the empty string and \op{01} as inputs. The P2WSH hash can be computed
+at setup. Charge the parsing and replay of the old disclosure once, including
+all its executed hashes and signature checks. Cache the lift logs by first
+scalar and the logs of fixed keys. All local assignments use the same
+tables. This counts candidates with the indicated oracle budget and free
+local search. A primitive-query or CPU work bound must charge the work of
+the constructor in that model.
+
+Let $q_t$ be the probability of name $t$ conditional on release, and let
+$M$ bound the number of possible names. Given any disclosure of name $t$,
+the fresh honest experiment releases that name with probability $\theta q_t$.
+Lemma~\ref{lem:uf-coverage}, averaging over the old disclosure and
+Cauchy--Schwarz give
+\[
+ \alpha\ \ge\ \theta\sum_t q_t^2\ \ge\ \theta/M,\qquad G\le\bits M .
+\]
+This is the diagonal case of Theorem~\ref{replay}.
+
+\subsection{Counting names under the script limits}\label{app:uf-count}
+For each subtree let $m$ count its structural names and let $e$ be $1$ if
+they include the empty set and $0$ otherwise. These names may include
+infeasible choices. For $P,A_i,D_i$ the pairs $(m,e)$ are $(1,1),(2,1)$
+and $(1,0)$, respectively. A unary node inherits its child's pair. The
+two children of a strict binary node have disjoint positions. The union of
+one name from each determines the pair uniquely, giving
+\[
+  (m,e)=(m_1m_2,e_1e_2).
+\]
+At a conditional, first take the union of the name families of the true and
+false arms. Their only possible common member is the empty set. Then take
+the product with the condition's family. For condition $C$ and arms $T,F$,
+\[
+  m=m_C(m_T+m_F-e_Te_F),\qquad e=e_C(e_T\lor e_F).
+\]
+Several public paths can therefore use the same certificate. Structural
+paths, with guard feasibility ignored, multiply in sequence and number
+$L_C(L_T+L_F)$ at a conditional. With $b$ static conditionals there are at
+most $2^b$ paths. The three delimiters at each conditional give $3b\le201$
+in this grammar. General v0 permits an omitted \op{ELSE}, giving only
+$2b\le201$ from delimiters alone. Every decoded opcode above \op{OP\_16}
+costs one in either arm, even when skipped. Push payloads are data. Each
+path also pays the key counts of its executed multisig operations.
+
+\begin{ufthm}[Resource bound]\label{thm:uf-resource}
+In the fresh-trial game with the query budget of
+Appendix~\ref{app:uf-replay}, a script in the altstack-isolated grammar of
+Appendix~\ref{app:uf-grammar} with at most 201 counted operations on every
+path and at most 3,600 script bytes satisfies
+\[
+  2^G\le 8\cdot3^{27}=61{,}004{,}779{,}879{,}896 .
+\]
+The ceiling on $G$ is $45.793987519$ bits, rounded.
+\end{ufthm}
+\begin{proof}
+Let $B_e(k)$ be the maximum $m$ at cost at most $k$ and flag $e$ in the
+following relaxation, with zero for an unreachable flag. Admit $P$ at cost
+zero, $A_i$ at cost two (one hash and \op{EQUAL}), and $D_i$ at cost four
+(\op{DUP}, one hash, \op{EQUALVERIFY} and one signature check). Carry the
+maxima forward with increasing $k$. A unary node is free. For each binary
+node try every pair of reachable child states with total budget at most
+$k-3$ and update the maximum at their product flag. For a conditional use
+every triple with total budget at most $k-3$ and update by the conditional
+formula above. At fixed flags both formulas are nondecreasing in each
+child count. By induction on the budget, retaining just the maximum for
+each flag gives the maximum of the relaxation. The costs count disjoint
+static opcodes in both arms, so their sum is at most the charge on every
+successful path. Longer chains, additional routing, multisig charges and
+the byte limit can only restrict admissible scripts. Integer evaluation gives
+\[
+ \begin{array}{c@{\qquad}cc}
+ k & B_0(k)& B_1(k)\\
+ \hline
+ 201 & 3^{28}=22{,}876{,}792{,}454{,}961
+     & 8\cdot3^{27}=61{,}004{,}779{,}879{,}896 .
+ \end{array}
+\]
+The larger entry bounds $M$ in Appendix~\ref{app:uf-replay}. For budgets
+zero through 15, enumerating all reachable pairs before taking the maxima
+also yields both entries at each budget.
+\end{proof}
+
+The maximum structural count fits the byte budget. Join three distinct
+one-hash equality leaves with two strict \op{BOOLAND} nodes. This costs
+12 operations and gives eight names. Take that expression as the condition
+of a new node with a fresh equality leaf in each arm. The arms contribute
+three names between them, and the new node and leaves cost seven operations.
+Repeat this extension 27 times in all. The total is $12+27\cdot7=201$
+operations. Each of the 57 leaves uses \op{RIPEMD160}, a push of 20 bytes,
+and \op{EQUAL}, occupying 23 bytes. With six bytes of binary wiring and
+81 delimiter bytes, the skeleton occupies $57\cdot23+6+81=1{,}398$ bytes
+and has $2^{27}=134{,}217{,}728$ structural paths. Equality here is in
+the name recurrence. The realized names and their release probabilities
+depend on the setup and the wallet.
+
+\begin{ufcor}[Fixed wiring]\label{cor:uf-fixed}
+Keep the expression tree, independent witness slots and both conditional
+arms. Allow statically checked stack routing in place of the strict binary
+node's alternate-stack moves. Under the same resource limits and replay
+budget, $2^G\le 2^{67}$.
+\end{ufcor}
+\begin{proof}
+Label each witness slot and each subexpression result. Along every
+syntactic path, run the actual stack moves on labels. Allow fixed copies,
+moves, drops and constant-depth indexing. Check that each leaf reads its
+own slots, each binary operation reads its two designated results in the
+prescribed order, and each branch reads its designated condition. Check
+every exit stack and path budget. Each binary node has a distinct physical
+operation, and the leaf and control instructions retain their own charges.
+This finite test uses no secrets. It gives the operands used in the
+induction of Lemma~\ref{lem:uf-coverage}. In the recurrence the binary
+children may now have total budget $k-1$, while the conditional children
+still have total budget at most $k-3$. At $k=201$ the maxima for $e=0,1$
+are $2^{65}$ and $2^{67}$, respectively.
+\end{proof}
+
+\subsection{Two byte-checked scripts}\label{app:uf-examples}
+The examples each have two arms, six structural names and the ceiling
+$\bits 6=2.584962501$ bits (rounded). A companion Python script verifies
+the recurrence values and checks the example scripts byte for byte. Its
+local interpreter decodes pushes, counts opcodes and executes the witnesses
+below.
+
+Use secp256k1, let $r=x(B)$ for its generator $B$, and let $P_0$ be the
+compressed encoding of $B$. Let $\Sigma_C,\Sigma_J,\tau$ be the strict DER
+encodings of $(r,11),(r,13),(r,17)$ respectively, each followed by type byte
+\op{01}. The roots $x_A,x_B$ are the ASCII strings
+\op{first private root} and \op{second private root}, respectively. Each
+default is five zero bytes. In the blocks below, $H_C,H_J$ are the results
+of the displayed hash chains on $\Sigma_C,\Sigma_J$, and $L_A,L_B$ are
+the corresponding results on $x_A,x_B$. Angle brackets denote a direct
+push of the enclosed bytes. These example constants are public. The script
+family permits private roots and fixed private signature openings.
+\begin{center}\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.86\linewidth}@{}}
+\toprule
+Block & Instructions in execution order\\
+\midrule
+$C$ & \op{DUP HASH160} $\langle H_C\rangle$
+      \op{EQUALVERIFY SWAP CHECKSIG}\\
+$A$ & \op{RIPEMD160 SHA1 SHA256 HASH160 HASH256} $\langle L_A\rangle$
+      \op{EQUAL}\\
+$J$ & \op{DUP SHA1 SHA256} $\langle H_J\rangle$
+      \op{EQUALVERIFY OVER CHECKSIGVERIFY CODESEPARATOR}
+      $\langle\tau\rangle$ \op{SWAP CHECKSIG}\\
+$B'$ & \op{SHA256 RIPEMD160} $\langle L_B\rangle$ \op{EQUAL}\\
+$O$ & $\langle P_0\rangle$ \op{CHECKSIG}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $B'$ denotes the second equality block. Substituting the blocks in
+the sequence below and encoding $1$ as \op{OP\_1} gives the complete script.
+\begin{quote}\raggedright
+$C$ \op{TOALTSTACK} $A$ \op{FROMALTSTACK ADD} $1$
+\op{NUMEQUAL IF} $J$ \op{ELSE} $B'$ \op{TOALTSTACK} $O$
+\op{FROMALTSTACK BOOLAND ENDIF}.
+\end{quote}
+Block $C$ takes $(P_C,\Sigma_C)$ in bottom-first order and returns its
+\op{CHECKSIG} bit. Block $A$ takes one root. When exactly one bit is true,
+$J$ takes $(P_J,\Sigma_J)$ and checks the same key against $\Sigma_J$ at
+the entering digest and $\tau$ after the separator. Otherwise $B'$ and $O$
+require a second opening and an ordinary signature. In the witness the
+chosen arm's segment is at the bottom, followed by the root for $A$ and
+the two arguments for $C$.
+
+For the fixed-wiring example replace the prefix
+$C$ \op{TOALTSTACK} $A$ \op{FROMALTSTACK ADD} by
+$C$ \op{SWAP} $A$ \op{ADD}. After $C$ its bit sits above the root for $A$.
+The swap exposes that root, and addition of the bits is commutative. The
+rest of the script is identical. Byte offsets below are measured from zero
+and point to the first byte after the separator. Each script uses its own
+full suffix to compute its digest.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Binary wiring & Bytes & Ops per path & Paths & Suffix offset & Names\\
+\midrule
+Alternate stack & 218 & 34 & 2 & 111 & 6\\
+Fixed swap      & 217 & 33 & 2 & 110 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+The condition always names $C$ and may name $A$. The true arm names $J$,
+and the false arm contributes either the empty name or $B'$. This gives
+$2(1+2)=6$ structural names. Only released names have positive $q_t$.
+
+For each script the interpreter uses two serialized synthetic payments
+spending the same synthetic output, with fees of 1,000 and 1,001 satoshis.
+It computes the BIP~143 ALL digests from the script bytes. From the first
+accepted witness it retains the inputs for $B'$, $A$ and $C$. On the second
+payment it recomputes the key for $C$ and a low-$s$ signature for $O$.
+The false arm accepts on both payments.
+
+A separate execution supplies the digest pairs $(z,z+4)$ at the entry and
+separator offsets for $z=101,203$. It tests all four truth assignments to
+$A,C$ with secp256k1 point verification. In $J$ the key scalar
+$d=(13-z)/r$ satisfies $z+rd=13$ and $z+4+rd=17$, using lift $+1$ in
+both rows. Increasing the second digest by one makes the final check under
+that key false. The runs that continue after a nonempty failing signature
+in $C$ use the consensus rules. A further two-arm example hashes the
+equality bit with \op{HASH160} after the arms join. Its empty name replays
+from either old arm to the other.
+
+On $y^2=x^3+2x+2$ over $\mathbb F_{17}$, the point $(5,1)$ has order 19.
+With $r=5$ the lifts are $+1,-1$. For rows with $s=2,5$ the script
+compares the key sets from the two-row calculation with direct point
+verification for each of $19^2=361$ digest pairs and four truth patterns.
+The sets agree in all 1,444 cases. The transaction examples exercise the
+local interpreter on synthetic outputs. The assigned digest pairs test
+the comparison equations at specified inputs.
+
+\subsection{Composition with terminal locks}\label{app:uf-composition}
+\begin{ufthm}[Terminal composition]\label{thm:uf-terminal}
+Let a complete lock have a public per-disclosure constructor and a bound
+$M_{\rm old}$ on its certificate names. Admit it as the root or as a terminal
+spending arm of a conditional, with its entire independent witness segment
+and with the enclosing conditions consumed. At every reachable entry offset
+the constructor must cover each of its names on the actual full script
+suffix, under its original setup and eligibility assumptions. The search
+over all terminals and the enclosing expression must fit one candidate's
+total budget. Give this leaf the pair $(M_{\rm old},0)$. With the other
+pairs and operations of Appendix~\ref{app:uf-count}, the resulting root
+count $m$ gives $G\le\bits m$.
+\end{ufthm}
+\begin{proof}
+Tag every terminal name, including an originally empty name, with its
+leaf position. Names of distinct terminals are then disjoint as families,
+and every terminal name is nonempty. At a fresh accepting trace of the
+same name, Lemma~\ref{lem:uf-coverage} reconstructs the enclosing tests
+up to that terminal. Apply its constructor to its segment at the entering
+offset. A terminal supplies an accepting completion, so the induction
+requires only that output from it. The product and arm-union counts now
+apply up to the root. Averaging the same-name guarantee gives the result.
+For a standalone root the constructor runs in its original experiment.
+\end{proof}
+
+Theorems~\ref{b5}, \ref{branch} and \ref{share} thus retain their respective
+ceilings under their stated hypotheses. The same rule applies to interleaved
+shared-copy schedules that retain a per-disclosure constructor. The 201-op
+recurrence prices the native leaves. A terminal contributes its own
+certificate bound. In particular the $67$-bit fixed-wiring ceiling is a
+weaker ceiling over a strictly larger family than the $55.70$-bit bound
+of Theorem~\ref{b5}.
+
+To see strict inclusion at the original threshold, restrict the composition
+theorem to $m\le(77)_9=58{,}540{,}730{,}382{,}288{,}000$. This includes the
+arithmetic-pin locks and the mixed schedules whose constructors meet that
+threshold. The arithmetic-pin construction uses a single pool of 20-byte
+entries, fixed selections and separate rectangles. Its public suffix
+variants require joint feasibility. The shared-check set bound assumes
+one pool, $h$ fixed disclosed entries per spend and no other private
+certificate. Interleaving a fixed selection or sharing checks in a crossed
+rectangle retains those respective routing assumptions. In
+Appendix~\ref{app:uf-examples} the branch changes which commitment is
+tested and which signatures share a key. Disclosures can have different
+numbers of openings, and the failing input of $A$ may vary by candidate.
+These six-name scripts have neither a single pool nor a rectangle schedule.
+Lemma~\ref{trace} describes their traces. Their numerical bound comes
+from the name constructor. Counting cleanup in an unexecuted arm alone
+does not supply that constructor.
+
+Two changes show where the induction needs its hypotheses. If an equality
+leaf passes its preimage to a signature check, two openings with the same
+hash and equality bit may have different $s$. The numerator $ks-z$ then
+depends on bytes that the bit did not retain. If a script encodes several
+bits as a dynamic \op{PICK} or \op{ROLL} depth, it may fetch another
+leaf's private root, invalidating the independent segment used in replay.
+The grammar also excludes free keys or short signatures shared across
+leaves, selection by the hash of a mutable key, unrestricted
+secret-dependent multisig matching or graphs with variable first scalars,
+unrestricted rehashing of dynamic numbers or long strings, and arbitrary
+overlap of cleanup with operations already charged. Specified rectangles
+can still enter with their own constructors. Extending the numerical bounds
+to arbitrary authentication of eleven-operation gates, to arbitrary P2WSH,
+or to unconditional probabilities for a concrete transaction sampler
+remains open.
+
+\section*{Acknowledgments}
+The author used AI tools to develop the proofs and prepare this paper.
+
+\begin{thebibliography}{9}
+\bibitem{espresso} Espresso Systems.
+\emph{Practical Quantum Safe Bitcoin: Introspection Signatures}.
+See the distance predicate, the SegWit construction, the appendices on soundness,
+hash types, shared hashes and Script implementation, and the companion compiler
+(functions \op{script\_of} and \op{plan}).
+\bibitem{b141} Bitcoin Improvement Proposals 66, 68, 65, 112, 141 and 147.
+Consensus encoding, timelocks, witness programs and NULLDUMMY.
+\url{https://github.com/bitcoin/bips}
+\bibitem{b143} J. Lau and P. Wuille. BIP 143, Transaction Signature
+Verification for Version 0 Witness Program.
+\url{https://bips.dev/143/}
+\bibitem{core} Bitcoin Core, version 28.1.
+\op{src/script/interpreter.cpp} (\op{EvalScript}, signature hash,
+signature checker, witness program) and \op{src/policy/policy.h},
+\op{src/policy/policy.cpp} (P2WSH standardness).
+\url{https://github.com/bitcoin/bitcoin/tree/v28.1/src}
+\bibitem{PrefixTiers} aster2024.
+\emph{Quantum Search Coverage with Public Scalar Prefixes in the 422 Signing Window}.
+Companion paper, 2026.
+\end{thebibliography}
+\end{document}

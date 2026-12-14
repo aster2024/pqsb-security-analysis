@@ -1,0 +1,154 @@
+\section{Three search constructions}\label{av:examples}
+
+\paragraph{Degree of a single search.}
+Fix one target and write $z$ for the number of marked candidates.
+Starting from $P_0=Q_0=1$, denote the marked and unmarked amplitudes
+after $j$ iterations, multiplied by $\sqrt n$, by $P_j(z),Q_j(z)$.
+The phase and diffusion give
+\[
+ P_{j+1}=P_j+2D_j,\qquad Q_{j+1}=-Q_j+2D_j,\qquad
+ D_j=Q_j-(z/n)(P_j+Q_j).
+\]
+Thus both polynomials have leading term $(-4/n)^j z^j$ and
+$P_j-Q_j=P_{j-1}+Q_{j-1}$ has leading coefficient
+$b=2(-4/n)^{j-1}$ for $j\ge1$. Write $P=P_j,Q=Q_j$ and
+$\Delta P=P(z+1)-P(z)$, likewise for $Q$. A marked replacement
+changes only an unmarked row. Summing the squared distances gives
+\[
+ A_y=\frac{n-z}{n}\left[
+ (n-1)(\Delta Q)^2+z\Delta(P-Q)\Delta(P+Q)
+ +(P(z+1)-Q(z))^2\right].
+\]
+The bracket has degree at most $2j-2$. With $a=j(-4/n)^j$
+its coefficient there is
+$(n-1)a^2+2(j-1)ab+(a+b)^2=b^2$, since $a=-2jb/n$.
+Thus the degree in $z$ is $2j-1$. When $n\ge2j-1$ the same
+row degree follows by substituting the sum of the membership
+bits for $z$. Each square-free monomial of that size has coefficient
+$(2j-1)!$ times the leading coefficient. By contrast, for independent
+searches on disjoint pools with a retained sample, tensor the
+outputs before a table-independent isometry. Each replacement
+affects one factor, so responses add and their degree is at most
+the maximum of twice the individual query counts.
+
+\begin{proof}[Proof of Proposition~\ref{av:control}]
+Sum the labels of $m$ control rows modulo $m^2$ to obtain $J$.
+Divide the labels into $m^2$ equal sets $Y_j$ and choose disjoint
+pools $D_j$ of $m^2$ other rows each. Retain $J$ and run $m/2$
+Grover iterations on $D_J$ for membership in $Y_J$.
+Modular addition and the membership phase each take one direct-sum
+call per step. The workspace is logarithmic. Write $K_j$ for the
+number of hits in $D_j$. Counting control rows and old hits gives
+\[
+ A_y\le4m+4K_J+4m^2\ind_{Y_J}(y),\qquad \eta_U\le8m+4K_J.
+\]
+Conditionally on $J$, $K_J$ is binomial of mean one.
+Its exponential moment at parameter $1$ is at most $\exp(e-1)$, so
+$\|K_J\|_v=O(v)$.
+
+When $J=j$, $K_j=0$ and $y\in Y_j$, any replacement in the pool
+creates a unique mark. The squared distance after the iterations is
+$d_m=4\sin^2((m/2)\arcsin(1/m))=\Omega(1)$, so $A_y\ge m^2d_m$.
+Conditioning on $J=j$ preserves the mean of each degree $<m$
+component of $B_y$, even given all non-control rows. Each component
+omits a control row whose residue is uniform since $m^2\mid N$. Thus
+\[
+ \E B_y+\E[c\mid J=j]\ge m^2d_m(1-1/m^2)^{m^2}
+ \qquad(y\in Y_j).
+\]
+Average uniformly over $j$ and then $Y_j$, and use
+$\E_y B_y\le\eta_B$. This proves the claimed obstruction.
+If $R$ computes $J$, use the diagonal entries
+$B_y(j)=4m^2\ind_{Y_j}(y)$ and $c=4m+4K_J$.
+A point mass maximizes the root mean square by convexity, so
+$\eta_B=4m$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{av:dictionary}]
+Write labels as $(j,t)\in[M]\times[B]$. Read the last coordinates
+$h_j$ of $M$ dictionary rows as needed. The target set
+$Y(H)=\{(j,h_j):j\in[M]\}$ always has density $1/B$.
+Use another $16k$ groups of $B$ candidates each. An entrance mask
+selects $k$ groups, with a fixed default for invalid masks.
+Retain the mask and make $j_0=\lfloor\sqrt m/2\rfloor$ Grover
+iterations on the $m=kB$ selected candidates. Read a label $(j,t)$,
+query dictionary row $j$ for the phase $(-1)^{\ind_{t=h_j}}$
+and erase the candidate label by an inverse call. This uses three
+queries per iteration and $O(k+\log N)$ space. Different masks
+give orthogonal outputs, so $A_y$ is diagonal.
+
+Let $D$ count all candidate hits and $D_*$ be the maximum number
+of candidates sharing a last coordinate. At most $D$ old candidate
+hits can be lost. A dictionary change can affect a mark only at an
+old hit or at a candidate whose last coordinate equals that of $y$.
+Each such candidate points to one dictionary row. Consequently
+\[
+ A_y\preceq (8D+4D_*+4m\ind_{Y(H)}(y))I .
+\]
+Take $c=8D+4D_*$ and $B_y=4m\ind_{Y(H)}(y)I$.
+For fixed $y$ this depends on one row.
+Conditional on the dictionary, each count before maximization is
+binomial of mean $16k$. Its exponential moment at parameter $1$ is bounded
+by $\exp(16k(e-1))$. A union bound and integration give
+$\|c\|_v=O(k+\ln B+v)$, while $\eta_B=4k\sqrt B=O(L\sqrt k)$.
+As the mask capacity is of order $k$, \eqref{av:classbound} follows.
+
+Each group is empty with probability $(1-1/B)^B\ge1/4$ independently
+given the dictionary. With probability $1-o(1)$ there are at least
+$k$ empty groups and $D,D_*\le64k$. Use Chebyshev for the first
+claim and $(B+1)\exp(16k(e-1)-64k)=o(1)$ for the second.
+On a mask selecting empty groups, each $y\in Y(H)$ creates one
+mark at any rewritten candidate. The squared change is
+$4\sin^2(j_0\arcsin(1/\sqrt m))=\Omega(1)$.
+Thus $\eta_U\gtrsim k\sqrt B$ on this event.
+
+Since $L+k=o(k\sqrt B)$ and $\E_y w\le1$, a failure of the
+strict inequality in the proposition forces some $w$ to satisfy
+$M^{-1}\sum_j z_{j,h_j}\ge c_1$ with $z_{jt}=w(j,t)/\sqrt B$
+and $0<c_1<1$ depending only on $C$. Here $\sum_{jt}z_{jt}^2\le M$.
+Discard terms below $c_1/2$. Cauchy--Schwarz forces at least
+$l=\lceil aM\rceil$ remaining rows, $a=c_1^2/4$. For fixed $w$
+the independent events $z_{j,h_j}\ge c_1/2$ have probabilities
+$p_j$ with $\sum_j p_j\le4M/(c_1^2B)$. The probability of $l$ or
+more successes is at most
+\[
+ (\textstyle\sum_j p_j)^l/l!\le (4e/(ac_1^2B))^l .
+\]
+A union bound proves the result for sufficiently small $c_C$.
+Conversely the $B^M$ possible weights $\sqrt B\ind_Y$ include
+one attaining order $k\sqrt B$ on the same event by the empty mask.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{av:rare}]
+Partition the rows into $B$ groups of $B$ and give the groups
+distinct nonzero binary names. The input is the XOR of the names
+of all groups meeting $Y$. Recompute this XOR on the current table.
+When the difference is a valid name, search its group for a hit.
+On success, store a verified address and query it repeatedly
+throughout the second half. On failure, idle for the second half.
+The original input stays fixed under every replacement.
+
+For a group take $t=\lceil\sqrt B\rceil$ and use a uniformly random
+number of Grover iterations from $0$ to $t-1$, then measure and
+verify. For $0<z<B$ marks, with $\theta=\arcsin\sqrt{z/B}$,
+summing the cosine progression gives success
+\[
+ \frac1t\sum_{j=0}^{t-1}\sin^2((2j+1)\theta)
+ =\frac12-\frac{\sin(4t\theta)}{4t\sin(2\theta)}\ge\frac14 ,
+\]
+since $t\sin(2\theta)\ge2\sqrt{1-1/B}$. The two extreme counts
+are decided exactly. Repeat independently
+$\lceil\ln(100B)/\ln(4/3)\rceil$ times per group to recompute the
+XOR with error at most $1/100$. Use one further trial in the
+named group. Generate the random choices internally and dilate
+measurements so that only the counters, addresses and XOR data
+remain readable. Pad the first half to $\Theta(B^{3/2}\ln B)$ queries.
+
+The empty group count is binomial with mean at least $B/4$, so
+at least $B/8$ groups are empty except with probability $O(1/B)$.
+For any row in these groups and any $y\in Y$, the change creates
+a unique hit in the indicated group. Every suffix query therefore
+has mass at least $0.99/4$ at this row on the changed table.
+Summing gives $R_j\ge(0.99/4)\pi B^2/8$. The separation follows from
+$\pi^\delta L=O(B^{3/2-\delta}\ln B)$.
+\end{proof}

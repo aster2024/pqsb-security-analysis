@@ -1,0 +1,2334 @@
+\part{Iterated hashing and cumulative memory}
+\chapter{Search on hash chains and graphs}\label{ch:5}
+
+The graph has \(g\) vertices in both chapters. Chapter~\ref{ch:5}
+counts serial queries and uses \(S\) for a target set.
+Chapter~\ref{ch:6} charges for reserved memory and query ports,
+and uses \(H\) for the graph and \(A(H)\) for its path parameter.
+For the same independent graph tables, Theorem~\ref{target:main}
+gives the single-hit coefficient for arbitrary sparse targets
+and relates it to the expected size of a list.
+
+\section{The cost of the final query}
+
+Consider \(N\) rows, each with its own chain of \(\ell\) random hash
+functions. We want the index of a row whose last value starts with
+\(k\) zero bits. The standard Grover iteration computes all \(\ell\)
+values, flips the phase on a match and erases the values in reverse
+order. This costs \(2\ell\) queries. With access to the tables we can
+also query the last function on a guess for its input. We can even
+superpose this query with the erasure of a value from another row.
+
+For fixed \(\ell\) and sparse affine targets we prove that the optimal
+asymptotic cost per effective Grover iteration is
+\(2(\ell-1)+\sqrt2\) value queries. The saving comes from the final
+query. We can read only
+the first \(k\) bits into a clean register. On a match the register
+stays zero and needs no erasure. We realize the saving with a walk
+that sends this amplitude back towards the start while other amplitudes
+still query the last function. We prove optimality by bounding how
+much a single XOR query can separate two distributions of the tables
+conditioned on the outcome of the test.
+
+For a fixed graph with \(g\) vertices and one sink the cost is
+\(2(g-1)+\sqrt2\). We pay one query in each direction for each
+ancestor of the sink, even if several paths share that ancestor.
+A diamond and a chain on four vertices therefore have the same cost.
+The lower bound assigns one projection to each ancestor. Each projection
+averages over that vertex's label and those of its internal descendants.
+A query to a strict descendant then has to specify at least one of the
+averaged labels. The cost of specifying it appears in the finite error
+term. For the algorithm, any topological order gives the same walk.
+
+The number of rows matters even when success is unlikely.
+If \(N\) is comparable to \(Q^2\) and \(Q^2p\) is small, most tables
+have no match. Conditional on a match, the search can already reach
+its first maximum. Theorem~\ref{p5:thm:main} gives the whole transition
+curve. It also shows how the target affects the cost. At the same
+density \(p=2^{-m}\), testing \(m\) zero bits costs \(2(g-1)+\sqrt2\)
+queries per effective iteration, while testing whether three field
+elements of \(\fieldF_{2^m}\) satisfy \(z=xy\) costs \(2g\).
+
+Theorem~\ref{p5:thm:concentration} characterizes the targets that
+give the full saving at the sink for
+\(Q\to\infty\) and \(Q^2p,Q^2/N\to0\). The target must concentrate
+on a common solution set of a growing number of independent binary
+linear equations. One fixed bit can give Walsh bias one and still
+leave a strict gap. In contrast, the points \((0,x,y,xy)\) over
+\(\fieldF_{2^m}\) attain the affine coefficient when the first coordinate
+fixes all \(m\) bits. We spend a small part of the budget on a walk
+that tests those equations. Each matching row gets the same weight,
+so a second amplification can select the target points within that
+space. For the upper bound, failure of concentration leaves a bounded
+number of highly biased characters along a subsequence. We adjust
+the comparison operator on all of them at once.
+
+For collision finding, we optimize the share of the budget spent
+on a classical list. We read \(b\) values at predetermined addresses
+of a uniform random function on \(M=2^w\) inputs with \(w\)-bit
+outputs. We spend the remaining \(T-b\) queries on other inputs
+and report a collision across the two parts. Suppose \(T\to\infty\)
+and \(T^3/M\to0\). When \(\limsup T/w\le3\) and \(b\sim T/3\),
+an affine space of growing codimension contains all but a vanishing
+fraction of the list. This gives the optimal coefficient \(8/27\)
+of \(T^3/M\). For \(T/w\to\infty\) the same fraction of the budget
+gives the optimal coefficient \(4/27\) (Corollary~\ref{p5:cor:list}).
+
+For \(T/w\to\lambda\in(3,\infty)\), Theorem~\ref{p5:thm:curve}
+determines the coefficient at every list fraction \(\theta\).
+Beyond \(\theta=1/\lambda\), a typical list forces each nontrivial
+Walsh character to take both signs on a positive fraction of its
+entries. The limiting minimum fraction of minus signs determines the
+loss in the upper bound. We attain the bound by superposing many
+characters with the same number of minus signs. The optimal list uses strictly
+less than a third of the budget. At \(\lambda=6\) the optimal
+fraction is \(0.2894730967\) and the coefficient is \(0.2670354095\)
+to ten decimal places (Table~\ref{p5:tab:curve}).
+
+Theorem~\ref{p5:thm:rec} gives the corresponding curve for recovery
+of a random row from its output. For chains, Theorem~\ref{p5:thm:round}
+holds for every \(Q\) and \(\ell\). In the expansion of an output
+probability, its proof counts the rows in which a term can reach
+the final layer and return. This count gives a finite bound even
+when the chain length grows.
+
+\subsection{Related work}
+
+Grover's algorithm and Zalka's optimality theorem give the search
+benchmark for a Boolean marking oracle \cite{Grover,Zalka}.
+For a single random hash, Yamakawa and Zhandry's relation search
+bound \cite[Theorem~4.12]{YZ} gives \((2Q+1)^2p\) directly for value
+queries. Take a tuple of length one and relation \(S\). The sole
+permutation is the identity and a uniform value lands in \(S\) with
+probability \(p\). Their Corollary~4.13 treats the target \(\{0\}\).
+
+Cojocaru, Garay and Song \cite[Theorem~3]{CGS} give the same bound
+for purely quantum search with independent Bernoulli marks.
+One Boolean query suffices to simulate each hash query. At each
+address sample \(a_1\) uniformly from \(S\) and \(a_0\) uniformly
+from its complement, independently across choices and addresses.
+For answer frequency \(h\) and mark \(z\), the XOR sign is
+\((-1)^{h\cdot a_0}(-1)^{z(h\cdot(a_1\oplus a_0))}\).
+The first sign is free. One Boolean value query with answer frequency
+\(h\cdot(a_1\oplus a_0)\) supplies the second, and we can erase that
+frequency using the samples. With independent marks of mean \(p\),
+the selected values form a uniform random function.
+
+We retain the character averages of the two value distributions.
+For \(g=1\), \(p\to0\) and \(Q\to\infty\), this halves the upper
+coefficient of \(Q^2p\) from \(4\) to \(2\) for every target set.
+Sparse affine targets attain \(2\) when \(Q^2p,Q^2/N\to0\).
+For these affine targets with \(Np\to\infty\) and \(Q\sqrt p\to b>0\)
+finite, the optimal success tends to
+\(\sin^2(\min\{\sqrt2 b,\pi/2\})\).
+
+Kadlec \cite[Table~1 and Section~7]{Kadlec} studies collision
+finding with XOR queries and the character signs of stored outputs.
+Section~\ref{p5:sec:list} identifies the regimes where two of those
+coefficients are optimal for a fixed classical list and gives the
+curve between them.
+
+Ben-David and Ebtehaj \cite[Theorem~7.12]{BE} prove a distributional
+composition lower bound for a functional outer problem and a Boolean
+inner problem at fixed errors \(0<\epsilon<\epsilon'<1/2\).
+For parity on \(\ell\) bits the inner factor has order \(\ell\).
+In their repeated-input characterization, draw any number of independent
+uniform blocks conditional on a common hidden parity. The two parity
+choices give identical moments below degree \(\ell\) by the cancellation
+in Section~\ref{p5:sec:tracks}. A \(q\)-query acceptance probability has
+degree at most \(2q\) \cite{BBC}, so distinguishing requires
+\(2q\ge\ell\). Reading one block computes its parity in \(\ell\) queries.
+We embed parity into random tables with arbitrary address access and
+bound the probability of returning any matching row directly, including
+when that probability tends to zero.
+
+Variable-time search assigns an evaluation time to each item
+\cite{Ambainis}. Bounds for proofs of sequential work control the
+number of parallel rounds needed to produce a hash sequence
+\cite{BLZ}. Here we count serial queries to all the tables in a search.
+The comparison maps and stationary vectors below are also related to
+the adversary and state conversion methods of Belovs, Jeffery and
+Yolcu \cite{BJY}.
+
+For a uniformly random salt, Liu \cite[Lemma~7.4]{Liu} bounds the benefit
+of queries made before disclosure. A threshold direct product theorem
+of Dong, Liu and Wu \cite[Theorem~5.19]{DLW} gives upper bounds in both
+precomputation regimes for a single hash and a singleton target when
+all queries precede disclosure. Section~\ref{p5:sec:salt} derives this case and gives
+bounds for chains with arbitrary salt probabilities.
+
+\section{Oracle model and sharp bounds}\label{p5:sec:model}
+
+Let \(Y=\fieldF_2^w\), \(M=2^w\), and \([N]=\{1,\ldots,N\}\), with \(N\ge1\).
+A public finite directed acyclic graph \(G=(V,E)\) has \(g\ge1\)
+vertices and a unique sink \(o\). Every vertex reaches \(o\).
+Each vertex has an ordered list of parents \(\pa(v)\). For every row
+\(i\) and vertex \(v\), sample an independent uniform function
+\(F_{i,v}:Y^{|\pa(v)|}\to Y\). Define the true labels in topological order by
+\[
+ x_{i,v}=F_{i,v}((x_{i,u})_{u\in\pa(v)}),\qquad Y_i=x_{i,o}.
+\]
+A source has the empty tuple as its input. All outgoing edges of a
+vertex carry the same label. One query performs
+\[
+ O\ket{i,v,z,b}=\ket{i,v,z,b\oplus F_{i,v}(z)}
+\]
+on a superposition of addresses and answers. A public padding rule
+accommodates tuples of different lengths. The algorithm may query
+any tuple, including tuples inconsistent with the true labels.
+Before any disclosure the initial state is independent of the tables.
+Storage is unlimited
+and table-independent operations are free. The budget of \(Q\) serial queries
+includes preparation. We purify random choices and defer measurements
+by storing their outcomes coherently. A branch can idle at a query by
+using a uniform answer register.
+
+In \emph{set search}, a public set \(S\subset Y\) of density
+\(p=|S|/M\in(0,1)\) is fixed in advance. The algorithm outputs one row
+\(i\) and wins if \(Y_i\in S\). Write \(\opt\) for the supremum of its
+success probability averaged over the tables and the measurement,
+including tables with no match. In \emph{planted recovery}, choose
+\(I\) uniformly and independently of the tables and reveal \(t=Y_I\).
+The algorithm must return \(I\), even if several outputs equal \(t\).
+We use \(\plant\) for its success probability and \(\plant^\star\)
+for the optimum.
+
+A \emph{plain chain} has \(\ell\) vertices, each after the first with
+its immediate predecessor as sole parent. Equivalently the first table
+may have a public starting input \(y_0\). Its entries at other inputs
+can be sampled by free gates. The \emph{prefix model} also
+allows the address at step \(j>1\) to contain extra public functions
+of the row and the earlier labels, provided it contains the complete
+preceding label in a known field. The first address is public. Tables
+remain independent across rows and steps. For labels \(y_1,\ldots,y_\ell\)
+in one row the output may be
+\[
+                  Y_i=\sigma_{i,y_1,\ldots,y_{\ell-1}}(y_\ell),
+\]
+where each \(\sigma\) is a known permutation of \(Y\).
+This includes \(Y_i=\bigoplus_{j=1}^\ell y_j\).
+
+Write \(d=g-1\) for the number of internal vertices, including all
+sources other than the sink. For the prefix model put \(g=\ell\).
+Set
+\[
+             c=(d+1/\sqrt2)^{-1},\qquad
+             s(x)=\sin(\min\{x,\pi/2\})\quad(x\ge0).
+\]
+We write \(u\sim v\) when \(u/v\to1\). Define the Walsh bias of a target by
+\[
+ a(S)=\max_{0\ne h\in Y}
+ \left|\frac{1}{|S|}\sum_{y\in S}(-1)^{h\cdot y}\right|.
+\]
+
+\begin{theorem}[Search on a fixed graph]\label{p5:thm:main}
+Fix \(G\) as above and let \(S\) be an affine subspace of codimension
+\(k\), with \(p=2^{-k}\to0\) and \(Q\to\infty\).
+If \(Q\sqrt p\to0\), then for every sequence \(N\ge1\),
+\begin{align}
+ \opt &\sim Np\,s^2(cQ/\sqrt N),\label{p5:eq:all}\\
+ \opt &\sim c^2Q^2p\quad\Longleftrightarrow\quad Q^2/N\to0.
+ \label{p5:eq:iff}
+\end{align}
+If \(Np\to\infty\) and \(Q\sqrt p\to b\in(0,\infty)\), then
+\(\opt\to s^2(cb)\).
+
+For arbitrary targets with \(p\to0\) and \(Q\to\infty\), the upper
+bounds still hold. In the first regime
+\(\opt\le(1+o(1))Np\,s^2(cQ/\sqrt N)\), and in the second
+\(\limsup\opt\le s^2(cb)\).
+If \(a(S)\to0\), all the asymptotic equalities and the equivalence
+above hold with \(1/g\) in place of \(c\).
+For singleton targets the affine conclusions also hold in the prefix
+model at fixed length.
+\end{theorem}
+
+For an affine target on a fixed plain chain with \(Np\to\infty\), \(Q\to\infty\) and \(Q\sqrt p\to0\),
+the condition in \eqref{p5:eq:iff} follows from \(Q^2/N=Q^2p/(Np)\).
+Thus the success coefficient is \(1/(\ell-1+1/\sqrt2)^2\).
+For sparse affine targets on any fixed graph with \(Np\to\infty\),
+the minimum budget for a fixed success level \(0<u<1\) is asymptotic to
+\[
+               \frac{\arcsin\sqrt u}{c\sqrt p}.
+\]
+To see this, choose \(Q\sqrt p\) just below and just above
+\(\arcsin\sqrt u/c\) in the last part of the affine case and use
+monotonicity in the budget. A Boolean Grover iteration advances
+the angle by \(2\arcsin\sqrt f\) at marked fraction \(f\), and
+\(f/p\to1\) in probability here. The ratio of leading angles gives
+\(2/c=2(g-1)+\sqrt2\) XOR queries per effective iteration. At
+\(g=1\) this is \(\sqrt2\). Each physical step of the walk uses one
+query. The same inversion gives cost \(2g\) when \(a(S)\to0\).
+
+\paragraph{Two targets of equal density.}
+Identify \(Y\) with \(K^3\) for \(K=\fieldF_{2^m}\).
+Both \(\{(x,y,0):x,y\in K\}\) and \(S=\{(x,y,xy):x,y\in K\}\)
+have density \(2^{-m}\). The first is linear. For the second,
+choose any nonzero binary linear functional \(L:K\to\fieldF_2\).
+The characters on \(K\) are exactly \(x\mapsto(-1)^{L(ux)}\). Here
+distinct \(u\) give distinct characters since multiplication by a
+nonzero element is bijective, and there are \(2^m\) characters.
+The mean on \(S\) of the character indexed by
+\((u,v,z)\ne(0,0,0)\) on \(K^3\) is
+\[
+  2^{-2m}\sum_{x\in K}(-1)^{L(ux)}
+                  \sum_{y\in K}(-1)^{L((v+zx)y)} .
+\]
+If \(z=0\), at least one of \(u,v\) is nonzero and the mean vanishes.
+For \(z\ne0\) the inner sum vanishes except at \(x=-v/z\), where
+it is \(2^m\). Thus \(a(S)=2^{-m}\). Every proper affine subspace
+has bias one since some nontrivial character is constant there.
+In the quadratic regime these two targets have distinct optimal
+coefficients \(c^2\) and \(1/g^2\).
+
+\begin{theorem}[Recovery from the output]\label{p5:thm:rec}
+In the graph and prefix models let \(P_t^\star\) denote the set search
+optimum for the fixed target \(\{t\}\) on unconditioned tables
+(equal to one for a one-element alphabet). For every \(N,M,Q\),
+\begin{equation}\label{p5:eq:identity}
+ \plant^\star=\frac MN\,\frac1M\sum_{t\in Y}P_t^\star .
+\end{equation}
+For a fixed graph or a fixed prefix length, if \(Q\to\infty\) and
+\(Q^2/M\to0\), then for every sequence \(N\ge1\),
+\begin{equation}\label{p5:eq:rec}
+ \plant^\star\sim s^2(cQ/\sqrt N).
+\end{equation}
+In particular, for plain chains and chains with XOR accumulation
+of fixed length, let \(N\to\infty\) and \(N/M\to0\).
+If \(Q/\sqrt N\to b\in(0,\infty)\) then \(\plant^\star\to s^2(cb)\).
+If \(Q\to\infty\) and \(Q=o(\sqrt N)\) then
+\(\plant^\star\sim c^2Q^2/N\).
+\end{theorem}
+
+Sections~\ref{p5:sec:compare} and~\ref{p5:sec:walk} give the matching
+bounds. Section~\ref{p5:sec:avg} proves both theorems by averaging them.
+
+\paragraph{Sampling the tables.}
+We will often sample all true labels uniformly and independently first.
+Draw independent background tables \(H_{i,v}\), then overwrite the
+entry at each true tuple with the sampled label. Conditional on all
+earlier vertices, the tuple is fixed and the resulting table still
+has independent uniform entries. Induction proves that this generates
+the required joint law. In the prefix model we may sample the output
+first and recover the final label by \(\sigma^{-1}\).
+In particular, the row outputs are independent and uniform. Conditional
+on a fixed revealed \(t\) in recovery, the planted row is uniform,
+its output equals \(t\), and all other outputs have their original law.
+
+\section{Parity and the cost of a round trip}\label{p5:sec:tracks}
+
+The results of this section hold for a finite alphabet of size \(M\) encoded
+injectively in bit strings. We use \(\rho=p\) in set search and
+\(\rho=1/N\) in recovery, and write \(P\) for the success of a given
+algorithm in the specified experiment.
+
+\begin{lemma}[Averaging over marks]\label{p5:lem:poly}
+Suppose the output probabilities \(P_i(z)\) on the Boolean cube
+\(\{0,1\}^N\) have degree at most \(D-1\), with \(D\ge1\).
+Let \(q(z)=\sum_i z_iP_i(z)\). If the bits are independent with
+mean \(p\), then \(\E q(z)\le D^2p\). If \(z=e_I\) for uniform \(I\),
+then \(\E q(z)\le D^2/N\).
+\end{lemma}
+\begin{proof}
+Multilinearize \(q\) and let \(F(u)\) be its expectation for independent
+bits of mean \(u\). Substituting \(u\) for each variable gives a
+polynomial of degree at most \(D\), with \(F(0)=0\) and \(0\le F\le1\)
+on \([0,1]\). Put \(B(x)=1-2F((1-x)/2)\).
+At the nodes \(x_j=\cos(j\pi/D)\), \(0\le j\le D\), we have
+\(B(x_0)=1\) and \(|B(x_j)|\le1\). On \(x_1<x<1\) the Lagrange
+basis polynomial for \(j>0\) has sign \((-1)^{j-1}\), since its
+numerator has one negative factor and its denominator has \(j\).
+The smallest interpolated value thus uses \(B(x_j)=(-1)^j\).
+These values interpolate to \(T_D(x)=\cos(D\arccos x)\), a polynomial
+by the cosine recurrence. Hence
+\[
+ F(u)\le \sin^2(D\arcsin\sqrt u)\le D^2u
+ \quad\text{for }0\le u\le\sin^2(\pi/(2D)).
+\]
+The last inequality follows by induction from the sine addition formula.
+Above this interval \(D^2u\ge1\) by concavity of sine on \([0,\pi/2]\).
+Finally \(F'(0)=\sum_i q(e_i)\le D^2\) by the bound at zero.
+\end{proof}
+
+\subsection{A two-track embedding}
+
+\begin{proposition}\label{p5:prop:par}
+For set search on a plain chain with \(M\ge3\), put
+\(D'=1+\lfloor2Q/\ell\rfloor\).
+Then
+\[
+ P\le (D')^2p+\frac{4Q}{\sqrt{M-1}} .
+\]
+The first term equals \(p\) for \(2Q<\ell\).
+\end{proposition}
+\begin{proof}
+Give row \(i\) a block of bits \(x_{i,1},\ldots,x_{i,\ell}\).
+Draw its parity \(z_i\) with mean \(p\), then draw the block uniformly
+conditional on that parity. Do this independently for all rows.
+Independently of the bits, draw an ordered uniform pair of distinct
+labels \((a_{i,j}^0,a_{i,j}^1)\) at each internal step. At the last
+step draw \(a_{i,\ell}^0\) uniformly outside \(S\) and \(a_{i,\ell}^1\)
+uniformly inside \(S\), independently. On an independent background
+table install the entries
+\[
+ H_x(i,1,y_0)=a_{i,1}^{x_{i,1}},\qquad
+ H_x(i,j,a_{i,j-1}^{b})=a_{i,j}^{b\oplus x_{i,j}}
+ \quad(2\le j\le\ell,\ b=0,1).
+\]
+The true track at step \(j\) has index \(\pi_{i,j}=\bigoplus_{h\le j}x_{i,h}\).
+This follows by induction, so the mark is \(z_i\).
+
+Keep the true entries and replace every other installed entry by fresh
+independent uniform values. Call the resulting table \(H'\) and the
+set of replaced addresses \(L\). The true internal labels are independent
+uniform values even conditional on the bits. Mixing the two terminal
+laws with weights \(1-p,p\) gives a uniform output. Every off-track
+entry now has the background law irrespective of which addresses were
+replaced. Thus \(H'\) is a uniform table with the same marks.
+Conditional on the true track and the bits, each unused internal
+label is uniform among the \(M-1\) alternatives and the off-track
+values give no information about it. Consequently every fixed address
+belongs to \(L\) with probability at most \(1/(M-1)\) given \(H'\).
+
+Let \(\phi_j'\) be the state just before query \(j\) to \(H'\).
+Conditional on \(H'\) it is fixed, so the expected squared norm at
+addresses in \(L\) is at most \(1/(M-1)\).
+Telescoping the two evolutions from the \(H'\) side gives
+\[
+ \E\norm{\psi_{H_x}-\psi_{H'}}\le
+ 2\sum_{j=1}^Q\E\norm{\Pi_L\phi_j'}\le 2Q/\sqrt{M-1}.
+\]
+The success projection is the same in both experiments. The difference
+of its probabilities is at most twice the distance of the unit vectors.
+
+Fix all simulator randomness except the bits. Each query matrix entry
+is affine in at most one bit, since the two possible answer translations
+are fixed at each address. Induction on queries gives degree at most
+\(Q\) for amplitudes and \(2Q\) for output probabilities.
+Expand in Walsh characters \((-1)^{\sum_{j\in T} x_j}\) on all bits.
+Within a block, flipping one selected and one unselected bit preserves
+parity and reverses the sign. Averaging kills every character except
+those selecting whole blocks or empty blocks. Each whole block contributes
+\(1-2z_i\), so the averaged output probabilities have degree at most
+\(\lfloor2Q/\ell\rfloor\). Lemma~\ref{p5:lem:poly} and the distance estimate
+give the result.
+\end{proof}
+
+\subsection{A return path in the probability expansion}
+
+The two-track argument spends \(\ell\) factors of the probability
+polynomial per row. By keeping the internal labels in hidden registers
+we can count both the outward and the return path.
+
+\begin{theorem}[Round trips]\label{p5:thm:round}
+In the prefix model, for every \(Q\) and \(\ell\), put
+\(D_\ell=1+\lfloor2Q/(2\ell-1)\rfloor\). In both experiments,
+\begin{equation}\label{p5:eq:round}
+ \sqrt P\le D_\ell\sqrt\rho+\frac{2Q}{\sqrt M},
+ \qquad
+ P\le D_\ell^2\rho+\frac{4Q}{\sqrt M}.
+\end{equation}
+For \(Q<\ell\), \(D_\ell=1\), so \(P\le\rho+4Q/\sqrt M\).
+For a singleton target in set search, \(P\le(D_\ell+2Q)^2/M\).
+\end{theorem}
+
+\begin{proof}
+For \(M=1\) only recovery is defined, and the tables are constant,
+so success is \(1/N\). For \(M>1\) represent every independent
+internal label by the hidden state
+\(\ket{+}=M^{-1/2}\sum_y\ket y\). Control each query in the label
+basis. Orthogonality of that basis gives the classical average when
+the hidden registers are discarded. Fix the background tables.
+In set search choose the two possible outputs of each row as in
+Proposition~\ref{p5:prop:par}. In recovery fix \(t\), use \(t\) for choice
+one and an unrestricted uniform output for choice zero. Fix the pairs
+and select by \(z_i\), with the two laws of \(z\) from
+Lemma~\ref{p5:lem:poly}. In recovery \(z_i\) identifies the planted row
+regardless of collisions.
+
+Fix a query address at step \(j>1\) whose predecessor field is \(v\).
+The difference from the background query has the form
+\(\ket v\bra v_{j-1}\otimes D_v\), with \(\norm{D_v}\le2\).
+Here all remaining address tests and the answer use the substituted
+value \(v\), including the inverse output permutation. Replace the
+predecessor projector by the projector onto
+\[
+              \ket{\bar v}=
+       \frac{\ket v-M^{-1/2}\ket{+}}{\sqrt{1-1/M}} .
+\]
+The modified query is unitary since it applies one unitary on that
+projector and the background unitary on its complement.
+The difference of the two projectors has norm
+\(\sqrt{1-|\langle v|\bar v\rangle|^2}=M^{-1/2}\) by diagonalizing
+their two-dimensional span. We leave step one unchanged.
+Address blocks are orthogonal, so the cost in operator norm is at
+most \(2/\sqrt M\) per query.
+
+Decompose each internal register into \(\mathbb C\ket{+}\) and its
+orthogonal complement. The height of a row is the largest index in
+the complement, or zero if there is none. Denote the height projections
+by \(P_0,\ldots,P_d\). A modified internal query at \(j>1\) can change
+height only between \(j-1\) and \(j\). Its correction requires the
+predecessor in the complement on both sides and leaves all positions
+above \(j\) untouched. Step one can change height only between zero and
+one. The last query depends on \(z_i\) only at height \(d\), which
+includes the case \(d=0\).
+
+Write a modified output probability as
+\(\langle\psi_0|U_z^* E_i U_z|\psi_0\rangle\), with \(E_i\) acting
+on algorithm registers. Insert the joint height resolution between
+factors and expand queries by address. Every nonzero term begins and
+ends at zero height in all rows. Free gates and \(E_i\) preserve heights.
+Each distinct \(z_h\) used in the term requires at least \(d\) upward
+steps in row \(h\), one final query there and \(d\) downward steps.
+Each query factor pays for at most one row. The \(2Q\) factors thus
+involve at most \(\lfloor2Q/(2\ell-1)\rfloor\) distinct variables.
+On the cube this bounds the multilinear degree.
+
+Apply Lemma~\ref{p5:lem:poly} and average over the fixed choices.
+Telescoping the changes of queries costs at most \(2Q/\sqrt M\)
+in final norm, also in a purification of the fixed choices.
+Projection onto success changes its norm by at most that distance
+and its squared norm by at most twice the distance.
+\end{proof}
+
+For \(\ell\to\infty\) and \(Q/\ell\to\infty\), the theorem gives
+\begin{equation}\label{p5:eq:long}
+ P\le (1+o(1))(\lfloor Q/\ell\rfloor+1)^2p+4Q/\sqrt M
+\end{equation}
+in set search. If also \(p\to0\), \(Np\to\infty\) and
+\(Q\sqrt p/\ell\to0\), ordinary amplification attains the quadratic
+term to leading order. With the further condition \(\ell/\sqrt M\to0\),
+Corollary~\ref{p5:cor:long} proves relative optimality by an angle bound
+that avoids the additive probability error in \eqref{p5:eq:long}.
+Appendix~\ref{p5:app:variants} treats bounded preimages and repeated
+use of the same table.
+
+\section{Change under one value query}\label{p5:sec:compare}
+
+We compare two laws for the output of one row. In the first comparison
+\(B\) is uniform on \(Y\setminus S\) and \(G\) is uniform on \(S\).
+In the second, \(B\) is uniform on all of \(Y\) and \(G\) is uniform
+on a specified nonempty subset. Use separate register spaces for the
+two laws even if their supports overlap. Write \(\ket b,\ket a\) for
+the corresponding uniform unit vectors in the output register and put
+\(J=\ket a\bra b\). In the first and second comparisons respectively set
+\[
+ \lambda=\sqrt{(1-p)/2}\quad\text{or}\quad\lambda=1/\sqrt2,
+ \qquad C=(d+\lambda)^{-1}.
+\]
+Thus \(C=c_p=(d+\sqrt{(1-p)/2})^{-1}\) or \(C=c\).
+The background tables can be fixed throughout. Algorithm gates have
+no access to the hidden registers.
+
+\begin{lemma}[One row]\label{p5:lem:one}
+There is a contraction \(A\) on hidden registers taking the initial
+\(B\) state to the initial \(G\) state. For a query to this row it satisfies
+\begin{equation}\label{p5:eq:one}
+ \norm{O_G A-AO_B}\le \Gamma(C),\qquad
+ \Gamma(C)=
+ \begin{cases}
+ C(1+4d/\sqrt M)&\text{for a graph},\\
+ C+4/\sqrt M&\text{for the prefix model with }d>0,\\
+ C&\text{for the prefix model with }d=0 .
+ \end{cases}
+\end{equation}
+A query to another row commutes with \(A\).
+For the first comparison on a graph one may also take
+\begin{equation}\label{p5:eq:bias}
+ \lambda=\lambda_S=
+ \left[(1+a(S))\left(1+\frac{p\,a(S)}{1-p}\right)\right]^{-1/2},
+ \qquad C=C_S=(d+\lambda_S)^{-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first compute the cost of the output register. At the true address,
+fix the internal labels and transform the answer to the Walsh basis.
+For a character \(\chi\), XOR acts by multiplication by
+\(\chi(y)=(-1)^{h\cdot y}\) on the returned label \(y\).
+In the prefix model compose this sign with the inverse output
+permutation. Write \(\ket{a'},\ket{b'}\) for the two signed vectors,
+\(\alpha=\langle a|a'\rangle\) and \(\beta=\langle b|b'\rangle\).
+The difference on \(J\) is
+\begin{align*}
+ \ket{a'}\bra b-\ket a\bra{b'}
+ &=\tfrac12(\ket{a'}+\ket a)(\bra b-\bra{b'})\\
+ &\quad+\tfrac12(\ket{a'}-\ket a)(\bra b+\bra{b'}).
+\end{align*}
+The two input directions are orthogonal, as are the output directions.
+The squared norm is
+\(\max\{(1+\alpha)(1-\beta),(1-\alpha)(1+\beta)\}\).
+The trivial character gives zero. Every other character averages to
+zero over the whole space, also after permutation. Hence
+\(\beta=-p\alpha/(1-p)\) in the first comparison and \(\beta=0\)
+in the second. The respective squared norms for a nontrivial
+character are therefore
+\[
+ (1+|\alpha|)\left(1+\frac{p|\alpha|}{1-p}\right)
+ \quad\text{and}\quad 1+|\alpha|.
+\]
+Using \(|\alpha|\le1\) bounds these by \(2/(1-p)\) and \(2\).
+For a graph the returned sink label is the output itself, so
+\(|\alpha|\le a(S)\) in the first comparison. This proves the
+bound \(1/\lambda^2\) for each listed choice of \(\lambda\).
+At a false address both queries use the same background value.
+
+\paragraph{Graph.}
+For each \(v\ne o\) let \(D_v\) contain \(v\) and all its internal
+descendants. Define
+\[
+ E_v=\prod_{h\in D_v}\ket{+}\bra{+}_h,\qquad
+ T=C\left(\lambda\graphId+\sum_{v\ne o}E_v\right),\qquad A=T\otimes J.
+\]
+The weights sum to one. All projections fix the uniform internal state,
+so \(A\) has the required initial action and norm at most one.
+The weight \(\lambda C\) pays for the sink. Multiplying it by the
+character bound \(1/\lambda\) gives exactly the weight \(C\) of
+one internal vertex.
+
+Fix the queried vertex \(u\) and tuple \(z\).
+If \(u\) is a strict descendant of \(v\), choose the last edge
+\(h\to u\) of a path from \(v\). Its tail belongs to \(D_v\), including
+when \(u=o\). The projection \(L_z\) onto the correct tuple satisfies
+\[
+ E_v L_z E_v\le E_v\ket{z_h}\bra{z_h}_h E_v=M^{-1}E_v .
+\]
+The background query \(O_H\) commutes with \(A\) on this block.
+Each difference \(O_G-O_H\) or \(O_B-O_H\) has norm at most
+two and is supported on \(L_z\) on both sides. Consequently
+\[
+ \norm{(O_G-O_H)(E_v\otimes J)}\le2/\sqrt M,\qquad
+ \norm{(E_v\otimes J)(O_B-O_H)}\le2/\sqrt M .
+\]
+The second inequality follows by taking adjoints. This argument uses
+uniformity on the range of \(E_v\) and allows arbitrary entanglement
+of the query state.
+
+If \(u\) is unreachable from \(v\), it is internal and neither it nor
+its parents belong to \(D_v\). The difference for this term vanishes.
+For \(u=v\) the internal query \(U\) is the same on both sides.
+The commutator
+\[
+ [U,E_v]=(\graphId-E_v)UE_v-E_vU(\graphId-E_v)
+\]
+has norm at most one because the two blocks have orthogonal domains
+and ranges. There is at most one such term per address.
+The identity term of \(T\) contributes only at the sink, where the
+character calculation bounds its contribution by \(C\lambda/\lambda=C\).
+Thus each address has at most one contribution of size \(C\), plus
+at most \(d\) errors of size \(4C/\sqrt M\). Taking the maximum over
+addresses proves the graph estimate.
+
+\paragraph{Prefix model.}
+Using the heights in Theorem~\ref{p5:thm:round}, take
+\[
+                  A=\sum_{r=0}^d(1-rC)P_r\otimes J .
+\]
+These weights decrease from one to \(\lambda C\). For the modified
+queries, an internal commutator has two off-diagonal blocks between
+adjacent heights with weight difference \(C\). Their combined norm is
+at most \(C\). The output-dependent correction is supported at height
+\(d\), where the weight is constant. At a fixed address the modified
+predecessor projector is common to both laws. On its range the
+predecessor field is substituted in the answer rule, so we can fix
+all earlier labels and use the character bound. This costs at most
+\(\lambda C/\lambda=C\). When \(d=0\) the character calculation
+applies directly. Restoring the two original queries costs at most
+\(4/\sqrt M\) for \(d>0\).
+\end{proof}
+
+\subsection{From one row to set search}
+
+Write \(\gamma_p=\Gamma(c_p)\), \(\gamma=\Gamma(c)\) and
+\(\delta=\min\{1,\gamma_p\sqrt{p/(1-p)}\}\).
+These parameters use the applicable row of \eqref{p5:eq:one}.
+For a graph the first comparison also allows \(\Gamma(C_S)\) in
+place of \(\gamma_p\) throughout the set search bound and its proof.
+
+\begin{proposition}\label{p5:prop:set}
+For every target set of density \(0<p<1\),
+\begin{equation}\label{p5:eq:set}
+ \sqrt{\opt}\le\sqrt p+Q\delta,\qquad
+ \sqrt{\opt}\le s\bigl(\arcsin\sqrt p+Q\arcsin\delta\bigr).
+\end{equation}
+In particular, for a singleton, \(\sqrt{\opt}\le M^{-1/2}
++Q\gamma_{1/M}/\sqrt{M-1}\).
+\end{proposition}
+
+\begin{proof}
+Use the first comparison with \(\tau=\sqrt{p/(1-p)}\).
+In each row take the direct sum of its \(B\) and \(G\) spaces.
+Let \(P^{(i)}\) project onto the subspace
+\(\{(v,\tau Av):v\in\mathcal H_B\}\) of row \(i\) and put
+\(P_0'=\prod_i P^{(i)}\). The initial state lies in its range because
+the branch amplitudes are \(\sqrt{1-p},\sqrt p\). For any vector in
+the row subspace the fraction of its norm in the second branch is at most
+\(\tau/\sqrt{1+\tau^2}=\sqrt p\) by contractivity.
+
+After querying row \(i\), compare with \((O_Bv,\tau AO_Bv)\).
+This vector satisfies all the other row constraints as well. The
+distance is at most \(\tau\gamma_p\norm v\) by Lemma~\ref{p5:lem:one}.
+Query row blocks are orthogonal, hence
+\[
+             \norm{(\graphId-P_0')OP_0'}\le\delta .
+\]
+Free gates commute with \(P_0'\). Splitting the current state into
+its two projected components shows that the norm outside the range
+increases by at most \(\delta\) per query. The success projection
+\(\Pi\) satisfies \(\norm{\Pi P_0'}\le\sqrt p\) by decomposition
+according to the output row. This proves the linear bound.
+
+For unit vectors let \(\angles(x,y)=\arccos|\langle x,y\rangle|\).
+If the angles to an intermediate direction are \(a,b\), decomposition
+along that direction and Cauchy--Schwarz give an absolute inner product
+at least \(\cos a\cos b-\sin a\sin b\). This proves the triangle
+inequality, with the case \(a+b\ge\pi/2\) immediate. The angle to a
+subspace is the arcsine of the norm outside it, by normalized projection.
+Follow a nearest direction in \(\im P_0'\) through each query.
+Unitarity preserves its angle to the state, and its angle to the
+subspace after the query is at most \(\arcsin\delta\).
+Every unit vector in the subspace is within \(\arcsin\sqrt p\) of
+\(\ker\Pi\). Adding the angles, capped at \(\pi/2\), proves the
+second bound. A zero projection gives angle \(\pi/2\).
+\end{proof}
+
+\subsection{One distinguished row}\label{p5:sec:dist}
+
+Consider a uniform hidden index \(i\) with row \(i\) drawn from \(G\)
+and all other rows from \(B\). Success means outputting \(i\).
+The first comparison describes set search conditioned on exactly one
+match. The second with \(G\) concentrated at \(t\) describes recovery.
+
+\begin{proposition}\label{p5:prop:dist}
+Write \(\gamma_*=\Gamma(C)\). The success \(P_{\rm one}\) satisfies
+\begin{align}
+ \sqrt{P_{\rm one}}&\le (1+Q\gamma_*)/\sqrt N,\label{p5:eq:distlin}\\
+ \sqrt{P_{\rm one}}&\le
+ s\left(\arcsin\frac1{\sqrt{N-Q}}+
+ \sum_{j=0}^{Q-1}\arcsin\min\left\{1,\frac{\gamma_*}{\sqrt{N-j}}\right\}
+ \right)\qquad(Q<N).\label{p5:eq:dist}
+\end{align}
+\end{proposition}
+\begin{proof}
+Use an all-\(B\) reference run with query \(O_\varnothing\).
+Let \(A_i\) act in row \(i\) alone and let \(O_i\) be the query when
+that row is distinguished. Define
+\[
+ W\phi=N^{-1/2}\bigoplus_{i=1}^N A_i\phi,\qquad
+ \mathcal O=\bigoplus_i O_i .
+\]
+The initial direct sum state with equal weights equals \(W\phi_0\).
+Write \(R_i\) for the query row projection. On any reference unit state,
+\[
+ \norm{(\mathcal OW-WO_\varnothing)\phi}^2
+ \le\frac{\gamma_*^2}{N}\sum_i\norm{R_i\phi}^2\le\gamma_*^2/N .
+\]
+Free gates intertwine with \(W\). If \(E_i\) projects on output \(i\),
+the squared norm on success of \(W\phi_Q\) is
+\(N^{-1}\sum_i\norm{A_i E_i\phi_Q}^2\le1/N\).
+Telescoping the query errors gives \eqref{p5:eq:distlin}.
+
+For the angle bound we control the length of \(W\phi_j\).
+Let \(Z_i\) project the true labels in reference row \(i\) onto their
+initial joint direction. Both constructions have \(A_i^*A_i\ge Z_i\),
+since they act isometrically there and are contractions. In the joint
+decomposition by \(Z_i,\graphId-Z_i\), count the number of factors of the
+second kind. The initial count is zero. Each fixed row block of a
+query can increase it by at most one, so the whole superposition stays
+in the subspace of counts at most \(j\) after \(j\) queries. Hence
+\[
+ \norm{W\phi_j}^2\ge1-N^{-1}\sum_i\norm{(\graphId-Z_i)\phi_j}^2\ge1-j/N .
+\]
+For nonzero \(x,y\), the sine of their angle is at most
+\(\norm{x-y}/\norm x\) by projection onto the span of \(y\).
+Apply this with \(x=\mathcal OW\phi_j\), \(y=WO_\varnothing\phi_j\).
+The normalized comparison direction incurs at most the \(j\)-th
+summand of \eqref{p5:eq:dist} in angle. At the end its success norm is at
+most \(1/\sqrt{N-Q}\). The triangle inequality completes the proof.
+\end{proof}
+
+\section{A walk with one query per step}\label{p5:sec:walk}
+
+\begin{proposition}\label{p5:prop:walk}
+Fix a graph as in Theorem~\ref{p5:thm:main} and an affine target.
+There is an algorithm using \(g\) preparation queries and \(q\) further
+queries whose success on any fixed table with sufficiently small marked
+fraction \(f\) satisfies
+\begin{equation}\label{p5:eq:walk}
+ \left|\sqrt{\walk(f,q)}-|\sin(cq\sqrt f)|\right|
+       \le K_g(\sqrt f+qf).
+\end{equation}
+The constant is uniform over tables, \(N,w\) and integers \(q\ge0\).
+The same estimate holds for testing equality to \(t\) in the prefix
+model, including chains with XOR accumulation.
+\end{proposition}
+
+\begin{proof}
+Write \(S=\{y:Ly=b_*\}\) with \(L:Y\to\fieldF_2^k\) surjective and
+\(h_i=LY_i\oplus b_*\). Extend the rows of \(L\) to an invertible
+matrix \(R\). Apply \(R^{-1}\) to the answer before the sink query
+and \(R\) afterwards. The answer then receives \(RY_i\) by XOR.
+Put the last \(w-k\) bits in uniform superposition, which translation
+preserves. Adding \(b_*\) on the first \(k\) bits realizes XOR by
+\(h_i\) in one query.
+
+In the prefix model use all \(w\) bits for a singleton test. With the
+earlier labels \(X=(y_1,\ldots,y_{\ell-1})\) in their slots, compute
+\(\sigma_{i,X}^{-1}(t)\) reversibly, add it to the answer by XOR and
+undo the computation from \(i,X,t\). Together with the last query
+this adds
+\[
+ h_i=y_\ell\oplus\sigma_{i,X}^{-1}(t).
+\]
+It vanishes exactly when \(Y_i=t\). For XOR accumulation the offset
+is \(t\oplus y_1\oplus\cdots\oplus y_{\ell-1}\).
+
+\subsection*{Routing the query}
+
+Choose any topological order \(v_1,\ldots,v_d,o\).
+Let \(X_{i,j}\) be the first \(j\) internal labels of row \(i\).
+For \(d>0\) use orthogonal channels
+\[
+     F_0,\ldots,F_{d-1},\quad B_d,\ldots,B_1,\quad C .
+\]
+Both \(F_j\) and \(B_j\) carry \(X_{i,j}\). Empty slots are zero.
+Channel \(C_y\) carries \(X_{i,d}\) and the \(k\)-bit answer \(y\).
+On \(F_j\) query \(v_{j+1}\) into an empty slot. On \(B_j\) query \(v_j\)
+into its own slot to erase it. On \(C\) query the sink to add \(h_i\).
+The channel selects the vertex and routes the answer slot to a common
+query port by controlled swaps. A reversible copy of the parents uses
+only earlier slots, which survive both writing and erasing.
+We can therefore undo the address computation after this one joint
+query. A shared parent keeps its slot for every use. In the prefix
+model take the chain order. All earlier slots needed to compute the
+address of a step survive its erasure, and the entire internal prefix
+survives the last query and the offset computation.
+
+Move forward and backward amplitudes to the next channel in the cyclic
+order displayed above, excluding \(C\). On the transition \(B_1\to F_0\)
+the prefix is empty. Apply to the row register the reflection
+\[
+           D=2\ket{s_N}\bra{s_N}-\graphId,\qquad
+           \ket{s_N}=N^{-1/2}\sum_i\ket i .
+\]
+At the other end let \(a_0\) be the amplitude arriving from \(F_{d-1}\)
+and \(z\) the amplitude with answer zero after the query in \(C\).
+For each row and identical prefix, set
+\begin{equation}\label{p5:eq:gate}
+ \begin{pmatrix}B_d\\ C_0\end{pmatrix}_{\rm next}
+ =\begin{pmatrix}-r&-t_0\\t_0&-r\end{pmatrix}
+  \begin{pmatrix}a_0\\z\end{pmatrix},\qquad
+ r=\frac{1-\sqrt2}{1+\sqrt2},\quad t_0=\sqrt{1-r^2}.
+\end{equation}
+A nonzero answer in \(C\) receives a minus sign and stays in \(C\).
+These operations extend to the full space by using equal slot layouts,
+the same channel permutation and the rotation on the two zero-answer
+channels for every prefix. The test uses only the answer's equality to
+zero. If \(d=0\), keep only \(C\), add \(h_i\), multiply by \(-1\)
+and apply \(D\) on answer zero.
+
+\subsection*{Stationary directions}
+
+Fix \(0<f<1\) and put \(\epsilon=\sqrt f\). Within each channel take
+normalized uniform superpositions over unmarked and marked rows
+separately, with the appropriate prefix on each row. In \(C\) the
+unmarked class uses answers \(0,h_i\) and the marked class uses zero.
+Different rows stay orthogonal even if some answers agree. The query
+exchanges the two answers in the unmarked class. The reflection at the
+empty prefix is the only operation mixing the classes. In the order
+unmarked, marked its matrix is
+\[
+ D(\epsilon)=
+ \begin{pmatrix}1-2\epsilon^2&2\epsilon\sqrt{1-\epsilon^2}\\
+ 2\epsilon\sqrt{1-\epsilon^2}&-1+2\epsilon^2\end{pmatrix}.
+\]
+This proves invariance of the \((4d+3)\)-dimensional space and specifies
+a reduced step \(U(\epsilon)\) independent of the edges.
+Define \(U_0=U(0)\) by continuity on both classes.
+
+For \(d>0\), write \(\sigma=-1\) on unmarked rows and \(+1\) on
+marked rows. A stationary vector of either class has constant forward
+amplitude, normalized for now to one, and constant backward amplitude
+\(b_0\). Write \(c_0\) for the amplitude on \(C_0\).
+In the unmarked class the amplitude on \(C_{h_i}\) must be \(-c_0\),
+so in both classes \(z=\sigma c_0\). Equation~\eqref{p5:eq:gate} gives
+\[
+ c_0=t_0-r\sigma c_0,\qquad b_0=-r-t_0\sigma c_0,
+ \qquad c_0=\frac{t_0}{1+r\sigma},\quad b_0=-\sigma .
+\]
+At the empty prefix the sign \(-\sigma\) of \(D(0)\) sends
+\(b_0\) back to forward amplitude one.
+With forward amplitude zero the equations force every coordinate to
+vanish, so each direction is unique. The squared norms in \(C\) are
+\[
+ 2\frac{1+r}{1-r}=\sqrt2\quad\text{(unmarked)},\qquad
+ \frac{1-r}{1+r}=\sqrt2\quad\text{(marked)} .
+\]
+Equating them gives the choice of \(r\) in \eqref{p5:eq:gate}.
+The full squared norms are \(W_B=W_G=2d+\sqrt2\).
+For \(d=0\), the limiting unmarked matrix is a negative swap and the
+marked matrix is the one-dimensional identity. The stationary vectors
+are \(\ket0-\ket{h_i}\) and \(\ket0\), in the class coordinates,
+with \(W_B=2\) and \(W_G=1\).
+
+\subsection*{Rotation and accumulated error}
+
+Let \(V\) have as columns the normalized stationary vectors
+\(u_B,u_G\). Write \(U(\epsilon)=U_0+\epsilon U_1+O_g(\epsilon^2)\).
+The derivative of each off-diagonal entry of \(D\) is two at zero.
+The amplitudes entering \(D\) are \(1/\sqrt{W_B},-1/\sqrt{W_G}\),
+including the preceding minus sign for \(d=0\). The outgoing coordinates
+overlap the stationary vectors by \(1/\sqrt{W_B},1/\sqrt{W_G}\).
+Thus
+\[
+ K=V^*U_1V=\frac{2}{\sqrt{W_BW_G}}
+ \begin{pmatrix}0&-1\\1&0\end{pmatrix}
+ =c\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+Since \(U_0\) is unitary and we found its entire eigenspace at one,
+\(\graphId-U_0\) has a bounded inverse on the orthogonal complement for
+fixed \(g\). Solve there for \(X\) by
+\[
+ (\graphId-U_0)X=(\graphId-VV^*)U_1V,\qquad V^*X=0 .
+\]
+The identity \(U_0X+U_1V=X+VK\) cancels the first-order error in
+\[
+ U(\epsilon)(V+\epsilon X)
+      =(V+\epsilon X)e^{\epsilon K}+O_g(\epsilon^2).
+\]
+Both evolutions are unitary. Telescoping \(q\) steps costs
+\(O_g(q\epsilon^2)\) in operator norm. Removing the two endpoint
+corrections costs at most \(2\epsilon\norm X\), whence
+\begin{equation}\label{p5:eq:ideal}
+ \norm{U(\epsilon)^q u_B-\cos(cq\epsilon)u_B-\sin(cq\epsilon)u_G}
+       =O_g(\epsilon+q\epsilon^2).
+\end{equation}
+
+\subsection*{Preparation without knowing the matches}
+
+Start with uniform rows. On each row prepare the known channel
+coefficients of \(u_B\). Temporarily distinguish the prospective
+\(C_{h_i}\) component from \(C_0\) by a flag set to one, with both
+answers zero. In \(d\) controlled queries fill each needed prefix
+in topological order. One more controlled query writes \(h_i\)
+on the flagged component. Flip the flag if the answer is nonzero.
+All inactive branches use the uniform answer to idle.
+The flag clears on every unmarked row. On marked rows its residual
+component idles throughout the walk and counts in the final row
+measurement. Thus the unmarked part is exactly \(\sqrt{1-f}\,u_B\)
+and the remaining part has norm \(\sqrt f\). The initial distance to
+\(u_B\) is \(\sqrt{2-2\sqrt{1-f}}\le\sqrt{2f}\).
+This includes \(d=0\), with one preparation query.
+Projecting \eqref{p5:eq:ideal} onto marked rows in all channels gives
+\eqref{p5:eq:walk}. At \(f=0\) success is zero and at \(f=1\) it is one.
+\end{proof}
+
+\section{Averaging over tables}\label{p5:sec:avg}
+
+\subsection{Ordinary amplification}\label{p5:sec:amp}
+
+For a fixed fraction \(f\), ordinary amplification uses \(2g\) queries
+per iteration on a graph or in the prefix model. Compute the row in
+topological order, apply the marking phase, reverse the computation
+and reflect about the uniform row state. In unmarked and marked
+coordinates put \(\theta=\arcsin\sqrt f\). The uniform vector is
+\((\cos\theta,\sin\theta)\), and the iteration matrix is
+\[
+ \begin{pmatrix}\cos 2\theta&\sin 2\theta\\
+ \sin 2\theta&-\cos 2\theta\end{pmatrix}
+ \begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+It rotates by \(2\theta\), so success is \(\sin^2((2j+1)\theta)\)
+after \(j\) iterations, also at the endpoints by continuity.
+
+\subsection{Fixed graphs and recovery}
+
+\begin{proof}[Proof of Theorem~\ref{p5:thm:main}]
+We use a common angle coefficient \(\kappa\). Take \(\kappa=c\)
+for the general upper bound and for affine targets, including
+singleton tests in the prefix model. Take \(\kappa=1/g\) on a graph
+when \(a(S)\to0\). In the latter case \(\lambda_S\to1\) in
+\eqref{p5:eq:bias}. Since \(g\) is fixed and \(M\ge1/p\), the first
+comparison in both cases gives
+\[
+ \gamma_*=\kappa+o(1),\qquad
+ \delta=(\kappa+o(1))\sqrt p .
+\]
+Here we use \(\gamma_*=\Gamma(C_S)\) for vanishing bias and
+\(\gamma_*=\gamma_p\) otherwise, with the corresponding choice in
+\(\delta\). Proposition~\ref{p5:prop:set} gives
+\(\opt\le(\kappa^2+o(1))Q^2p\).
+
+For the matching lower bounds, use a budget of \(B\) queries, \(g\le B\le Q\),
+with \(B\) chosen below from public parameters. On affine targets use
+the walk with \(q=B-g\). For vanishing bias take \(j=\lfloor B/(2g)\rfloor\)
+ordinary iterations. In both cases the success \(P_B(f)\) on any
+fixed table of sufficiently small marked fraction \(f\) satisfies
+\begin{equation}\label{p5:eq:common}
+ \left|\sqrt{P_B(f)}-|\sin(\kappa B\sqrt f)|\right|
+       =O_g(\sqrt f+Bf).
+\end{equation}
+For the walk, \eqref{p5:eq:walk} and the Lipschitz bound for sine absorb
+the \(g\) preparation queries. For ordinary amplification use
+\(2j+1=B/g+O(1)\) and \(\arcsin\sqrt f=\sqrt f+O(f^{3/2})\).
+Let \(H\sim\Bin(N,p)\) count the matches, and put \(f=H/N\).
+
+\paragraph{When \(Q/\sqrt N\to0\) and \(Q\sqrt p\to0\).}
+The event \(H=0\) can have probability approaching one.
+Weight tables by \(f/p\) and put \(\widehat{\Pr}(A)=\E[f\mathbf1_A]/p\).
+Then
+\[
+ \widehat{\E}[Q^2f]=Q^2\frac{\E f^2}{p}
+    =Q^2\left(p+\frac{1-p}{N}\right)=:\eta\to0.
+\]
+Markov's inequality gives weight at least \(1-\sqrt\eta\) to
+\(A=\{0<Q^2 f\le\sqrt\eta\}\).
+Take \(B=Q\). On \(A\), \(Q\sqrt f\le\eta^{1/4}\), and the error
+in \eqref{p5:eq:common} divided by \(Q\sqrt f\) is
+\(O_g(1/Q+\sqrt f)=o(1)\) uniformly. Thus on \(A\),
+\(P_Q(f)=(\kappa^2+o(1))Q^2 f\). Its contribution to ordinary
+success is at least \((\kappa^2-o(1))Q^2p\). Since \(s(x)\sim x\)
+at zero this proves the claimed curve in this range.
+
+\paragraph{When \(Q/\sqrt N\to b\in(0,\infty]\) and \(Q\sqrt p\to0\).}
+Here \(Np\to0\), so
+\[
+ \Pr(H=1)=Np(1-p)^{N-1}\sim Np,\qquad
+ \Pr(H\ge2)\le\tfrac12\E[H(H-1)]\le (Np)^2/2=o(Np).
+\]
+It suffices to determine success given \(H=1\) up to \(o(1)\).
+For finite \(b>0\), \(N\to\infty\) and \(Q=O(\sqrt N)\).
+In \eqref{p5:eq:dist} the first angle term tends to zero and the
+summands are uniformly \((\kappa+o(1))/\sqrt N\), so conditional
+success is at most \(s^2(\kappa b)+o(1)\). Choose
+\[
+             B=\min\{Q,\lfloor\pi\sqrt N/(2\kappa)\rfloor\}.
+\]
+On \(H=1\) we have \(f=1/N\), so \eqref{p5:eq:common} attains the
+upper bound. When \(b=\infty\) the conditional upper bound is one.
+Evaluate all rows if \(gN\le Q\). Otherwise \(N>Q/g\to\infty\)
+and the same choice of \(B\) reaches the first maximum with
+conditional success tending to one.
+
+Every subsequence has a further subsequence along which \(Q/\sqrt N\)
+converges in \([0,\infty]\). On each such subsequence the ratio of
+\(\opt\) to \(Np\,s^2(\kappa Q/\sqrt N)\) has upper limit at most
+one, with convergence to one in the matching cases. In these cases,
+for \(x=\kappa Q/\sqrt N\) the ratio to \(\kappa^2Q^2p\) is
+asymptotic to \(s^2(x)/x^2\). This tends to one at zero, is strictly
+below one at every finite positive limit and tends to zero at infinity.
+The same subsequence argument gives both directions of \eqref{p5:eq:iff}
+with the indicated coefficient.
+
+\paragraph{When \(Np\to\infty\) and \(Q\sqrt p\to b\in(0,\infty)\).}
+The variance \(p(1-p)/N\) gives \(f/p\to1\) in probability.
+The angle bound in \eqref{p5:eq:set} gives upper limit \(s^2(\kappa b)\).
+Choose \(B=\min\{Q,\lfloor\pi/(2\kappa\sqrt p)\rfloor\}\).
+The error in \eqref{p5:eq:common} tends to zero in probability and the
+angle tends to \(\min\{\kappa b,\pi/2\}\). Boundedness gives convergence
+of the expectation to the upper limit in both matching cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{p5:thm:rec}]
+For a given disclosure \(t\), write \(\pi_i(F,t)\) for the probability
+that the strategy returns row \(i\) on tables \(F\). The disclosed
+value is uniform. Expanding the joint event of recovery and disclosure
+by the original row gives
+\[
+ \Pr(\mathrm{recovery}\mid Y_I=t)
+  =\frac MN\sum_{i=1}^N
+       \E_F[\mathbf1_{\{Y_i=t\}}\pi_i(F,t)] .
+\]
+The expectation uses unconditioned tables. The sum is exactly the
+success of the same strategy in singleton search. For a table with
+several matching rows the sum includes the output probability of
+each of them. Since the algorithm knows \(t\) before any query,
+it can choose a strategy separately for each value. Taking suprema
+and averaging proves \eqref{p5:eq:identity}.
+
+Apply Theorem~\ref{p5:thm:main} with \(p=1/M\). The hypothesis
+\(Q^2/M\to0\) puts each singleton in \eqref{p5:eq:all}, so
+\[
+ P_t^\star=(1+o(1))\frac NM\,s^2(cQ/\sqrt N).
+\]
+The relative error is uniform in \(t\) because the theorem holds
+for every sequence of singletons, including one maximizing the
+absolute relative error at each size. Substitution proves \eqref{p5:eq:rec}.
+In the two chain limits, \(Q^2/M=(Q^2/N)(N/M)\to0\).
+Continuity gives the constant-angle limit and \(s(x)\sim x\)
+at zero gives the small-success formula.
+\end{proof}
+
+\subsection{Chains of growing length}\label{p5:sec:long}
+
+The iteration in Section~\ref{p5:sec:amp} costs \(2\ell\) queries for a
+chain. Its performance for growing \(\ell\) follows directly from the
+exact rotation formula.
+
+\begin{corollary}\label{p5:cor:long}
+In the prefix model suppose \(\ell\to\infty\), \(Q/\ell\to\infty\),
+\(p\to0\) and \(Np\to\infty\). If \(Q\sqrt p/\ell\to0\), ordinary
+amplification achieves at least
+\((1-o(1))(\lfloor Q/\ell\rfloor+1)^2p\).
+If also \(\ell/\sqrt M\to0\), the optimum is asymptotic to this
+quadratic term. Under the same length and density assumptions with
+\(\ell/\sqrt M\to0\) and \(Q\sqrt p/\ell\to a\in(0,\infty)\),
+the optimum tends to \(s^2(a)\).
+\end{corollary}
+\begin{proof}
+Take \(j=\min\{\lfloor Q/(2\ell)\rfloor,\lfloor\pi/(4\sqrt p)\rfloor\}\).
+On the event \(|f/p-1|\le(Np)^{-1/4}\), which has probability
+\(1-o(1)\) by Chebyshev's inequality, \(\theta\sim\sqrt p\)
+uniformly. In the small-angle case \(2j+1\sim Q/\ell\), so this
+event alone gives the lower bound. In the other case the angle tends
+to \(\min\{a,\pi/2\}\). When \(\ell/\sqrt M\to0\), the prefix estimate
+gives \(\delta\sim\sqrt p/\ell\). The two bounds in \eqref{p5:eq:set}
+match the respective lower bounds.
+\end{proof}
+
+\subsection{Examples at the boundaries}
+
+These examples show where the hypotheses on length and row count enter
+the bounds. We also examine the budget and the independence of the rows.
+
+\paragraph{The cost of treating a chain as a single phase test.}
+Fix \(\ell\), take \(w=6k\), \(p=2^{-k}\), \(N=2^{2k}\),
+\(Q=\lfloor2^{k/4}\rfloor\), and mark outputs with first \(k\)
+bits zero. Then \(4Q/\sqrt M\le4Q/\sqrt{M-1}=o(Q^2p)\).
+Theorem~\ref{p5:thm:main} gives
+\[
+ \frac{\opt}{(\lfloor Q/\ell\rfloor+1)^2p}
+       \longrightarrow
+ \left(\frac{\ell}{\ell-1+1/\sqrt2}\right)^2>1 .
+\]
+Thus \eqref{p5:eq:long} fails for fixed \(\ell\), even with its additive
+error \(4Q/\sqrt M\).
+
+\paragraph{A growing chain with one row.}
+Take \(\ell=m\), \(Q=m^2\), \(N=1\), \(M=2^{4m}\) and require the
+first \(m\) bits to vanish, so \(p=2^{-m}\). Then \(Q\sqrt p/\ell\to0\)
+and \(4Q/\sqrt M=o((m+1)^2p)\). The only possible output gives success
+exactly \(p\), a fraction \(1/(m+1)^2\) of the quadratic term in
+\eqref{p5:eq:long}.
+
+\paragraph{Row count.}
+For a fixed graph let \(w=4m\), \(S=\{0\}\), \(Q=N=2^m\).
+Then \(Q\sqrt p=2^{-m}\) and success is at most \(Np=2^{-3m}\),
+whereas \(c^2Q^2p=c^2 2^{-2m}\). Changing only \(N\) to \(Q^2\)
+gives coefficient \(\sin^2(c)<c^2\) by \eqref{p5:eq:all}.
+
+\paragraph{Budget and graph size.}
+For \(g=2\), \(Q=1\), \(p\to0\) and \(Np\to\infty\), guessing a row
+already gives \(p>c^2p\).
+Now take \(w=2m\), \(S=\{0\}\), \(N=2^{3m}\).
+With \(Q=2^m\) and fixed \(g\), we have \(Q^2/N\to0\) but
+\(Q\sqrt p=1\). The limiting probability is \(\sin^2(c)<c^2\).
+With \(Q=m\) and a chain of \(g=2m+1\) vertices, both \(Q^2/N\)
+and \(Q\sqrt p\) tend to zero. Here \(c^2Q^2p=(1/4+o(1))p\),
+again below the probability of guessing.
+
+\paragraph{Shared sources and irrelevant vertices.}
+Give every row of a two-vertex chain the same source value while
+keeping the sink tables independent. One query learns this common
+value. With affine targets, \(p\to0\), \(Np\to\infty\), \(Q\to\infty\)
+and \(Q\sqrt p\to0\), the one-vertex walk on the remaining budget
+achieves \((2+o(1))Q^2p\). This exceeds the two-vertex coefficient.
+Conversely, adjoining an isolated vertex while retaining the original
+output leaves the optimum unchanged. An algorithm may ignore it.
+For the reverse inequality sample its table privately, simulate its
+branches for free and idle on those branches in each original query.
+The same simulation removes every vertex outside the ancestry of a
+designated output.
+
+\section{Targets attaining the sharp coefficient}\label{p5:sec:classification}
+
+An affine equation can hold on every point of \(S\) even when the
+best search probability stays a fixed factor below \(c^2 Q^2p\).
+The criterion below counts independent equations that hold together
+on almost all of \(S\).
+
+\begin{theorem}[Affine concentration]\label{p5:thm:concentration}
+Fix a directed acyclic graph with one sink in the independent table
+model of Section~\ref{p5:sec:model}. Let the nonempty public target
+\(S\subseteq Y=\fieldF_2^w\) vary along a sequence with
+\[
+ Q\to\infty,\qquad Q^2p\to0,\qquad Q^2/N\to0,\qquad p=|S|/M .
+\]
+Then \(\opt\sim c^2Q^2p\) if and only if there is a sequence of
+affine subspaces \(A\subseteq Y\) such that
+\begin{equation}\label{p5:eq:concentration}
+ \operatorname{codim} A\to\infty
+ \qquad\text{and}\qquad
+ \frac{|S\cap A|}{|S|}\to1 .
+\end{equation}
+\end{theorem}
+
+The density of \(S\) inside \(A\) may tend to zero. For example,
+in \(\fieldF_2^m\times K^3\), with \(K=\fieldF_{2^m}\), take the points
+\((0,x,y,xy)\). The first coordinate gives \(m\) binary equations.
+The target occupies a fraction \(2^{-m}\) of their common solution
+space. It attains \(c^2\) under the hypotheses of the theorem.
+
+\subsection{A short walk followed by amplitude amplification}
+
+\begin{proof}[Proof of sufficiency]
+Choose \(A\) as in \eqref{p5:eq:concentration} using the public target
+and put
+\[
+ a=|A|/M=o(1),\qquad D=S\cap A,\qquad p_D=|D|/M\sim p .
+\]
+We first search for \(A\) with a budget
+\(b=\lfloor\min\{\sqrt Q,a^{-1/4}\}\rfloor\).
+Then \(b\to\infty\), \(b=o(Q)\) and \(b^2a=o(1)\).
+The walk of Proposition~\ref{p5:prop:walk} uses \(g\) queries for
+preparation and \(b-g\) steps. Without measuring, evaluate the
+selected row in fresh registers with another \(g\) queries and set
+a flag for membership in \(D\). Keep all registers. Denote the
+resulting unitary by \(U\).
+
+Fix the tables. Write \(f_A,f_D\) for the two fractions of matching
+rows and \(P_b(f_A)=\walk(f_A,b-g)\). The probability \(u\) that
+the new flag is set satisfies
+\begin{equation}\label{p5:eq:refine}
+ u=P_b(f_A)\frac{f_D}{f_A}\quad(f_A>0),\qquad u=0\quad(f_A=0).
+\end{equation}
+All rows in the test for \(A\) with \(h_i=0\) start with
+equal amplitudes in each active channel. The prefixes can differ,
+but each is a unit basis vector for its row. The channel operations
+use the same coefficients on all these rows. The only operation
+mixing rows acts at the empty prefix and preserves equality of
+their amplitudes. This also covers \(d=0\). The residual flag from
+the walk preparation has equal weight on these rows and stays
+orthogonal to the active channels. Thus each of the \(Nf_A\) rows
+has probability \(P_b(f_A)/(Nf_A)\). The new flag selects exactly
+\(Nf_D\) of them.
+
+Let \(m\) be the largest odd integer with \(m(b+g)\le Q\).
+After \(U\), repeat the phase flip on the new flag followed by
+reflection about \(U\ket0\) a total of \((m-1)/2\) times.
+The reflection is \(U(2\ket0\bra0-\graphId)U^*\).
+The two coordinates in Section~\ref{p5:sec:amp} now correspond to
+the normalized projections of \(U\ket0\) onto the two flag values.
+The same rotation gives flag probability
+\begin{equation}\label{p5:eq:outer}
+                 \sin^2(m\arcsin\sqrt u).
+\end{equation}
+The formula includes \(u=0,1\) by continuity. Each use of \(U\)
+or \(U^*\) costs \(b+g\) queries. There are \(m\) such uses.
+Since \(0\le Q-m(b+g)<2(b+g)\) and \(g=o(b)\), we have
+\(mb/Q\to1\). Whenever the flag is set, the measured row wins.
+
+To average when even one match can be rare, weight the table law
+by \(f_D/p_D\), and write \(\widehat{\E}\) for expectation under
+this law. Expanding \(f_D\) as an average of indicators shows that
+we may choose a uniform row, condition it to hit \(D\) and leave the
+other rows independent. Consequently \(f_D>0\) almost surely and
+\[
+ \widehat{\E}f_A=a+(1-a)/N,\qquad
+ \widehat{\E}f_D=p_D+(1-p_D)/N .
+\]
+Put \(\zeta=\widehat{\E}(b^2 f_A+Q^2 f_D)=o(1)\).
+By Markov's inequality the event
+\(\mathcal E=\{f_D>0,\ b^2 f_A+Q^2 f_D\le\sqrt\zeta\}\)
+has weight at least \(1-\sqrt\zeta\).
+On this event \eqref{p5:eq:walk} and the expansion of the sine give
+\[
+ \frac{\sqrt{P_b(f_A)}}{b\sqrt{f_A}}
+   =c+O_g(b^{-1}+\sqrt{f_A}+b^2f_A).
+\]
+Thus \eqref{p5:eq:refine} gives \(u=(c^2+o(1))b^2 f_D\) uniformly,
+even for small \(f_D/f_A\). Since \(m^2u=O_g(Q^2 f_D)=o(1)\),
+\eqref{p5:eq:outer} equals \((c^2+o(1))Q^2 f_D\) on \(\mathcal E\).
+Under the original law,
+\(\E[f_D\mathbf1_{\mathcal E}]\ge p_D(1-\sqrt\zeta)\).
+These tables alone give success at least
+\((c^2-o(1))Q^2p\). Theorem~\ref{p5:thm:main} gives the upper bound.
+\end{proof}
+
+\subsection{A perturbation of the Walsh comparison}
+
+\begin{proof}[Proof of necessity]
+Suppose \eqref{p5:eq:concentration} fails. Since \(1/M\le p\to0\),
+every fixed codimension is eventually available. There exist a fixed
+integer \(k\ge1\), a number \(0<\eta<1\) and a subsequence on which
+every affine space of codimension \(k\) covers at most a fraction
+\(1-\eta\) of \(S\). If the best coverage tended to one for
+each \(k\), we could choose strictly increasing indices \(n_k\) from
+which coverage \(1-1/k\) or better is available. Using codimension
+\(k\) from \(n_k\) up to \(n_{k+1}-1\) would give
+\eqref{p5:eq:concentration}. Work on the indicated subsequence.
+
+\paragraph{Characters of large bias.}
+Write \(\chi_h(y)=(-1)^{h\cdot y}\), \(\alpha_h=\E_S\chi_h\), and set
+\[
+ \delta_0=\eta/k,\qquad
+ D_*=\{h\ne0:|\alpha_h|>1-\delta_0\}.
+\]
+If \(D_*\) contained \(k\) independent frequencies, the equations
+setting their characters to the majority signs would define a
+nonempty affine space of codimension \(k\). Each equation misses
+less than a fraction \(\delta_0/2\) of \(S\), so together they miss
+less than \(\eta/2\). This contradicts the coverage bound. Hence
+the span has dimension at most \(k-1\) and
+\(|D_*|\le L=2^{k-1}-1\).
+
+\paragraph{Changing the input vector.}
+Let \(B=Y\setminus S\) and let \(\ket{a_0},\ket{b_0}\) be the
+uniform unit vectors on \(S,B\), respectively. Put
+\(\beta_h=\E_B\chi_h\). We have \(\beta_0=1\) and
+\(\beta_h=-p\alpha_h/(1-p)\) for \(h\ne0\).
+Write \(s_j=\operatorname{sgn}(\alpha_j)\) on \(D_*\) and \(s_j=0\)
+elsewhere. For \(0<\epsilon<1\) define
+\[
+ r(y)=\sum_{j\in D_*}s_j(\chi_j(y)-\beta_j),\qquad
+ v(y)=b_0(y)(1+\epsilon r(y)),\qquad J=\ket{a_0}\bra v .
+\]
+Since \(\E_B r=0\) and \(\|r\|_\infty\le2L\),
+\[
+ J\ket{b_0}=\ket{a_0},\qquad
+ R^2=\norm v^2=1+\epsilon^2\E_B r^2\le1+4L^2\epsilon^2 .
+\]
+For \(h\ne0\), the product rule for characters gives
+\[
+ \E_B[\chi_h r]=
+ \sum_{j\in D_*}s_j(\beta_{h+j}-\beta_h\beta_j)=s_h+O_k(p).
+\]
+Only \(j=h\) contributes a constant term. Regarding \(\chi_h\)
+as a diagonal operator on either support, we obtain uniformly in
+\(h\ne0\)
+\[
+ m_h=\langle v|\chi_h|v\rangle
+     =\E_B[\chi_h(1+\epsilon r)^2]
+     =2\epsilon s_h+O_k(p+\epsilon^2).
+\]
+The two blocks between opposite character signs have orthogonal
+domains and orthogonal ranges. For example, the block from minus to
+plus is twice the outer product of the plus part of \(a_0\) and
+the minus part of \(v\). Their squared lengths are
+\((1+\alpha_h)/2\) and \((R^2-m_h)/2\). Thus
+\begin{equation}\label{p5:eq:perturb}
+ \norm{\chi_h J-J\chi_h}^2
+ =\max\{(1+\alpha_h)(R^2-m_h),(1-\alpha_h)(R^2+m_h)\}.
+\end{equation}
+For \(h\in D_*\), the term with \(1+|\alpha_h|\) is at most
+\(2-4\epsilon+O_k(p+\epsilon^2)\). The other is at most
+\(\delta_0(1+2\epsilon+O_k(p+\epsilon^2))\).
+For \(h\ne0\) outside \(D_*\), both terms are at most
+\((2-\delta_0)(1+O_k(p+\epsilon^2))\). The trivial character costs
+zero. For every sufficiently small fixed \(\epsilon>0\) and then
+all sufficiently small \(p\), every norm in \eqref{p5:eq:perturb}
+is at most \(D_0=\sqrt{2-\epsilon}\).
+
+\paragraph{The cost of the internal vertices.}
+Use the descendant projections \(E_j\) of Lemma~\ref{p5:lem:one} and put
+\[
+ \gamma_0=\left(\frac dR+\frac1{D_0}\right)^{-1},\qquad
+ A_0=\gamma_0\left(\frac{\graphId}{D_0}
+           +\frac1R\sum_{j\ne o}E_j\right)\otimes J .
+\]
+The weights sum to one, so \(A_0\) takes the initial bad row state
+to the initial good row state and \(\norm{A_0}\le R\).
+The gain at the sink is linear in \(\epsilon\), while the increase
+in \(R\) is quadratic. Indeed,
+\[
+ \frac{1}{\gamma_0}
+ =d+\frac1{\sqrt2}+\frac{\epsilon}{4\sqrt2}
+   +O_{k,g}(\epsilon^2).
+\]
+We can fix \(\epsilon\) small enough that
+\(\gamma_0\le c-\kappa\) for some \(\kappa>0\) independent of the
+index on the subsequence.
+
+Consider a query at vertex \(u\) with tuple \(z\). At the sink the
+identity term costs at most \(\gamma_0 D_0/D_0\) by
+\eqref{p5:eq:perturb}. It commutes with every internal query.
+The term \(j=u\ne o\) costs at most \((\gamma_0/R)R\), since the
+commutator of the internal query with \(E_j\) has norm at most one.
+For each strict ancestor \(j\), the true tuple projection \(L_z\)
+satisfies \(\norm{L_z E_j}\le M^{-1/2}\) by Lemma~\ref{p5:lem:one}.
+Subtracting the background query on both sides thus costs at most
+\((\gamma_0/R)4R/\sqrt M\) for this term. Every other term
+commutes with the query. Taking the maximum over address blocks gives
+\[
+                 \norm{O_G A_0-A_0O_B}
+                     \le\gamma_0(1+4d/\sqrt M).
+\]
+
+\paragraph{Projection over all rows.}
+The map \(A_0\) can have norm greater than one. Put
+\(\tau=\sqrt{p/(1-p)}\) and let \(P\) project onto the tensor product
+of the row subspaces \(\{(x,\tau A_0x)\}\), with the identity on
+the algorithm registers. The initial state lies in this subspace.
+For a query to one row, compare the image of \((x,\tau A_0x)\)
+with \((O_Bx,\tau A_0 O_Bx)\). This vector remains in the subspace
+since the other row constraints involve disjoint hidden registers.
+The distance is at most
+\(\tau\gamma_0(1+4d/\sqrt M)\norm x\), and \(\norm x\) is at most
+the full input norm. Taking the orthogonal sum over query rows gives
+\[
+ \norm{(\graphId-P)OP}\le\tau\gamma_0(1+4d/\sqrt M).
+\]
+On each output row the good component has norm at most
+\(\tau R\norm x\). The orthogonal sum over output rows therefore
+gives \(\norm{\Pi P}\le\tau R\) for the success projection \(\Pi\).
+Free gates commute with \(P\). At each query the norm outside
+\(\im P\) increases by at most \(\norm{(\graphId-P)OP}\), by splitting
+the input into its two projected parts. It follows that
+\begin{equation}\label{p5:eq:gap}
+ \frac{\sqrt{\opt}}{Q\sqrt p}
+ \le \frac{R/Q+\gamma_0(1+4d/\sqrt M)}{\sqrt{1-p}} .
+\end{equation}
+The upper limit on this subsequence is at most \(c-\kappa\).
+This proves necessity.
+\end{proof}
+
+\paragraph{One fixed bit.}
+Replace the first factor \(\fieldF_2^m\) in the example above by \(\fieldF_2\).
+The set \(S=\{(0,x,y,xy):x,y\in K\}\) has \(a(S)=1\).
+Of any two independent binary equations, at least one has a nonzero
+linear part on \(K^3\). The character sum in Section~\ref{p5:sec:model}
+bounds its coverage by \((1+2^{-m})/2\). Thus \(k=2,\eta=1/4\)
+work along the entire sequence in the necessity proof.
+Equation~\eqref{p5:eq:gap} gives \(\limsup\opt/(Q^2p)<c^2\).
+
+\paragraph{Walsh bias and dense subsets.}
+Suppose \(Q\to\infty\) and \(Q^2p,Q^2/N\to0\) on a fixed graph.
+Attaining \(c^2\) requires \(a(S)\to1\). On a subsequence with
+\(a(S)\le1-\epsilon\) for some \(\epsilon>0\), \eqref{p5:eq:bias} gives
+\(\liminf\lambda_S\ge(2-\epsilon)^{-1/2}>1/\sqrt2\).
+Equation~\eqref{p5:eq:set} then gives
+\(\limsup\opt/(Q^2p)<c^2\) on that subsequence.
+
+For dense subsets of an affine space there is also a direct argument.
+Let \(S\subseteq A\) for an affine space \(A\) with \(|S|/|A|\to1\).
+Search for \(A\) after
+adding a uniform translation from \(A-A\) to every sink answer.
+This costs no extra queries. For each translation the translated
+tables have the same uniform law, so they are independent of the
+translation. Conditional on those tables and a successful output row,
+the original sink value of that row is uniform on \(A\). Hence the
+success for \(S\) is at least \(|S|/|A|\) times the optimum for \(A\),
+whose density is asymptotic to \(p\). Theorem~\ref{p5:thm:main} gives the
+coefficient \(c^2\) on both sides. For example, removing one point
+from an affine space of growing dimension and codimension gives a
+nonaffine set since its size is eventually not a power of two.
+
+\section{Collisions with a fixed classical list}\label{p5:sec:list}
+
+Let \(H:[M]\to\fieldF_2^w\) be a uniform random function, \(M=2^w\).
+Before seeing \(H\), choose \(b\) distinct addresses. The first
+\(b\) queries read their values into a classical list \(L\).
+The algorithm may use the entire list for free in the remaining
+\(q=T-b\) quantum queries, which may address only the other \(M-b\)
+inputs. It must output two addresses with equal values, one in
+each part. Write \(C_b\) for the optimal average success with this
+choice of list size and \(C^\star=\max_{0\le b\le T}C_b\).
+Symmetry makes the choice of the initial addresses immaterial.
+
+\subsection{Endpoint coefficients and the threshold at three}
+
+\begin{corollary}[Endpoint coefficients for a classical list]\label{p5:cor:list}
+Suppose \(T\to\infty\) and \(T^3/M\to0\). Then
+\begin{align}
+ \limsup T/w\le3 &\quad\Longrightarrow\quad
+ C^\star\sim\frac{8}{27}\frac{T^3}{M},\label{p5:eq:shortlist}\\
+ T/w\to\infty &\quad\Longrightarrow\quad
+ C^\star\sim\frac{4}{27}\frac{T^3}{M}.\label{p5:eq:longlist}
+\end{align}
+In each case \(b\sim T/3\) attains the optimum to leading order.
+Whenever \(\liminf T/w>3\), in particular when \(T/w\to\lambda\)
+for \(3<\lambda<\infty\), we have
+\begin{equation}\label{p5:eq:listgap}
+                  \limsup\frac{M C^\star}{T^3}<\frac8{27}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Condition on the full list and write \(S_L\) for its set of distinct
+values. The remaining \(N=M-b\) entries are independent uniform
+outputs. Let \(P_L(q)\) be the search optimum on these entries with
+target \(S_L\), and let \(C_L(q)\) be the conditional optimum for
+reporting the pair. For \(q\ge1\),
+\[
+                       P_L(q-1)\le C_L(q)\le P_L(q).
+\]
+Keeping the second address gives the upper bound. For the lower
+bound use the last query to read its value and locate a matching
+first address in the list. The strategy may depend on \(L\), so
+\(C_b=\E C_L(q)\).
+
+For \(b=0\) success is zero. For \(b>0\), \(p_L=|S_L|/M\le b/M=o(1)\).
+For \(g=1\), \eqref{p5:eq:bias} and Proposition~\ref{p5:prop:set} give
+\[
+ C_L(q)\le p_L\left(1+\frac{qC_{S_L}}{\sqrt{1-p_L}}\right)^2,
+ \qquad C_{S_L}^2=(1+a(S_L))
+         \left(1+\frac{p_La(S_L)}{1-p_L}\right).
+\]
+In particular, even for \(q=0\),
+\begin{equation}\label{p5:eq:uniformlist}
+ C_L(q)\le p_L\left(1+\frac{\sqrt2\,q}{1-p_L}\right)^2
+         =O((q+1)^2 b/M).
+\end{equation}
+Thus events of probability \(o(1)\)
+contribute \(o(T^3/M)\) to the average. In particular we may exclude
+lists with repeated values, whose probability is at most
+\(\binom b2/M\). Even allowing a pair within the first list would
+add at most \(O(b^2/M)=o(T^3/M)\).
+
+First suppose \(b/T\to\theta\in(0,1)\), and put
+\(F(\theta)=\theta(1-\theta)^2\). We have \(q\to\infty\),
+\(q^2p_L\le T^3/M\to0\) and \(q^2/(M-b)\to0\).
+The same limits hold with \(q-1\) in place of \(q\).
+On lists without repeats \(q^2p_L\sim F(\theta)T^3/M\).
+All asymptotic estimates below apply uniformly to the indicated
+lists, since a sequence of lists violating uniformity would itself
+satisfy the hypotheses of the corresponding search bound.
+
+\paragraph{Lists of length at most \((1+o(1))w\).}
+Suppose \(\limsup b/w\le1\).
+Take the affine span of any
+\(s_0=\min\{b,w-\lceil\sqrt w\rceil\}\) distinct list values.
+Its dimension is at most \(s_0-1\), so its codimension tends to
+infinity. It covers at least \(s_0/b\to1\) of \(S_L\).
+Theorem~\ref{p5:thm:concentration} at \(g=1\) gives
+\[
+                       MC_b/T^3\to2F(\theta).
+\]
+
+\paragraph{Lists of length at least \((1+\xi)w\).}
+Suppose \(b/w\ge1+\xi\) eventually for fixed \(\xi>0\).
+Choose \(0<r<1/2\) with
+\((1+\xi)(1-H_2(r))>1\), where
+\(H_2(r)=-r\log_2 r-(1-r)\log_2(1-r)\).
+Before conditioning on distinctness, every fixed nontrivial character
+gives \(b\) independent fair signs. For either sign the probability
+of at most \(rb\) occurrences is at most \(2^{-b(1-H_2(r))}\).
+In the binomial expansion of \((r+(1-r))^b\), each weight
+\(r^j(1-r)^{b-j}\) with \(j\le rb\) is at least \(2^{-bH_2(r)}\).
+Summing over both signs and all nonzero frequencies bounds the
+exceptional probability by
+\[
+                   2(M-1)2^{-b(1-H_2(r))}=o(1).
+\]
+Outside this event and the event of a repeat, \(a(S_L)\le1-2r\). By
+\eqref{p5:eq:bias}, \(C_{S_L}^2\le 2-2r+o(1)\).
+The linear bound in \eqref{p5:eq:set} gives
+\[
+                  \limsup MC_b/T^3\le(2-2r)F(\theta).
+\]
+If \(b/w\to\infty\), this holds for each fixed \(r<1/2\) with
+\(r>0\). Letting \(r\uparrow1/2\) gives the upper bound \(F(\theta)\).
+On lists without repeats, ordinary amplification with budget \(q-1\)
+has average success \((1+o(1))(q-1)^2 b/M\) by the small-angle
+calculation in Section~\ref{p5:sec:avg} with \(g=1\). Its success on
+each table depends only on the fraction of matching rows.
+Hence \(MC_b/T^3\to F(\theta)\) in this case.
+
+\paragraph{Choice of list size.}
+On every subsequence with \(b/T\to\theta\in[0,1]\),
+\eqref{p5:eq:uniformlist} gives
+\(\limsup MC_b/T^3\le 2F(\theta)\). Both endpoints give zero.
+Since \(F'(\theta)=(1-\theta)(1-3\theta)\),
+the unique maximum is \(4/27\) at \(1/3\).
+If \(\limsup T/w\le3\), the choice \(b\sim T/3\) has
+\(\limsup b/w\le1\) and attains \(8/27\).
+If \(T/w\to\infty\), every interior limit has \(b/w\to\infty\),
+so the best coefficient is \(4/27\).
+Finally, a subsequence of maximizing choices approaching \(8/27\)
+must have \(b/T\to1/3\). Under \(\liminf T/w>3\) this forces
+\(b/w\ge1+\xi\) eventually for some fixed \(\xi>0\), in contradiction
+with the bound \((2-2r)F(1/3)\).
+\end{proof}
+
+Kadlec \cite[Table~1]{Kadlec} lists \(4/27\) for BHT and \(8/27\)
+for Subspace Grover as lower bounds on the achievable coefficient
+of \(T^3/M\). Equations~\eqref{p5:eq:longlist} and~\eqref{p5:eq:shortlist}
+identify the regimes in which these values are optimal under the
+list and access rules above. The same table gives about \(0.324267\)
+for Coset Stack. The conditioning argument here requires a classical
+list at a fixed time and independent values on the remaining addresses.
+Its upper bounds do not apply to general coherent collision finding
+or to algorithms that interleave queries to the two parts.
+
+\subsection{The collision curve for finite ratios}
+
+Extend binary entropy by continuity to the endpoints.
+Use its inverse on \([0,1/2]\) and define
+\[
+ r(c)=
+ \begin{cases}
+ 0,&0\le c\le1,\\
+ H_2^{-1}(1-1/c),&c>1.
+ \end{cases}
+ \qquad
+ \Phi_\lambda(\theta)=2\theta(1-\theta)^2[1-r(\lambda\theta)] .
+\]
+Here \(c\) denotes the limiting ratio \(b/w\). For \(c>1\),
+\(r(c)\) is the limiting minimum fraction of minus signs among
+nontrivial Walsh characters on a random list, in probability.
+
+\begin{theorem}[Collision curve for a fixed classical list]\label{p5:thm:curve}
+In the fixed classical list model of this section, suppose
+\(T\to\infty\), \(T^3/M\to0\) and \(T/w\to\lambda\in(3,\infty)\).
+For any \(b/T\to\theta\in[0,1]\),
+\begin{equation}\label{p5:eq:fixedcurve}
+             \lim\frac{M C_b}{T^3}=\Phi_\lambda(\theta).
+\end{equation}
+Consequently
+\begin{equation}\label{p5:eq:curve}
+ \lim\frac{M C^\star}{T^3}=K(\lambda)
+ =\max_{0\le\theta\le1}2\theta(1-\theta)^2[1-r(\lambda\theta)] .
+\end{equation}
+There is a unique maximizer \(\theta_\lambda\), and
+\(1/\lambda<\theta_\lambda<1/3\). Every asymptotically optimal
+choice of list size satisfies \(b/T\to\theta_\lambda\).
+As \(\lambda\downarrow3\) and as \(\lambda\to\infty\),
+\(\theta_\lambda\to1/3\) and \(K(\lambda)\) tends to \(8/27\) and
+\(4/27\), respectively. The bounds count XOR queries with free
+operations controlled by the classical list. The construction gives
+no polynomial bound on the number of gates.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal list fraction and collision coefficient in
+Theorem~\ref{p5:thm:curve}. The first and last rows give the limits.
+All entries are rounded to ten decimal places.}\label{p5:tab:curve}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(\lambda\) & \(\theta_\lambda\) & \(r(\lambda\theta_\lambda)\) & \(K(\lambda)\)\\
+\midrule
+3 & 0.3333333333 & 0.0000000000 & 0.2962962963 \\
+4 & 0.2960514434 & 0.0225544239 & 0.2867950224 \\
+6 & 0.2894730967 & 0.0863715864 & 0.2670354095 \\
+12 & 0.2921177323 & 0.1964282856 & 0.2352527043 \\
+\(\infty\) & 0.3333333333 & 0.5000000000 & 0.1481481481 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Start with a uniform superposition of frequencies. At each address
+take the span of this vector and the copies signed by each target
+value. From the direct sum of these spaces remove the global uniform
+direction. A reflection about the remaining subspace after each
+query builds up amplitude on matching rows.
+
+\begin{lemma}[Search with biased Walsh characters]\label{p5:lem:biasedwalk}
+Fix a list \(L\) of \(b\ge1\) distinct values with set \(S=S_L\).
+Let \(N=M-b>0\), \(q\ge2\), and choose a nonempty set
+\(\mathcal H\subseteq\fieldF_2^w\) of \(D\) frequencies using only \(L\)
+and public parameters. Write
+\[
+ a_y=\frac1D\sum_{h\in\mathcal H}(-1)^{h\cdot y},\qquad
+ \bar a=\frac1b\sum_{y\in S}a_y,\qquad m=q-2 .
+\]
+With \([x]_+=\max\{x,0\}\), the conditional success satisfies
+\begin{equation}\label{p5:eq:biasedwalk}
+ C_L(q)\ \ge\ \frac{m^2b}{M}(1+\bar a)
+ \left[1-2(m+1)\sqrt{\frac1N+\frac{b+1}{D}}\right]_+ .
+\end{equation}
+\end{lemma}
+
+Appendix~\ref{p5:app:biasedwalk} proves the lemma, including preparation
+and readout. The factor \(1+\bar a\) depends on the average over the
+list. Individual target values can have different biases.
+
+\begin{proof}[Proof of Theorem~\ref{p5:thm:curve}]
+For \(\theta=0,1\), \eqref{p5:eq:uniformlist} gives a zero limit.
+Take \(0<\theta<1\) and write \(c=\lambda\theta=\lim b/w\).
+If \(c\le1\), the short-list argument in
+Corollary~\ref{p5:cor:list} gives \(2F(\theta)\), including when
+\(b/w\) approaches one from above. Suppose \(c>1\).
+
+\paragraph{Upper bound.}
+Fix \(0<x<r(c)\). Then \(c(1-H_2(x))>1\). The two sign tails
+in the proof of Corollary~\ref{p5:cor:list} give
+\[
+ \Pr\{L\text{ has a repeat or }a(S_L)>1-2x\}
+ \le \binom b2/M+2(M-1)2^{-b(1-H_2(x))}=o(1).
+\]
+On all other lists \eqref{p5:eq:bias} and \eqref{p5:eq:set} give
+\(C_L(q)\le (2-2x+o(1))q^2 b/M\).
+Equation~\eqref{p5:eq:uniformlist} controls the exceptional lists.
+Taking the upper limit and then \(x\uparrow r(c)\) gives the upper
+bound in \eqref{p5:eq:fixedcurve}.
+
+\paragraph{Choosing frequencies.}
+Fix \(r(c)<x<1/2\) and set \(j=\lfloor xb\rfloor\). Count the
+nonzero frequencies \(h\) for which exactly \(j\) of the \(b\)
+signs \((-1)^{h\cdot L_i}\) are negative. Denote the count by
+\(D_j\). Work first with independent list entries, including repeats.
+Distinct nonzero binary frequencies are linearly independent in
+pairs. For each such pair the two signs at a position are uniform
+on \(\{1,-1\}^2\), independently across positions. Thus the two
+sign strings are independent, so the indicators in \(D_j\) are
+pairwise independent. It follows that
+\[
+ \E D_j=(2^w-1)\binom bj 2^{-b}
+       =2^{w[1-c(1-H_2(x))+o(1)]},\qquad
+ \operatorname{Var}D_j\le\E D_j .
+\]
+At parameter \(j/b\) the binomial mass at its mode \(j\)
+lies between \(1/(b+1)\) and one. This gives
+\(\log_2\binom bj=bH_2(j/b)+O(\log b)\).
+The exponent above has positive leading coefficient. By Chebyshev's
+inequality the probability that \(D_j<\E D_j/2\) is at most
+\(4/\E D_j\). Excluding repeats costs another \(\binom b2/M\).
+Together with the sign tail bound for \(x<r(c)\), this proves the
+threshold for the minimum fraction of minus signs.
+
+For a single rule independent of \(x\), take the least \(k\) with
+\(D_k\ge w^4\) and use all the frequencies counted by \(D_k\).
+If no such \(k\) exists or the list has a repeat, output an
+arbitrary pair across the two parts. With probability \(1-o(1)\)
+the list is distinct and \(k\le j\). Interchanging the sums over
+frequencies and list entries on this event gives
+\[
+ \bar a=\frac1{bD_k}\sum_{h\in\mathcal H}\sum_{y\in S_L}(-1)^{h\cdot y}
+       =1-2k/b\ge1-2j/b .
+\]
+Here \(q^2(1/N+(b+1)/D_k)=O(1/w)\) since \(T=O(w)\).
+Lemma~\ref{p5:lem:biasedwalk} and \(m/q\to1\) give
+\(\liminf MC_b/T^3\ge2(1-x)F(\theta)\).
+Let \(x\downarrow r(c)\) to obtain \eqref{p5:eq:fixedcurve}.
+
+\paragraph{Optimizing the fraction.}
+The function \(\Phi_\lambda\) is continuous on \([0,1]\)
+since \(H_2^{-1}(0)=0\).
+For the lower bound in \eqref{p5:eq:curve}, round \(T\theta\) at a
+maximizer. For the upper bound, take a subsequence realizing the
+upper limit for \(C^\star M/T^3\) and pass to a further subsequence
+on which the optimal fractions converge. Equation~\eqref{p5:eq:fixedcurve}
+identifies the limit with the value at that fraction. The same
+argument forces every limit point of asymptotically optimal fractions
+to maximize \(\Phi_\lambda\).
+
+On \([0,1/\lambda]\) the objective equals \(2F\) and increases
+strictly. On \([1/3,1]\) it decreases strictly since \(F\) decreases
+and \(1-r(\lambda\theta)\) is positive and nonincreasing. Between these points put
+\(z=r(\lambda\theta)\) and write
+\[
+ I(z)=(1-H_2(z))\ln2=\frac{\ln2}{\lambda\theta},\qquad
+ h(z)=\ln\frac{1-z}{z},\qquad G(z)=\frac{I(z)}{(1-z)h(z)} .
+\]
+Since \(I'=-h\), we have \(dz/d\ln\theta=I/h\) and
+\begin{equation}\label{p5:eq:curveslope}
+ \frac{d\ln\Phi_\lambda}{d\ln\theta}=L(\theta)-G(z),
+ \qquad L(\theta)=\frac{1-3\theta}{1-\theta}.
+\end{equation}
+At the left endpoint \(G\to0\) and \(L>0\). At the right endpoint
+\(L=0\) and \(G>0\). As \(h\) decreases strictly,
+\(0<I(z)=\int_z^{1/2}h(u)\,du<(1/2-z)h(z)\), so \(G<1/2\).
+Every zero of \eqref{p5:eq:curveslope} therefore has \(\theta>1/5\).
+Using \(h'=-1/(z(1-z))\) gives
+\[
+ \frac{dG}{d\ln\theta}=-G+G^2+\frac{G^2}{zh}>-\frac12,\qquad
+ \frac{dL}{d\ln\theta}=-\frac{2\theta}{(1-\theta)^2}
+                      \le-\frac58\quad(\theta\ge1/5).
+\]
+Thus \(L-G\) decreases strictly wherever a zero can occur.
+The sign change gives exactly one maximum.
+
+As \(\lambda\downarrow3\), the interval for \(\theta_\lambda\)
+shrinks to \(1/3\), and \(2F(1/\lambda)\le K(\lambda)\le8/27\).
+As \(\lambda\to\infty\), the value at \(1/3\) tends to \(4/27\).
+A subsequence of maximizers tending to zero would give a zero limit.
+Along any subsequence with positive limit \(\theta_*\),
+\(r(\lambda\theta_\lambda)\to1/2\), so the limit is
+\(F(\theta_*)\le4/27\). Equality forces \(\theta_*=1/3\).
+\end{proof}
+
+\section{Search after a salt is revealed}\label{p5:sec:salt}
+
+For each salt \(r\in[R]\) sample \(N\) independent rows of the prefix
+model. Tables for different salts are independent. The target sets may
+differ but have common density \(p\) and are known before the first
+query. The algorithm makes \(P\) queries and may store an arbitrary
+quantum state.
+An independent salt with law \(\mu\) is then revealed. The algorithm
+has \(T\) more queries to find a matching row for that salt. Both parts
+may query all salts in superposition.
+
+Order the salts so that \(\mu_1\ge\cdots\ge\mu_R\).
+Let \(H_\mu\) linearly interpolate the points
+\((j,\sum_{r=1}^j\mu_r)\) for \(0\le j\le R\), and set it equal to
+one beyond \(R\). For a uniform salt this gives
+\(H_\mu(x)=\min\{x/R,1\}\).
+
+\paragraph{Comparison with uniform salting.}
+For uniform salts and copies of the same game, Liu
+\cite[Lemma~7.4]{Liu} gives \(2\nu(T)+O(P/R)\), where \(\nu(T)\)
+bounds success with \(T\) queries in the original game. The model
+permits conditioning on a preprocessing outcome. A preprocessing
+procedure that always accepts recovers our experiment for identical games.
+
+For uniform salts with \(\ell=1\), \(S=\{0\}\) and \(T=0\), the
+two upper bounds follow from Dong, Liu and Wu \cite{DLW}.
+For a public singleton target \(t_r\) (here \(t_r=0\)) and public
+first address \(z_{r,i}\), set
+\[
+ a_{r,i}=\sigma_{r,i}^{-1}(t_r),\qquad
+ \widetilde F(r,i)=F_{r,i}(z_{r,i})\oplus a_{r,i}.
+\]
+The entries of \(\widetilde F\) remain independent and uniform, and
+row \(i\) matches salt \(r\)'s target exactly when \(\widetilde F(r,i)=0\).
+XORing the public \(a_{r,i}\) into the answer simulates either oracle
+from the other with no extra queries, even on superpositions of addresses.
+We can sample the other independent entries of each table for free.
+We use the compressed database of \(\widetilde F\) throughout this comparison.
+Let \(Z\) count the salts whose compressed database contains a
+zero preimage upon measurement after precomputation. Finding such
+an entry is a monotone property with transition probability
+\(p=1/M\) at every fresh address. Their Definition~5.7 and
+Theorem~5.10 thus give a single-salt upper bound \(O(t^2p)\)
+after \(t\) queries. Their threshold theorem counts total queries
+(Theorem~5.19 and Remark~5.20), while Theorem~5.13 charges for
+advice length. For an absolute constant \(C_0\) the threshold bound gives
+\[
+ \Pr(Z\ge k)\le\min\{1,(C_0 P^2p/k^2)^k\},\qquad 1\le k\le R .
+\]
+Here \(P=0\) gives \(Z=0\). To simulate XOR with modular addition,
+query into a blank register, XOR the result into the answer and
+undo the first query. Negation conjugates modular addition to its
+inverse, so the constant \(C_0\) covers the two queries.
+
+Put \(u=P\sqrt p\). For \(C_0u^2\le1/2\), summing the geometric
+majorant \((C_0u^2)^k\) gives \(\E Z\le2C_0u^2\).
+Otherwise bound the terms below \(2\sqrt{C_0}u\) by one and the
+remaining terms by \(4^{-k}\). This gives \(O(u)\) since \(u\)
+is bounded away from zero. Together with \(Z\le R\) these estimates
+give \(\E Z=O(\min\{u^2,u,R\})\).
+With no further queries, operations on the algorithm registers leave
+the database marginal unchanged for each disclosed salt. A uniform
+salt has a recorded witness with probability \(\E Z/R\).
+Adjoin the known answer zero to the output address. Lemma~5.5
+of \cite{DLW} bounds the success amplitude by
+\(\sqrt{\E Z/R}+\sqrt p\), hence success by \(2\E Z/R+2p\).
+
+For chains we bound the total squared projection outside the initial
+subspaces across all salts. This quantum estimate introduces the
+chain length into both terms. Maximizing the weighted sum under that
+total bound gives \(H_\mu\).
+
+\begin{corollary}[Independent salts]\label{p5:cor:salt}
+With the prefix value of \(\delta\) from Proposition~\ref{p5:prop:set},
+the optimal success \(P_{\rm salt}^\star\) satisfies
+\begin{equation}\label{p5:eq:salt}
+ \sqrt{P_{\rm salt}^\star}\le \sqrt p+T\delta+
+      \sqrt{H_\mu(\min\{P^2\delta^2,P\delta\})}.
+\end{equation}
+For \(B=\min\{P^2\delta^2,P\delta\}\), the last term satisfies
+\[
+ \sqrt{H_\mu(B)}=
+ \sqrt{\min\{B,R\}/R}\quad\text{for uniform salts},\qquad
+ \sqrt{H_\mu(B)}\le\sqrt{\min\{1,\|\mu\|_\infty B\}}
+ \quad\text{for all }\mu .
+\]
+If \(p\to0\), \(Np\to\infty\) and \(\ell/\sqrt M=O(1)\), put
+\(q_0=\ell/\sqrt p\), \(v=P/q_0\). Then
+\begin{equation}\label{p5:eq:salttight}
+ P_{\rm salt}^\star=
+ \Theta\left(\min\left\{1,\ p(1+T/\ell)^2+
+                    H_\mu(\min\{v^2,v\})\right\}\right).
+\end{equation}
+In particular the uniform case has precomputation term
+\(R^{-1}\min\{v^2,v\}\) inside the outer minimum.
+\end{corollary}
+\begin{proof}
+Let \(J_r\) project onto the complement of the product subspace
+from Proposition~\ref{p5:prop:set} for salt \(r\), tensored with the
+identity elsewhere. Let \(\Pi_r\) project onto query addresses for that
+salt. Initially all \(J_r\) annihilate the state. For a prequery state
+\(\phi\), the one-query estimate gives
+\[
+ \norm{J_rO\phi}\le\norm{J_r\phi}+\delta\norm{\Pi_r\phi}.
+\]
+Taking the Euclidean norm over salts after each query gives
+\(\sum_r\norm{J_r\psi}^2\le P^2\delta^2\) at the end of precomputation.
+
+We can also sum the changes in squared norm. The commutator
+\([J_r,O]\) vanishes outside salt \(r\). Its off-diagonal blocks
+relative to \(J_r\) are negative adjoints because \(O=O^*\).
+The preceding subspace bound controls their common norm by \(\delta\).
+As \(O^*J_rO-J_r=O^*[J_r,O]\) preserves the query salt,
+\[
+ \big|\langle\phi|(O^*J_rO-J_r)|\phi\rangle\big|
+       \le\delta\norm{\Pi_r\phi}^2 .
+\]
+Summing yields \(\sum_r\norm{J_r\psi}^2\le P\delta\).
+After disclosure, the success norm for \(r\) is at most
+\(\sqrt p+T\delta+\norm{J_r\psi}\). Take the root mean square over \(r\).
+The quantities \(x_r=\norm{J_r\psi}^2\) lie in \([0,1]\) and sum to
+at most \(B=\min\{P^2\delta^2,P\delta\}\).
+Transferring mass to larger weights until full gives
+\(\sum_r\mu_r x_r\le H_\mu(B)\). This proves \eqref{p5:eq:salt} and
+the two special bounds.
+
+Under the asymptotic hypotheses \(\delta=\Theta(1/q_0)\).
+Monotonicity and concavity of \(H_\mu\), with \(H_\mu(0)=0\),
+show that scaling its argument by a positive constant changes its
+value by at most a constant factor. Squaring \eqref{p5:eq:salt} and
+capping at one gives the upper bound in \eqref{p5:eq:salttight}.
+
+For one salt and budget \(B_0\), use the iteration of
+Section~\ref{p5:sec:amp} with
+\[
+ j=\min\{\lfloor B_0/(2\ell)\rfloor,\lfloor1/(8\sqrt p)\rfloor\}.
+\]
+On \(p/2\le f\le2p\), an event of probability tending to one,
+the angle stays below \(\pi/2\) for small \(p\), and \(2j+1\)
+has order \(\min\{1+B_0/\ell,1/\sqrt p\}\). Concavity of sine gives
+success \(\Omega(\min\{1,p(1+B_0/\ell)^2\})\).
+Setting \(B_0=T\) gives the contribution from queries after disclosure.
+Before disclosure,
+if \(v\le1\), spend \(P\) on the most likely salt and save the output.
+This gives \(\Omega(\mu_1v^2)\). If \(v>1\), spend
+\(\lfloor q_0\rfloor\) on each of the first
+\(\min\{R,\lfloor v\rfloor\}\) salts. Each has constant success,
+and concavity gives \(H_\mu(\lfloor v\rfloor)\ge H_\mu(v)/2\).
+The better of the two timing choices attains at least half their sum.
+\end{proof}
+
+\begin{corollary}[Overlapping challenges and recovery]\label{p5:cor:late}
+Index all independent prefix rows by \(i\), with tables and output
+rules fixed before disclosure. An independent challenge \(r\) of law
+\(\mu\) specifies sets \(S_{ri}\), possibly empty, on these same rows.
+Let \(p_{ri}=|S_{ri}|/M\),
+\(\alpha=\max_i\sum_r\mu_r p_{ri}\) and
+\(\beta=\sum_r\mu_r\max_i p_{ri}\).
+For \(P\) queries before and \(T\) after disclosure,
+\[
+ \sqrt{\Pr(\mathrm{success})}
+       \le (1+\gamma T)\sqrt\beta+\gamma P\sqrt\alpha .
+\]
+In a separate experiment with \(R\) independent salts of \(N\) rows
+each, choose a uniform salt and uniform original row after precomputation.
+Reveal the salt and that row's output. Success in recovering the
+original row is at most
+\[
+                       (1+\gamma T+\gamma P/\sqrt R)^2/N .
+\]
+\end{corollary}
+\begin{proof}
+For each nonempty \(S_{ri}\) compare the all-uniform reference run
+with the run conditioned on \(Y_i\in S_{ri}\). The second comparison
+in Lemma~\ref{p5:lem:one} bounds the distance from the mapped reference
+state by \(\gamma\sum_j\norm{R_i\phi_{r,j}}\) by telescoping, where
+\(R_i\) selects query row \(i\) and \(\phi_{r,j}\) is the reference
+state before query \(j\). Project onto output \(i\) and take the
+Euclidean norm with squared weights \(\mu_r p_{ri}\).
+The squared norm on the conditional side equals the desired success
+by conditioning each disjoint output event. The reference output
+contributes at most \(\sqrt\beta\) by contractivity. Before disclosure
+the reference state is common to all challenges, so the squared
+query weight is at most
+\(\sum_i\norm{R_i\phi_j}^2\sum_r\mu_r p_{ri}\le\alpha\).
+After disclosure each challenge may use its own reference state.
+The squared query weight is then at most \(\beta\). The triangle
+inequality proves the first bound.
+
+For recovery fix the disclosed \(t\) and condition the chosen row on
+output \(t\). Use weights \(1/(RN)\) in the squared norm over salts
+and original rows. The common reference state gives squared query
+weight at most \(1/(RN)\) before disclosure. For each salt the
+conditional reference strategy after disclosure may depend on \(t\)
+and the salt, so its squared query and output weights are at most
+\(1/N\) after averaging. The triangle inequality gives the claimed
+bound for each \(t\), hence also on average.
+\end{proof}
+
+\localappendices
+\section{A walk on biased Walsh characters}\label{p5:app:biasedwalk}
+
+\begin{proof}[Proof of Lemma~\ref{p5:lem:biasedwalk}]
+Work in the frequency space with basis \(\{\ket h:h\in\mathcal H\}\).
+Define
+\[
+ u=D^{-1/2}\sum_{h\in\mathcal H}\ket h,\qquad
+ Z_y\ket h=(-1)^{h\cdot y}\ket h,\qquad
+ A=\operatorname{proj}\operatorname{span}\{u,Z_yu:y\in S\}.
+\]
+Then \(a_y=\langle u,Z_yu\rangle\). For a uniform \(y\) the
+\((h,h')\) entry of \(\E_y Z_y\ket u\bra u Z_y\) is
+\(D^{-1}\E_y(-1)^{(h+h')\cdot y}\). It equals \(1/D\) on the
+diagonal and vanishes elsewhere. Taking the trace against \(A\)
+gives
+\begin{equation}\label{p5:eq:walshtrace}
+ \E_y\norm{AZ_yu}^2=\frac{\operatorname{rank}A}{D}\le\frac{b+1}{D}.
+\end{equation}
+
+\paragraph{Query and reflection.}
+Index the remaining addresses by \(i\in[N]\) and fix their values
+\(Y_i\). Put
+\[
+ \xi=N^{-1/2}\sum_i\ket i\otimes u,\quad
+ P=\graphId\otimes A,\quad Q_\xi=\ket\xi\bra\xi,\quad
+ Z=\sum_i\ket i\bra i\otimes Z_{Y_i}.
+\]
+Conjugating a single XOR query by the Walsh transform implements
+\(Z\) on this space. To idle on a controlled branch, swap the answer
+at the XOR port with an auxiliary uniform answer before the query
+and swap back afterwards. Since \(P\xi=\xi\), \(P-Q_\xi\) is an
+orthogonal projection. The step
+\[
+ U=(2(P-Q_\xi)-\graphId)Z
+\]
+uses one query. The reflection depends only on the list and public
+parameters. Enumerating frequencies and realizing this reflection
+may require many gates.
+
+\paragraph{Preparation and readout.}
+From a uniform address and the known state \(u\), prepare a flag
+in \((\ket0-\ket1)/\sqrt2\). One query controlled on flag one gives
+\((\ket0\otimes\xi-\ket1\otimes Z\xi)/\sqrt2\).
+Flip the flag on the range of \(\graphId-P\). The two components are now
+\[
+ v_0=\frac{\xi-(\graphId-P)Z\xi}{\sqrt2},\qquad
+ -\frac{PZ\xi}{\sqrt2}.
+\]
+Keep the second component idle. Apply \(m=q-2\) steps to the first
+component with its original norm. Measure the address and read its
+value into a fresh register with the final query. If that value is
+in the list, return the corresponding list address along with the
+measured address. Otherwise return any pair across the two parts.
+The total cost is \(b+1+m+1=T\). We count only the successes with
+flag zero.
+
+\paragraph{Amplitude on a matching row.}
+Write \(\Delta=\norm{PZ\xi}\), \(v=(\graphId-Z)\xi/\sqrt2\) and
+\(v_j=U^jv_0\). Then \(Zv=-v\) and
+\[
+ \norm{v_0-v}=\Delta/\sqrt2,\qquad
+ Uv-v=\sqrt2(P-Q_\xi)Z\xi .
+\]
+Unitarity gives \(\norm{v_j-v}\le(1+2j)\Delta/\sqrt2\).
+Since \(|\langle\xi,Z\xi\rangle|\le\Delta\) and
+\(\langle\xi,Zv\rangle=(\langle\xi,Z\xi\rangle-1)/\sqrt2\),
+\begin{equation}\label{p5:eq:walsherror}
+ \left|\langle\xi,Zv_j\rangle+1/\sqrt2\right|
+ \le\sqrt2(j+1)\Delta .
+\end{equation}
+For a matching row \(i\) with \(Y_i=y\in S\) and \(a_y>-1\), let
+\[
+ w_y=\frac{(\graphId+Z_y)u}{\sqrt{2(1+a_y)}},\qquad
+ c_y=\langle w_y,u\rangle=\sqrt{(1+a_y)/2},\qquad
+ e_i=\ket i\otimes w_y .
+\]
+The unit vector \(w_y\) satisfies \(Aw_y=Z_yw_y=w_y\).
+Thus \(e_i\) is fixed by both \(2P-\graphId\) and \(Z\).
+We have \(\langle e_i,v_0\rangle=c_y/\sqrt{2N}\) and
+\[
+ \langle e_i,v_m\rangle
+ =\frac{c_y}{\sqrt{2N}}
+   -\frac{2c_y}{\sqrt N}\sum_{j=0}^{m-1}\langle\xi,Zv_j\rangle .
+\]
+Replacing each summand by \(-1/\sqrt2\) adds
+\(\sqrt2\,m c_y/\sqrt N\) to the initial amplitude. By
+\eqref{p5:eq:walsherror} the error in this increment is at most
+\(\sqrt2\,m c_y(m+1)\Delta/\sqrt N\).
+The initial amplitude is nonnegative. Taking the positive part
+of the lower bound and squaring, we can sum over orthogonal
+addresses even when their labels agree. Rows with \(a_y=-1\)
+contribute zero to the bound. On this table the success is at least
+\begin{equation}\label{p5:eq:walshtable}
+ \frac{m^2}{N}\sum_{i:Y_i\in S}(1+a_{Y_i})
+                 [1-(m+1)\Delta]_+^2 .
+\end{equation}
+
+\paragraph{Averaging at a specified hit.}
+For each term condition on \(Y_i=y\in S\) and the list.
+The \(i\)-th term of \(N\Delta^2=\sum_j\norm{AZ_{Y_j}u}^2\)
+equals one. The other rows remain independent and uniform, so
+\eqref{p5:eq:walshtrace} gives
+\[
+ \E[\Delta^2\mid L,Y_i=y]
+ =\frac1N+\frac{N-1}{N}\frac{\operatorname{rank}A}{D}
+ \le\frac1N+\frac{b+1}{D}.
+\]
+Use \([1-x]_+^2\ge1-2x\) for \(x\ge0\) and Cauchy--Schwarz
+under this conditional law. The conditional expectation of
+\([1-(m+1)\Delta]_+^2\) in \eqref{p5:eq:walshtable} is at least
+\([1-2(m+1)\sqrt{1/N+(b+1)/D}]_+\).
+Each \(y\in S\) occurs with probability \(1/M\) at each address.
+Summing the weights gives \(N\sum_{y\in S}(1+a_y)/M
+=Nb(1+\bar a)/M\), which proves \eqref{p5:eq:biasedwalk}.
+\end{proof}
+
+\section{Two variants of chain addressing}\label{p5:app:variants}
+
+\subsection{Addresses with bounded preimages}
+
+\begin{proposition}
+Keep the independent step tables and output permutation of the prefix
+model. In place of an explicit predecessor field suppose that, for
+each fixed earlier prefix and each address, at most \(r\) predecessor
+labels yield that address, \(1\le r<M\). In \eqref{p5:eq:round} the
+amplitude and probability error terms can be replaced respectively by
+\(2Q\sqrt{2r/M}\) and \(4Q\sqrt{2r/M}\). In the prefix comparison
+\eqref{p5:eq:one} one may use \(C+4\sqrt{2r/M}\).
+\end{proposition}
+\begin{proof}
+For fixed earlier labels and a fixed address let \(D\) be the set of
+possible predecessor labels. Put \(a=|D|/M\).
+For \(D\ne\varnothing\), take uniform unit vectors \(e,f\) on \(D\)
+and its complement. In their plane rotate \(e\) to
+\(\sqrt{1-a}\,e-\sqrt a\,f\) and fix the perpendicular space.
+Use the identity for the empty set. This rotation \(R\) sends the whole
+coordinate span of \(D\) into \(\ket{+}^{\perp}\), since
+\(\ket{+}=\sqrt a\,e+\sqrt{1-a}\,f\) in the nonempty case.
+Also \(\norm{R-\graphId}^2=2(1-\sqrt{1-a})\le2r/M\).
+Control it by the earlier labels and replace the address query \(O\)
+by \(ROR^*\). The background term stays fixed. The correction now
+requires the predecessor in \(\ket{+}^{\perp}\) on both sides and
+acts on no label later than the one being queried. This is precisely
+the height rule used in Theorem~\ref{p5:thm:round}.
+The query change is at most \(2\sqrt{2r/M}\).
+For the last step the rotation is common to the two output laws and
+commutes with \(J\). On the support of the rotated correction the
+height weight is constant, so conjugating back inside the norm gives
+the original character estimate. Paying for each of the two query
+changes gives the comparison bound.
+\end{proof}
+
+For instance, for a fixed earlier array \(V_1,\ldots,V_s\) the address
+\(y\oplus V_{\iota(y)}\), where \(\iota(y)\in[s]\), has at most \(s\)
+preimages. At address \(z\) they lie in \(\{z\oplus V_j:j\in[s]\}\).
+For \(s<M\) and \(s\ell^2=o(M)\) the comparison error is \(o(1/\ell)\).
+
+\subsection{Reusing a random function}
+
+\begin{proposition}
+Partition rows into groups of sizes \(n_a\). Each group uses one
+uniform random function \(Y\to Y\) for all its steps and rows, with
+distinct public starting points within the group. Groups are independent.
+Each later address is the preceding label, and the final output may
+use the prefix permutation. Put
+\[
+ h=\max_a n_a(\ell-1),\qquad
+ \Delta=M^{-1}\sum_a\binom{n_a\ell}{2}.
+\]
+In either experiment,
+\[
+                 P\le D_\ell^2\rho+4\sqrt2\,Qh/\sqrt M+\Delta .
+\]
+For recovery this bound averages over the revealed value. For
+\(\ell=1\) one can omit \(\Delta\).
+\end{proposition}
+\begin{proof}
+First sample independent labels as for separate tables. The intended
+addresses of a group are its starting points and all its internal
+labels. Any pair coincides with probability at most \(1/M\), so the
+probability of a repeat is at most \(\Delta\). Couple this procedure
+to lazy sampling of the common function until the first repeated
+address. At every fresh address the intended answer is independent
+uniform conditional on the preceding values. This coupling uses the
+unconditional law. In recovery choose the row and reveal its output
+in both experiments. Equivalently, in the independent model select
+a uniform \(t\) as the chosen output and average over it at the end.
+For \(\ell=1\) the distinct starts exclude repeats.
+
+Define a query on the independent variables even when a repeat occurs.
+At a starting point return the first label for that row. At any other
+address \(v\), use \(P_s=\ket v\bra v_s\) for each internal position
+in the group. On
+\(L_s=P_s\prod_{u\ne s}(\graphId-P_u)\) return the successor label of
+position \(s\). On the remaining space use the background answer.
+The projectors are disjoint and the answer operations are diagonal
+in the hidden labels, so this gives a unitary that agrees with the
+coupling in the absence of repeats.
+
+At each nonstarting address conjugate the query by a product of
+rotations, one per position, taking \(\ket v\) to \(\ket{\bar v}\)
+as in Theorem~\ref{p5:thm:round}. Each rotation differs from the identity
+by at most \(\sqrt{2/M}\), so the query changes by at most
+\(2h\sqrt{2/M}\). Every conjugated \(L_s\) commutes with every height
+projection. Expand the query as background plus corrections sandwiched
+by these projectors. Before conjugation, each internal answer acts on
+its successor label and a final answer may act on its own row's entire
+prefix. The product rotation preserves these supports. The sandwich
+forces the specified predecessor into the complement of the uniform
+direction on both sides. Thus each correction changes heights in at
+most one row, obeys the adjacent-height rule there and can use a final
+output only at the highest height. Starting addresses already obey
+these rules. The counting proof of Theorem~\ref{p5:thm:round} now applies.
+Adding twice the final norm error and the repeat probability proves
+the bound.
+\end{proof}
+
+\section{Finite calculations}\label{p5:app:num}
+
+The script for the collision curve
+prints Table~\ref{p5:tab:curve}. The table generator prints the rows
+of the three tables below in order.
+
+\paragraph{Two tracks.}
+For \(N=1,\ell=3,M=3,S=\{0\}\), enumerate the two ordered internal
+pairs, both possible terminal pairs and all bit strings. Give odd
+strings weight one and even strings weight two, which realizes
+\(p=1/3\). Integrate out unused background values and enumerate the
+six free cells of \(H'\). All \(3^9=19{,}683\) functions have weight
+32. For each function, four addresses can belong to the replacement
+set \(L\), each with weight 16, so the
+maximum conditional probability is \(1/2\). The program also evaluates
+both parity averages for each Walsh support at lengths one through
+five, for \(2\sum_{j=1}^5 2^j=124\) integer checks.
+
+\paragraph{Comparison blocks.}
+For each topologically numbered graph, enumerate all forward edge
+sets with an outgoing edge at each nonsink vertex. For internal
+assignments \(x,x'\), form \((E_v)_{x,x'}\) as \(M^{-|D_v|}\)
+when the assignments agree outside \(D_v\), and zero otherwise.
+For every nonempty proper target, evaluate the first comparison at
+every vertex and tuple, with every nontrivial Walsh character and
+both background signs. At an internal vertex the output factor \(J\)
+has norm one and factors out. At the sink use the rectangular matrix
+\(T\otimes J\). The largest singular value gives the block norm.
+For \(M=2,4,8\) and respective maximum sizes \(5,3,2\), there are
+\(341,5,2\) graphs and \(22{,}372\), \(4{,}536\) and \(35{,}560\)
+blocks, respectively.
+Across all \(62{,}468\) blocks the largest positive difference from
+the right side of \eqref{p5:eq:one} was \(6.66\times10^{-16}\).
+
+\paragraph{Recovery and Walsh bias.}
+For \(N=5,M=4\), enumerate all \(4^5\) output vectors and \(5^4\)
+maps from disclosures to rows. In all \(640{,}000\) pairs the number
+of correctly recovered indices equals the number of successful
+singleton tests, counting each possible disclosure once. For each
+vector the largest count equals the number of distinct outputs.
+For \(M=2,4,8\) enumerate every nonempty proper target and nontrivial
+character. Across \(1{,}822\) sink blocks the squared singular norm
+differs from the first character formula in Lemma~\ref{p5:lem:one}
+by at most \(2.23\times10^{-15}\). For \(m=1,\ldots,4\), an integer
+Walsh transform on \(3m\) bits gives biases \(1\) and \(2^{-m}\)
+for the plane and the multiplication graph in Section~\ref{p5:sec:model}.
+
+\paragraph{Affine concentration.}
+For \(M=8\) take all \(254\) nonempty proper targets. In the
+perturbation use \(|\alpha_j|>0.6\) for \(j\ne0\) and
+\(\epsilon=1/17\). Compare the squared singular norm with
+\eqref{p5:eq:perturb} for all eight characters. The maximum absolute
+error over \(2{,}032\) comparisons was below \(2.67\times10^{-15}\).
+On the last three coordinates of the fixed-bit example the maximum
+absolute bias over nonzero frequencies was \(2^{-m}\) for
+\(m=1,\ldots,5\).
+
+For five rows take every syndrome vector in \(\{0,1,2\}^5\) with at
+least two zeros. Evolve the row and channel amplitudes for
+\(d=0,1,2\) with the correct prefix implicit in each channel.
+Keep the residual flag. At each step from zero through seven, select
+the first \(j\) zero rows in index order for each positive \(j\)
+smaller than the number of zeros. Compute their total weight and
+apply the two reflections directly for \(m=1,3,5,7,9\).
+Over \(23{,}280\) cases the maximum absolute errors in
+\eqref{p5:eq:refine} and \eqref{p5:eq:outer} were below
+\(1.12\times10^{-16}\) and \(5.45\times10^{-15}\), respectively.
+
+\paragraph{Classical lists.}
+For \(w=1,2,3\) and \(1\le b\le\min\{5,2^w\}\), enumerate all
+\(37{,}794\) ordered lists across these parameters, including repeats.
+For each nonzero frequency, exactly \(\binom bj(M/2)^b\) lists
+at the given \(w,b\) have \(j\) plus signs for every \(0\le j\le b\).
+Rational arithmetic gives \(F(1/3)=4/27\) and \(2F(1/3)=8/27\).
+For \(w=3,b=4\), the \(4096\) ordered lists give
+\(\binom bj\binom bk(M/4)^b\) occurrences of negative sign counts
+\((j,k)\) for each of the \(21\) pairs of distinct nonzero
+frequencies and all \(0\le j,k\le b\).
+
+\paragraph{The collision curve.}
+For the three interior rows of Table~\ref{p5:tab:curve}, bisect in
+\(z\in(0,1/2)\) with \(\theta=\ln2/(\lambda I(z))\).
+Use the sign of \(1-3\theta-(1-\theta)G(z)\) in
+\eqref{p5:eq:curveslope}, moving the upper endpoint down whenever
+\(\theta\ge1/3\). The calculation uses 180 bisections with
+70 decimal digits of working precision. The two endpoint rows
+use the exact limits.
+
+For the walk in Appendix~\ref{p5:app:biasedwalk}, take \(w=10\) and
+\(S=\{1,2,4,8,16,32\}\). The \(96\) frequencies with one minus
+sign give a projection of rank six. Use each target once and fill
+the remaining rows with label \(64\). For \(N=1018=M-b\) and
+a separate search table of \(N=1024\) rows, compute the projection
+by singular value decomposition. Check \eqref{p5:eq:walshtrace} over
+all labels. At each of eight steps compare all six amplitudes to
+the recurrence and check normalization with the idle flag and
+the lower bound \eqref{p5:eq:walshtable}.
+
+\paragraph{Direct evolution.}
+The first table gives a separate tensor-product calculation of the
+maximum internal and sink norms at \(M=4,S=\{0\}\).
+A permutation of each parent alphabet sends the tuple to zero while
+preserving uniform projections. The queried vertex is distinct from
+its parents, so an invertible linear map there reduces any nontrivial
+character to the low bit and preserves the zero target.
+We use both background signs. In the first column vertices are numbered
+from zero, commas separate parent lists and an asterisk denotes a source.
+
+For the walk, reset NumPy's default random generator to seed 20261212
+for each graph. Generate 17 complete rows per graph with \(M=4\) and
+mark sink label 1. For each internal topological order, simulate the
+row and channel registers with explicit prefix labels and check each
+XOR erasure. Compare success at every step \(0,\ldots,40\) to the
+reduced matrix using the measured fraction \(f\). Both calculations
+include the flagged component. The last column reports the largest
+absolute difference in success probability. There are 136 rows
+and \(18\cdot41=738\) comparisons over the eight graphs.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Parents & Internal & Sink & \(\gamma_p\) & Hits & Orders & Max.\ error\\
+\midrule
+\texttt{*} & 0.00000000 & 1.63299316 & 1.63299316 & 6/17 & 1 & 2.887e-15 \\
+\texttt{*,0} & 0.62020410 & 1.02533887 & 1.86061231 & 4/17 & 1 & 7.772e-16 \\
+\texttt{*,*,01} & 0.38279381 & 0.83862950 & 1.91396905 & 3/17 & 2 & 3.331e-16 \\
+\texttt{*,0,1,2} & 0.53607199 & 0.94687127 & 1.93778469 & 5/17 & 1 & 1.332e-15 \\
+\texttt{*,0,0,12} & 0.38532602 & 0.68735731 & 1.93778469 & 1/17 & 2 & 5.551e-16 \\
+\texttt{*,*,*,012} & 0.27682638 & 0.74277681 & 1.93778469 & 7/17 & 6 & 1.110e-15 \\
+\texttt{*,0,01,012} & 0.42906694 & 0.55300164 & 1.93778469 & 4/17 & 1 & 7.772e-16 \\
+\texttt{*,*,01,01,23} & 0.37552276 & 0.61400777 & 1.95127348 & 6/17 & 4 & 1.110e-15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Small success.}
+For a fixed fraction \(f=q^{-4}\) use matrix powers with the prepared
+state. The entries in the last three columns are
+\(\walk(f,q)/((q+g)^2f)\), with the \(g\) preparation queries included.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(g\)& \(c^2\)& \(q=64\)& \(q=4096\)& \(q=262144\)\\
+\midrule
+1 & 2.000000000 & 1.969141820 & 1.999511818 & 1.999992371 \\
+2 & 0.343145751 & 0.327767575 & 0.342894605 & 0.343141824 \\
+3 & 0.136454929 & 0.126657955 & 0.136288558 & 0.136452326 \\
+4 & 0.072766219 & 0.065599809 & 0.072642082 & 0.072764276 \\
+5 & 0.045132761 & 0.039633896 & 0.045033788 & 0.045131211 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Rotation from the stationary vector.}
+For a chain set \(f=2^{-2j}\) and \(q=\ell\,2^j\).
+Iterate the reduced step from \(u_B\) as in \eqref{p5:eq:ideal}.
+The entries are norms of the marked component before squaring.
+The limiting angle is \(c\ell\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(\ell\)& \(j=6\)& \(j=10\)& \(j=14\)& \(|\sin(c\ell)|\)\\
+\midrule
+1 & 0.9877101348 & 0.9877657280 & 0.9877659451 & 0.9877659460 \\
+2 & 0.9213640959 & 0.9213630578 & 0.9213631185 & 0.9213631185 \\
+3 & 0.8949208767 & 0.8948943950 & 0.8948942504 & 0.8948942504 \\
+8 & 0.8614026170 & 0.8613915571 & 0.8613915890 & 0.8613915890 \\
+\bottomrule
+\end{tabular}
+\end{center}

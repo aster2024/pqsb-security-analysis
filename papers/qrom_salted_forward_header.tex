@@ -1,0 +1,910 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\thesection}{Part \Alph{section}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\skp}{\mathsf{skip}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sci}[2]{#1\mathbin{\times}10^{#2}}
+\newcommand{\op}[1]{\texttt{#1}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Enc}{Enc}
+\title{One salt for a BIP 143 signing window under quantum queries}
+\author{aster2024\\{\small\url{https://github.com/aster2024}}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A device binds one payment and salts its complete output vector once for
+all disjoint counter windows. It discloses at most one coarse signing plan.
+We bound the probability of a fresh forgery for the standard 160-bit SegWit
+layouts with eight or nine positions when the adversary has quantum access
+to one whole-string SHA-256 oracle before and after binding.
+The honest transaction has one input, a standard recipient output, a P2WSH
+change or \op{OP\_RETURN} salt output, and an optional P2A anchor.
+The choice of recipient, amounts and anchor may depend on the initial
+queries. Mode B2 uses an independent uniform salt. In mode A the device
+privately generates a single independent change proposal with the same
+oracles and hashes its script. We bound the probability of guessing that
+script for the specified 422, 224 and 424 change generators.
+The submitted transaction may have arbitrary admissible input and output
+bytes provided the selected-output fields of its evaluated
+\op{SIGHASH\_SINGLE} checks admit one of the predeclared rules in
+Section~\ref{sec:side}. The one-rule bounds include arbitrary multi-output
+submissions with no evaluated \op{SINGLE}, as well as specified in-range
+cases. Under the Script and disclosure hypotheses of Section~\ref{sec:experiment},
+$Q_1$ pre-signing queries add at most
+$d_0=4Q_1/2^{128}$ to the forgery amplitude in B2 and
+$d_1=d_0+2(Q_1+1)2^{-151}$ in A. The salted output string and the
+canonical signing rows each contribute $2Q_1/2^{128}$. The intermediate
+lookup uses the same outer permutation throughout the switched game.
+In the level-80 one-window comparison,
+the unsalted B1 bound reaches its cap of one for every $Q_1\ge2^{15}$.
+With half the total queries made before signing, the device-first-pass
+forgery bounds for both salted modes round up to $\sci{5.457009}{-12}$
+at $Q=2^{20}$ and $\sci{9.155283}{-5}$ at $Q=2^{32}$.
+The squared pre-signing surcharge in either mode is below $2^{-150}$
+at $Q_1=2^{48}$ and below $2^{-11}$ throughout $Q_1\le2^{120}$.
+At $Q\ge2^{48}$ the search term alone exceeds one in the level-80
+first-pass calculation.
+\end{abstract}
+
+\section{From the salt to the signing row}
+Let $U=2^{256}$, $V=2^{160}$, $G$ be one uniform function from byte strings
+to 32 bytes, $H_2$ an independent uniform function from byte strings to 20
+bytes, and $D(x)=G(G(x))$. The adversary gets forward XOR queries, including
+superpositions of lengths. Whole-string access charges one digest input
+per oracle call. All registers in any one experiment are finite.
+The salt determines the queried addresses through the chain
+\[
+  s \longrightarrow X=\Enc(m,s) \xrightarrow{G} u
+  \xrightarrow{G|_{32}} \lambda
+  \longrightarrow \eta(\lambda,r) \longrightarrow
+  \big(G|_{32}(G(p_j(\eta)))\big)_{j=0}^h .
+\]
+Here $\lambda$ is \op{hashOutputs}. Mode~A prepends $T\xrightarrow{G}s$,
+where $T$ is the change witnessScript. Mode~B2 samples $s$ directly.
+A raw SHA query on $\lambda$ is distinct from a query on a long preimage
+containing $\lambda$. Both are allowed. Only the latter can address a
+canonical inner coordinate.
+
+Bellare, Davis and G\"unther study domain separation through oracle
+cloning~\cite{BDG20}. Here the serialized lengths separate several inner
+domains, while every double hash uses the same 32-byte outer domain.
+Dodis, Ristenpart, Steinberger and Tessaro study indifferentiability for
+the twice-iterated hash $H^2$~\cite{DRST12}. For the forgery test we
+switch the shared outer function to a permutation using Lemma~\ref{lem:tools}.
+In the Bitcoin setting, Ruffing studies the post-quantum
+security of Taproot as a commitment scheme~\cite{Ruffing25}. Our BIP~143
+experiment measures transaction forgery after at most one signing disclosure.
+
+\subsection{Bytes in the honest transaction}\label{sec:bytes}
+Fix the designated UTXO outpoint and amount independently of the random
+tables, with its P2WSH program installed by setup. The honest version is two.
+For $r=2^{29}j+i$, $0\le i<2^{29}$, use lock time $500000000+i$ and
+sequence $2^{31}+j+1$ for $0\le r<R\le 2^{29}(2^{31}-1)$. The three
+canonical sub-preimages are the 36-byte outpoint, the four sequence bytes,
+and the concatenation $X$ of complete serialized outputs, with no count
+prefix. One \op{CTxOut} is an eight-byte amount, a CompactSize script length
+and that many script bytes. An announcement $m$ specifies the complete first
+output, the amount in the salt output (zero in B2), and presence of a fixed
+P2A output with fixed amount. Require valid amounts and a valid payment.
+Announcements are identified by these bytes. The selected mode is fixed
+before queries. The second output is always the salt output.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Output & scriptPubKey, hexadecimal fixed bytes & serialized bytes\\
+\midrule
+P2WPKH & \op{00 14} and 20 bytes &31\\
+P2SH & \op{a9 14}, 20 bytes, \op{87} &32\\
+P2PKH & \op{76 a9 14}, 20 bytes, \op{88 ac} &34\\
+P2WSH or P2TR & \op{00 20} or \op{51 20}, then 32 bytes &43\\
+Mode A or B2 salt & \op{00 20} or \op{6a 20}, then $s$ &43\\
+Optional P2A & \op{51 02 4e 73} &13\\
+\bottomrule
+\end{tabular}
+\end{center}
+The possible whole-vector lengths are $74,75,77,86,87,88,90,99$.
+Parsing recovers $(m,s)$ uniquely, including when two outputs have the
+same script type. Thus the encoding is jointly injective across payments
+and salts. A P2SH item can itself be an outer-domain input to a selected-output
+hash, even though the entire honest vector never is.
+
+The forward address $\eta$ consists, in order, of version, prevouts digest,
+sequences digest, outpoint, spent amount, sequence, outputs digest, lock
+time. Its byte count is $4+32+32+36+8+4+32+4=152$. The digest begins
+at offset 116 in this address. A 128- or 132-byte address would omit
+committed bytes. Insert $\mathrm{CompactSize}(|S_j|)\|S_j$ at offset
+104 and append $\mathrm{le32}(v)$ to serialize $p_{j,v}$ with the flag's
+actual digest fields. Here $S_j$ is the signature context's suffix of the
+parent witnessScript $S$, and $p_j=p_{j,1}$ uses the unmasked fields.
+For the 422/224 layouts of Espresso's construction~\cite{ESP}, $|S|=2686$ and the proper suffix lengths in descending
+order are $142,127,\ldots,37$ in steps of 15. In 424, $|S|=2036$ and
+they are $157,142,\ldots,37$. With these script and suffix lengths from~\cite{FullPaper},
+the corresponding preimage lengths are
+$2845,299,284,269,254,239,224,209,194$ and
+$2195,314,299,284,269,254,239,224,209,194$.
+The counts include the CompactSize prefix, the script suffix and the final
+flag word. A preimage can be decoded into its context and address
+by length, script bytes and the final word. The outputs field starts at
+$|p_{j,v}|-40$. All 255 other flag words differ from $\mathrm{le32}(1)$.
+The domain $\mathcal D_{\rm can}$ comprises all $p_j(\eta)$ for all
+$152$-byte $\eta$. The DER opening domain is the fixed-$r$
+encoding family of length 59 or 60 ending in byte one. One can equivalently
+reserve all strings of both lengths for its inner oracle in the reduction.
+Both long script lengths, all honest sub-preimages, the opening lengths,
+and the 32-byte domain are distinct from the canonical preimage lengths.
+Different vaults can have identical scripts, so the change-script hybrid
+counts the parent program read.
+
+\subsection{Selected-output rules before row search}\label{sec:side}
+For each of the 256 bytes $v$, put $b=v\bmod32$ and $a=\one_{v\mathbin{\&}128\ne0}$.
+Write $(P,L,O)$ for the canonical prevouts, sequences and outputs digests.
+All other plaintext fields persist. The entries for a target input are
+\[
+ P_v=\begin{cases}0&a=1\\P&a=0,\end{cases}\qquad
+ L_v=\begin{cases}0&a=1\text{ or }b\in\{2,3\}\\L&\text{otherwise},\end{cases}
+ \quad O_v=\begin{cases}0&b=2\\d&b=3\\O&\text{otherwise}.\end{cases}
+\]
+Zero denotes 32 zero bytes. For each ACP setting there are 120 ordinary,
+four NONE and four SINGLE bytes. Ordinary includes undefined bases with
+the BIP~143 ALL mask. Each has its own final word. Out-of-range SegWit
+SINGLE has $d=0$ and still hashes the preimage. In range, $d=D(o_i)$
+for the target input's zero-based index $i$.
+
+Before play specify a nonempty list of $a_0$ rules chosen from
+$d=0$, $d=O$, and $d=D(o)$ for specified public individual \op{CTxOut}
+bytes $o$ of the short formats in the table (including P2A or B2 salt
+with \emph{fixed} payload). The item constants are fixed independently
+of the oracles. The submission qualifies if it evaluates no SINGLE check
+at the target input, or one rule applies to all such checks. The zero rule
+admits out-of-range checks, the $O$ rule admits the unique output selected
+in range, and a public-item rule admits an in-range output with those exact
+bytes even when other outputs vary. These are syntactic admissibility
+conditions, with no accidental hash equalities required. Several specified
+rules cost at most $a_0$ times the one-rule density. Thus even a
+multi-output transaction can use all flag bytes with one prescribed
+selected item. For unrestricted multi-output in-range SINGLE, additional
+bytes chosen by the adversary would index the side array.
+
+\subsection{Classical and quantum queries before binding}
+The classical reduction in~\cite{FullPaper} binds each random-oracle handle
+on its first read. For an ideal salt its raw pre-query term is
+$Q^{\rm adv}_{\rm sha,1}/2^{\eta_s}$, where $Q^{\rm adv}_{\rm sha,1}$ counts
+pre-binding adversarial SHA queries and $\eta_s$ is the salt min-entropy in bits.
+The reduction adds $31251 B(B+1)/(2U)$ for chronological collisions and slice hits on the
+completed classical trajectory ($B$ distinct evaluations). Its salted
+window term is $B_{\max}W\bar\theta_{\rm c}(b_{\rm ext}+1)\alpha$,
+where $b_{\rm ext}$ caps external row bindings. A pre-evaluated complete
+output vector matters even when no canonical header was queried. A later
+transaction can place its known digest into a side preimage. The classical
+proof also accounts for a possible setup read of the output vector at $S$.
+The lengths in Section~\ref{sec:bytes} exclude that equality here.
+The PQSB change wallet has a separate salt-generation step.
+
+With fixed functions the frequency of an output digest is the size of its
+fiber divided by the number of salts. For distinct fixed non-32-byte
+inputs the two real double hashes agree with probability
+$1/U+(1-1/U)/U$. Pre-query amplitudes can depend on the functions.
+Neither a uniform salt nor an empty classical signing transcript gives
+independent uniform headers after conditioning on those functions.
+The two hashes also share the 32-byte intermediate domain.
+\begin{itemize}
+\item The change proposal contributes its own oracle calls, possible abort,
+and a hidden script address. Lemma~\ref{lem:entropy} bounds guessing
+this address even with both commitment tables fixed. No such address is
+sampled in B2.
+\item At the salted output string we replace the inner value by a uniform
+word. Only the announced branch uses this replacement. At the intermediate
+word we keep the entire switched permutation, including every earlier
+query on that word. This incurs zero additional reprogramming error.
+\item The resulting digest is uniform for a fresh inner word at fixed
+permutation. It selects a family of canonical rows. Counter plaintext
+separates its slots. Lemma~\ref{lem:isolate} charges signing-row queries
+before disclosure, including queries to future failed slots.
+\item Noncanonical preimages are longer than honest output vectors and have
+distinct final words from the canonical preimages. The actual selected
+output may be outside the header. Section~\ref{sec:side} fixes the side
+rules before averaging a canonical row.
+\item Real collisions from script substitution, commitment extraction and
+aliasing a signed header are charged once. The switch counts both key
+generations, the full window and the final target checks. Raw queries,
+honest reads and final row-search queries have different budgets below.
+\end{itemize}
+
+\section{The one-disclosure experiment}\label{sec:experiment}
+The parent is a one-shot standard 422/224 ($N=113,h=8$) or 424
+($N=82,h=9$) lock as specified in~\cite{FullPaper}. Given the structural
+permutation and public coarse data $c$, its distinct DER roots $\Sigma_i$ are
+independent, with largest conditional atom $p_i$ and support size at most $U$. Put
+$\gamma=\sum_i\E p_i$. Draw these roots independently of the oracles
+before deriving $t_i=G(\Sigma_i)$, $C_i=H_2(t_i)$. Duplicate tags or
+commitments abort with score zero. The layout and $S$ are determined from
+setup data prior to reading $G(S)$. The public data consist of the coarse lock data
+of~\cite{FullPaper} (including the scalar prefixes), the commitments and the P2WSH program.
+There is no oracle-dependent auxiliary advice. Classical public setup, including
+the target state, uses just these reads. Independent signing randomness is permitted.
+
+After at most $Q_1$ raw adversarial SHA calls the device binds $m$.
+In B2 it draws 32 uniform bytes. In A it makes one private, independently
+sampled change proposal in a predeclared standard layout, with $N'=113$
+for 422/224 and $N'=82$ for 424. It uses distinct fresh roots within that
+proposal, evaluates the same two chain links per root and aborts on a
+duplicate tag or commitment. A change abort ends this experiment with zero
+score. On success its full change Script $T$ (2686 or 2036 bytes) contains the
+ordered 20-byte commitments, recoverable as a list of $N'$ from its
+specified layout. The device uses $s=G(T)$. At least two specified change
+roots are independently uniform in their DER-encoded scalar cells of
+size at least $2^{240}$, conditional on independent structural coins
+specifying the cells. No change coarse prefixes, keys, commitments,
+script, seed information or oracle-dependent abort messages reach the
+prefix. The remaining change coins are independent of the parent and of
+the oracles. No cross-lock distinctness is assumed. These hypotheses
+describe a single independent change KeyGen, including the cost of building
+the script. The wallet makes no retries on a fixed oracle and draws fresh
+change coins independently of the parent. For a per-vault salt
+one can draw all private coins earlier provided that they have no observable
+effect before binding and the single proposal is used for this payment only.
+An ideal uniform P2WSH program with no generated script has the B2
+analysis with the Mode A output encoding.
+
+In both modes the output bytes determine the pair $(m,s)$ by joint parsing.
+The device uses the same $s$ for all $B_{\max}$ disjoint
+windows $r=(b-1)W,\ldots,bW-1$. Write $n=B_{\max}W\le R$.
+The permitted free interface reveals the salt, issued windows and their
+canonical digest vectors. The adversary can interleave requests and
+at most $Q_2$ further raw SHA queries. It has at most $Q_H$ adversarial
+$H_2$ queries across phases. The device may open one passing slot. Its
+coarse pass test and plan depend only on $(c,Z)$ for that slot.
+Every compatible hidden scalar tail honors the plan. The device makes
+no secret-tail retries. The response gives
+the selected position roots, group tags and plan metadata. Other witness
+data must be simulatable from this disclosure, public data and independent
+coins. In the first-pass policy the device prescribes the first passing
+slot in the full preassigned order, or none. The adversary may refuse the disclosure.
+A prefix of the window sequence may be issued. Define
+$\bar\theta_{\rm c}=\E_c\Pr_Z[\mathsf{pass}_{\rm c}(c,Z)]$ for a uniform
+digest vector and the parent proposal before rejection. We bound
+unconditional win, with no division by a signing or issuance probability.
+
+The forgery is one frozen transaction and witness with a unique input spending
+the target outpoint. Use its actual UTXO amount and program, admissible
+sizes, complete parsing, distinct input outpoints and the actual position
+and index checks. Given the designated UTXO and these single-input honest
+templates, freshness requires a change in version, ordered list of input
+outpoints, or complete ordered outputs relative to the bound payment.
+This includes changing the salt output. Transactions differing only in
+lock time, target sequence or uncommitted witness bytes are ineligible.
+For a run without disclosure a commitment forgery may still win.
+
+We assume the following implication for the target Script.
+Every accepted target with script $S$ checks at least one indexed commitment.
+The order of checked indices is determined by the parsed witness. For one
+disclosure $\sigma$, its variants use only authorized indexed roots and
+tags (including a tag derived at an opened index), with any permissible
+arrangement and short-signature flags. Given any fixed array $Y(j,v)$ for
+$v\ne1$, a uniform vector of $h+1$ canonical digest words passes the
+position predicates for some such variant with probability at most
+$\alpha$. A missing disclosure has empty variant relation. This
+pointwise Script hypothesis includes reduction
+of 256-bit words modulo the secp256k1 order $q$.
+
+Under this Script implication, the multiplicative bound is
+\[
+ \alpha=F_h\mu\prod_{j=1}^h p_{D_j}+
+ \sum_{\ell=1}^h (2q/U)^{\ell+1}(h)_\ell
+       \left(\prod_{j<\ell}p_{D_j}\right)\Delta_{D_\ell},
+ \qquad F_h=\frac{1+(2^{h+1}-1)\delta}{(1+\delta)^{h+1}},
+ \quad \delta=(U-q)/q .
+\]
+Here $\mu$ caps the number of authorized arrangements. For the standard
+limits put $L_w=2^{8w-1}-1$ for $w\ge1$ and zero otherwise, and
+$p_D=4L_{D-28}/q$. For the authentic 21-byte $r_{\rm sig}$,
+$q-r_{\rm sig}$ has 33 DER payload bytes. Let $p_f=2^{256}-2^{32}-977$
+be the curve field prime. Define
+\begin{align*}
+ n_w(z)&=\max(0,\min(z,L_w)-L_{w-1}),\\
+ M_D(z)&=\sum_{\substack{1\le a,b\le33\\a+b\le D-7}}
+                   n_a(z)n_b(q-1),\\
+ \Delta_D&=4L_{D-40}/q+
+   256\{16M_D(q-1)+48M_D(p_f-q-1)\}/q^2 .
+\end{align*}
+With the side digests fixed, we apply the ECDSA elimination from
+Appendices~A--B of~\cite{ESP}.
+For canonical byte one, $x=r_{\rm sig}$ gives the signed-distance
+test, and $x=q-r_{\rm sig}$ restricts the sum of two residues to at
+most $4L_{D-40}$ values. For other $x$, each candidate pair $(x,t)$
+and verification-point/sign choice fixes at most one digest pair by
+the nonsingular two-equation elimination. For a noncanonical byte
+and its fixed side pair, $x\ne0$ likewise fixes both canonical residues
+for each such choice, including $x=\pm r_{\rm sig}$.
+We compute the coordinate-wraparound correction in $\Delta_D$ as follows.
+For a given $x$, each verification point has at most two ordinates per
+field abscissa. A second candidate abscissa $x+q$ lies in the field range
+precisely when $x<p_f-q$. With four opening-sign choices and two verification points,
+the choice count is at most $4\cdot2^2=16$ in the single-abscissa case
+and $4\cdot4^2=64$ in the two-abscissa case. The extra $64-16=48$
+therefore multiplies $M_D(p_f-q-1)$. The accompanying Python code
+evaluates this count over the DER widths for all 256 flag bytes.
+Under uniform residues, fixing the ordered scalar assignment at its first
+exception $\ell$, the preceding differences together with the final
+digest pair are invertible coordinates on the prefix. The prefix costs
+$\prod_{j<\ell}p_{D_j}$ times $\Delta_{D_\ell}$ for each of the
+$(h)_\ell$ assignments. For the actual 256-bit row a fixed difference tuple has
+weight at most $(q+(2^{h+1}-1)(U-q))/U^{h+1}$ by expanding the product of
+the multiplicities $1+\one_{[0,U-q)}$ along simultaneous translates,
+each nonempty intersection having at most $U-q$ residues. The exception
+at position $\ell$ uses $\ell+1$ residues, with density ratio at most
+$(2q/U)^{\ell+1}$. Part C uses these counts for the numerical value.
+
+\begin{theorem}[Salted output windows]\label{thm:main}
+Use the single-proposal, coarse-disclosure experiment above, $Q=Q_1+Q_2$,
+the honest one-input templates of Section~\ref{sec:bytes}, and the
+submitted-transaction restriction of Section~\ref{sec:side} with $a_0$
+predeclared rules. In particular unrestricted multi-output in-range
+SINGLE is outside the theorem. In B2 put $I=0$, in hashed-script A put
+$I=1$. Set $N_c=0$ in B2 and $N_c=N'$ for the prescribed change layout in A.
+Its two private change cells must satisfy the size and independence conditions
+above. Define
+\begin{align*}
+ t&=Q+Q_H+h+2N_c,\qquad K=Q+N+(2h+8)n+9h+13+N_c+I,\\
+ C(K)&=8((K+2)\sqrt{K+1}+1)^2/U,\qquad S(K)=128K^3/U,\\
+ e(t)&=\binom N2(1/U+1/V)
+   +\left[(\sqrt6(t+1)+1)\sqrt{N/V}+(2t+1)\sqrt\gamma\right]^2,\\
+ v&=(\sqrt6(Q+3)+1)^2\,a_0\alpha,\qquad
+ d_I=4Q_1/\sqrt U+2I(Q_1+1)2^{-151}.
+\end{align*}
+Use $k=n\bar\theta_{\rm c}$ for arbitrary picking and
+$k=\min(1,n\bar\theta_{\rm c})$ for prescribed first pass. Then
+\begin{equation}\label{eq:main}
+  \Pr[\mathrm{win}]\ \le\
+   \min\{1,\ e(t)+C(K)+S(K)+(\sqrt{kv}+d_I)^2\}.
+\end{equation}
+For a fixed payment template chosen from the public setup and independent coins before
+adversarial queries, the same bound holds with $d_I=0$. The word ``fixed''
+here applies to $m$. The device still generates its private salt.
+\end{theorem}
+
+\begin{lemma}[Concentration for the private change script]\label{lem:entropy}
+Given the opening-domain table, $H_2$, and independent structural coins,
+let $p_T$ be the maximum over script strings of the probability that
+a valid change proposal yields that string. Then $\E p_T\le 2^{-302}$.
+The expectation uses unconditioned oracle tables.
+\end{lemma}
+\begin{proof}
+In the restriction of $H_2$ to 32-byte tags, the count at any specified
+20-byte commitment has binomial mean $U/V$. For a binomial variable
+of mean $\nu$, $\Pr[X\ge2\nu]\le(e/4)^\nu\le2^{-\nu/4}$
+by Markov applied to $2^X$, since $\E2^X\le e^\nu$,
+$e<3$ and $(3/4)^4<1/2$. The same bound applies to any binomial
+stochastically dominated by that variable. Except on a set of probability
+$V2^{-U/(4V)}$, every outer fiber has fraction at most $2/V$.
+Conditional on such an outer table, for a specified cell of size $m$,
+the $m$ inner values at its distinct encodings are independent uniforms.
+The count returning any fixed commitment is dominated by a binomial of
+mean $2m/V$. For two cells and all commitment words, the probability
+that some fraction exceeds $4/V$ is at most $2V2^{-2^{240}/(2V)}$.
+Together the two tails are bounded by $2^{-512}$. This argument fixes
+cell domains independently of the tables, and then integrates over those
+structural coins.
+
+On the complementary event fix both tables. Independent scalar choices
+in the two cells give independent commitment-valued draws, each with
+largest atom at most $4/V$. For a fixed candidate script they must both
+belong to its decoded list of at most 113 commitments. Thus the mass of
+any valid script is at most $(4\cdot113/V)^2$, irrespective of
+ordering, other cells or duplicate rejection. On exceptional tables use
+one. The resulting sum is at most $2^{-302}$. Taking the largest atom
+before averaging over tables also bounds the expected query weight of a
+state selected using the tables and parent data. The calculation retains
+proposal acceptance as a subprobability.
+\end{proof}
+
+\subsection{Quantum estimates used in the reduction}
+\begin{lemma}[One-row search, reported collisions and switching]\label{lem:tools}
+For an independent product table and a fixed relation of maximum row density
+$p$, reporting a qualifying address after $l$ queries succeeds with
+probability at most $(\sqrt6\,l+1)^2p$. Classical, transcript-controlled
+overlays are permitted and the test uses the underlying value. A $K$-query
+algorithm reporting distinct colliding inputs to a uniform function of
+range $U$ succeeds with probability at most $C(K)$. For a $K$-query
+decision procedure on $[U]\to[U]$ the absolute probability difference
+between uniform function and uniform permutation is at most $S(K)$.
+Independent auxiliary oracles and intermediate measurements are allowed.
+\end{lemma}
+\begin{proof}
+For the search bound we use Zhandry's compressed oracle and the CFHL
+transition argument~\cite{Z19,CFHL}. On each slot let
+$J$ interchange empty and the uniform vector $|+\rangle$, fixing their
+orthogonal complement. Conjugating the ordinary phase query by $J$ gives
+the compressed query, initialized empty (extend the ordinary phase by the
+identity on empty). All slots remain orthogonal to $|+\rangle$ in the
+compressed representation. Let $P$ project onto the local target responses.
+For a nonzero phase mask $w$ write $|\widehat w\rangle$ for its normalized
+character. The projected image of empty has norm at most $\sqrt p$.
+For ordinary nontarget input $z$, write $a=\langle+|z\rangle$ and
+$b=\langle\widehat w|z\rangle$. Expanding both swaps gives projected
+image $(a-b)P|+\rangle-aP|\widehat w\rangle$. Its norm is at most
+$(2|a|+|b|)\sqrt p\le\sqrt{5p}\|z\|$. Combining empty and ordinary
+parts gives $\sqrt{6p}$ for the transition from no hit to a hit.
+Fixing all other slots gives this bound for the event of any hit in the
+database. Overlaid addresses use a known phase and leave the database
+fixed. Mask zero gives identity. Between calls the algorithm acts outside
+the database. The final database-hit norm is at most $l\sqrt{6p}$.
+Decompress the reported slot in blocks of the output register. Its
+ordinary component is orthogonal to $|+\rangle$ and unchanged, and the
+empty component contributes at most $\sqrt p$ to the hit norm. This proves
+search, also for a tagged union of different range sizes.
+
+For collision detection, fix the other entries after $i$ calls. A new
+collision from a collision-free database must enter at most $i$ values,
+since a call changes at most one slot. Use $\sqrt{6i/U}\le2\sqrt{2i/U}$.
+Append two clean answer queries on the reported distinct inputs. Within
+each address and answer block, recompression sends $|y\rangle$ to
+$|y\rangle+(|\perp\rangle-|+\rangle)/\sqrt U$ and gives squared
+mismatch at most $2/U$. The second read preserves the first mismatch
+on distinct addresses. Equal answers with both entries matching imply a
+database collision. Sum $K+2$ transition norms, each bounded by
+$2\sqrt{2(K+1)/U}$, and two mismatch norms $\sqrt{2/U}$. Squaring
+gives $C(K)$, including both appended checks.
+
+For the switching bound we use Zhandry's small-range polynomial
+argument~\cite{Z12,Z16}. A decision probability is a
+polynomial of degree at most $d=2K$ in the indicators $[H(x)=y]$, by
+expanding the query matrices in an amplitude and its conjugate. Fix all
+independent data. Color the $U$ inputs independently from $[r]$ and
+inject the occupied colors uniformly into $[U]$. Consistent specifications
+at $\ell$ distinct inputs using $j$ distinct output words have probability
+$(r)_j/(r^\ell(U)_j)$. This holds also for $r>U$ since at most $U$
+colors are occupied. Thus the expectation is a polynomial $p(x)$ of
+degree at most $d$ in $x=1/r$, bounded in $[0,1]$ at these nodes. At zero
+it is the permutation decision probability by the limit, and at $1/U$ it
+is the function decision probability by relabeling $U$ colors.
+
+For $d>0$ use nodes $0$ and $1/r_i$ with $A=4d^3$,
+$r_i=\lfloor A/i^2\rfloor$, $1\le i\le d$. For $i\ne j$ put
+$D_{ij}=|A/i^2-A/j^2|$. Then $1/D_{ij}\le i^2d/A\le1/4$.
+In Lagrange interpolation of $p(x)-p(0)$ for $0\le x\le 1/r_1$, the
+absolute coefficient at $1/r_i$ is at most
+$xr_i\prod_{j\ne i}r_i/|r_i-r_j|$. Using
+$-\ln(1-z)\le2z$ for $0\le z\le1/4$, the product is bounded by
+\[
+ e^{2i^2d^2/A}\prod_{j\ne i}\frac{j^2}{|j^2-i^2|}
+ = e^{2i^2d^2/A}\frac{2(d!)^2}{(d-i)!(d+i)!}\le2.
+\]
+Indeed the factorial ratio without 2 is
+$\prod_{k=1}^i(1-(2k-1)/(d+k))\le e^{-i^2/(2d)}$.
+As $\sum i^{-2}\le2$, the coefficients sum to at most $4Ax$. For
+$U\ge A$ take $x=1/U$. For $U<A$ the claimed bound exceeds one.
+The constant case $d=0$ is exact. Measurements can be purified, and
+padded unused calls have zero mask.
+\end{proof}
+
+\subsection{The real commitment event and the decision that is switched}
+Run on real static oracles, retain the private classical setup records, and
+complete all $n$ honest slots even if some are never issued. Hidden reads have
+no timing channel. Freeze the submission. Parse the designated input,
+compare the script program to $G(S)$ and stop on a different script. A
+different accepted script produces the colliding pair $(S,S^*)$.
+On the honest script, compute the actual target's three canonical
+sub-digests. Equality to any honest slot header fixes all plaintext fields.
+If all three ordered sub-preimage strings agreed, all committed fields would
+agree and the submission would fail freshness. Otherwise distinct strings
+$x,x'$ satisfy $D(x)=D(x')$. Equal inner values give a collision at
+$x,x'$, unequal inner values at $G(x),G(x')$. The comparison uses actual
+serialized bytes even when a target sub-preimage is itself a canonical
+preimage or 32 bytes.
+
+The reporter also keeps the first off-domain opening collision described
+below. It can return the first pair of distinct equal-hash inputs in its
+classical records, or equal addresses on failure. It never records
+adversarial query addresses. The SHA query counts are
+\[
+\begin{array}{lr}
+\text{adversarial SHA calls} & Q\\
+\text{parent and change chain tags, change script program} & N+N_c+I\\
+\text{three double sub-digests and }h+1\text{ double contexts per slot}
+  &(2h+8)n\\
+\text{target signature checks on the standard script} &2(4h+1)\\
+\text{target sub-digests including the selected output} &8\\
+\text{target position openings, setup/submitted programs, stopped opening}
+ & h+2+1
+\end{array}
+\]
+The last three lines total $9h+13$. On the target input the standard verifier
+checks at most $4h+1$ signatures and hashes at most $h$ position openings~\cite{FullPaper}.
+Reuse the frozen sub-digests across tests. A different script is never executed by
+the reporter. Other inputs' script verdicts can be dropped for the upper
+bound. A reporter with this budget covers the union of all stated
+collisions at cost $C(K)$.
+
+For the nonvariant reduction, split $G$ into its opening restriction $H_1$
+and the complement. Fix the complement independently of $(H_1,H_2)$.
+At most one $H_1$ call serves each mixed SHA query. Retain input and
+phase mask, route the mask to its restriction, give inactive restrictions
+a legal dummy with mask zero, then uncompute the route from retained
+registers. The change roots can be sampled locally and their chain links
+computed with $N_c$ calls to each commitment oracle on the very same
+tables. A parent--change root coincidence causes a cache hit or a repeated
+query, with exactly the prescribed answer. All honest challenge hashes and
+both script-program hashes use the fixed complement given their bytes.
+Thus the reduction can run the exact adversary and picker, request the
+parent's classical components in its measured plan, and derive tags at
+up to $h$ released openings. Its budget against the parent chains is $t$.
+
+In Script order choose the first item outside its authorized indexed byte
+strings. Derived tags at opened indices are authorized. Syntax determines
+this choice without testing any hidden value. An in-domain opening or a
+submitted tag directly gives a base opening or tag. For an off-domain
+opening $x$ use $G(x)$ as a submitted tag. If this tag is authorized
+at that index then $(x,\Sigma_i)$ is a collision at distinct addresses.
+Otherwise a successful check yields an unauthorized base certificate.
+All other base components are set to $\skp$. A skip verifies trivially
+at its index. The base forgery verifier \emph{requires at least one
+non-skip entry}. The all-skip tuple is rejected even for an empty signing
+transcript, for which $\mathsf{Mall}(\mathsf{pk},\varnothing)=\varnothing$.
+Base signing requests themselves may be empty.
+
+Condition on the parent structural coins and coarse data. Sample
+independent dummy tags and commitments and program the two
+links at their inputs on independent base functions. Off the duplicate
+event this has the real setup law by deferred sampling at distinct roots
+and tags. The duplicate probability under the independent draws is at most
+$\binom N2(U^{-1}+V^{-1})$. Compare the fully programmed query algorithm
+with a reference that programs links only as their inputs are revealed,
+while using the same dummy records for replies. On any fixed classical
+reveal history, its unnormalized reference state depends on base tables,
+revealed nodes, public data and independent coins. This follows by
+composing the history's measured contractions and revealed-only query maps.
+Hidden nodes need not have their prior law conditional on a normalized
+selected branch. In the unnormalized integral each hidden root has
+conditional point mass at most $p_i$ given the other roots and each
+hidden tag has point mass $1/U$. The expected squared query weight on
+unrevealed programmed inputs is at most
+$p_{\rm hid}=\max(\sum p_i,N/U)=\sum p_i$, using the disjoint oracle
+labels and summing the squared branch norms. Telescoping the queries
+on reference pre-states costs at most $2t\sqrt{p_{\rm hid}}$ in
+root-mean-square norm. Guessing such an input in the first unauthorized
+item costs a further $\sqrt{p_{\rm hid}}$ in acceptance amplitude.
+On the remaining accepting paths without duplicate nodes, a tag or
+opening first merges with the correct chain through an unprogrammed
+input into an honest node. For a tag this is the last link. For an
+opening read the first link once. If it enters any honest tag from a
+base input, output that input. Otherwise return the intermediate tag
+for the last link. A revealed link of a different chain cannot merge
+two distinct honest nodes. This extraction may know all dummy nodes for
+the final test. Their fixed output sets have respective densities at most
+$N/U$ and $N/V$, independently of the base oracles. Lemma~\ref{lem:tools}
+with $t+1$ and revealed overlays bounds the search amplitude by
+$(\sqrt6(t+1)+1)\sqrt{N/V}$. Triangle inequality, squaring and Jensen
+on the cross term after averaging the coarse data give $e(t)$.
+This two-link bound counts the additional calls for change generation
+and averages over all proposals.
+
+It suffices now to decide a variant win using $S$ at a canonical target
+address outside all honest slots. Every check used to decide this event
+is covered by $K$, including internal classical reads. Apply the last
+part of Lemma~\ref{lem:tools} \emph{only to this decision} and to
+$G|_{32}$ only. All other length domains and $H_2$ start independent of
+that restriction. A mixed raw query uses at most one forward query to it.
+Pay $S(K)$ once. Henceforth denote the independent uniform permutation
+by $P_{32}$. Fixing the entire permutation is legitimate inside the
+remaining information-theoretic bound.
+
+\subsection{Separating a private output hash from an adaptive announcement}
+Fix the parent roots, the opening restriction, $H_2$, $P_{32}$ and the
+independent structural coins as needed, before any canonical reads.
+These data determine the parent layout. The rest of the non-32-byte
+oracle splits into an independent uniform canonical vector table
+$B[\eta]=(G(p_j(\eta)))_{j=0}^h$ and independent complement entries.
+We use separate base entries for script strings, output vectors, and the
+rest of the complement, all with their actual byte addresses. The parent
+program read at $S$ is part of setup, not a conditioning event. The
+map $(\lambda,r)\mapsto\eta(\lambda,r)$ uses $D$ of the 36- and four-byte
+strings from the fixed complement and permutation, with $\lambda$ as the
+outputs field. For given $\lambda$ it is injective in $r$ by the two
+plaintext fields. Different $\lambda$ give disjoint image sets. It
+does not depend on $m$. Define $A_\lambda$ to be those addresses for
+$0\le r<n$. Under any fixed permutation a uniform inner vector maps
+coordinatewise to an independent uniform digest vector.
+
+\begin{lemma}[Isolation of the signing family]\label{lem:isolate}
+In the switched external-variant decision, the success amplitude is at
+most the success amplitude with an ordinary base prefix and programmed
+continuation, plus $d_I$. In the latter experiment take independent
+uniform $s,u$, $\lambda=P_{32}(u)$, and independent uniform inner
+vectors $J_r$. After the announcement $m$, overlay $T\mapsto s$ in A,
+$X(m,s)\mapsto u$, and $B[\eta(\lambda,r)]\mapsto J_r$ for every slot.
+The permutation is identical throughout. The change proposal uses its
+actual tables and coins and its validity is always checked.
+\end{lemma}
+\begin{proof}
+All comparisons use the Hilbert direct sum over classical announcements
+and the $L^2$ norm over draws. We use BBBV query hybrids~\cite{BBBV}.
+This norm after an accepting contraction
+is the square root of unconditional success probability. Use the same
+post-announcement oracles, private records and accepting contractions on
+the two sides of each comparison.
+
+\emph{First defer the change-script entry.} Draw the proposal coins privately
+in advance. Its inputs and validity depend only on the opening and
+commitment tables and independent coins. In A, put $G(T)=s$ into a uniform
+script-domain base table before any raw read at a script address. Conditional
+on the proposal and tables producing $T$, this is exact product sampling
+with the value at $T$ named, including when $T=S$. In this first comparison
+use the ordinary, as yet unmodified output and row tables on both prefixes.
+Compare with a prefix using the base script table, installing $T\mapsto s$
+only upon binding. The ordinary prefix has no information about the private
+change coins given base tables and parent data. For valid proposals,
+Lemma~\ref{lem:entropy} bounds its expected squared weight at $T$ by
+$2^{-302}$, also when the address is the parent setup read. Keep change
+validity inside the script subprobability. Drop parent abort
+indicators only to upper-bound the nonnegative weights. A changed oracle
+gate differs by norm at most twice the active weight's square root.
+Telescoping from the base pre-states with real suffix unitaries, then
+applying the $L^2$ triangle inequality, costs
+$2(Q_1+1)2^{-151}$. Only the $Q_1$ raw calls and one parent program
+read can touch the script domain. In B2 the two prefixes coincide.
+
+\emph{Represent the intervening game branch by branch.}
+Let $P_m$ project the measured binding register onto the valid announcement
+$m$, retaining an environment copy. Write $\Psi$ for the prefix through
+binding, including the parent program on the base script table. For each
+hypothetical fixed $m$, let $X_m=X(m,s)$, and build a table using the
+overrides $X_m\mapsto u$ and $B|_{A_\lambda}\mapsto(J_r)_r$.
+The same $s,u,J$ can be used across all hypothetical choices. For each
+fixed $m$, conditional on $s$, writing fresh $u$ at the single input
+$X_m$ amounts to sampling a product table and naming its value there.
+Given that value and the non-row tables, $A_\lambda$ is determined
+independently of $B$, so its distinct entries can then be sampled as $J_r$.
+These substitutions preserve the full joint law on that branch, including
+its announcement probability. Sum the \emph{unnormalized} probabilities
+of $P_m\Psi^{X_m,J}$ followed by the fully overlaid continuation. The sum
+equals the intermediate game's probability. Each summand uses the oracle
+for its own hypothetical payment.
+
+\emph{Remove the branch-specific override from the prefix.}
+First compare $P_m\Psi^{X_m,J}$ to $P_m\Psi^{J}$ with the row override
+still active in both prefixes. For a given $m$ drop $P_m$ in bounding
+the difference, telescope from the common reference prefix and square.
+If $\phi_i^J$ is its state before raw call $i$, Cauchy--Schwarz gives
+\[
+  \sum_m\|P_m(\Psi^{X_m,J}-\Psi^J)\|^2
+  \ \le\ 4Q_1\sum_{i=1}^{Q_1}\sum_m\|\Pi_{X(m,s)}\phi_i^J\|^2 .
+\]
+The setup read at $S$ is disjoint by length. The reference state may
+depend on $u$ through the row override. It is independent of $s$ because
+the script override in A has already been deferred. Since each raw
+address parses to at most one pair $(m,s)$, averaging the inner sum
+over uniform $s$ gives at most $1/U$, including for entangled addresses
+and response masks. The resulting amplitude
+cost is $2Q_1/\sqrt U$.
+
+\emph{Remove the common row override from the prefix.}
+Now both compared prefixes are common to all $m$. Orthogonality gives
+$\sum_m\|P_m(\Psi^J-\Psi)\|^2\le\|\Psi^J-\Psi\|^2$ before continuing.
+The base pre-query state is independent of $u,J$ at fixed permutation.
+Each active raw canonical address decodes a single $\lambda$ field and
+can belong to $A_{P_{32}(u)}$ with probability at most $1/U$, regardless
+of the number of counters. The same telescope costs $2Q_1/\sqrt U$.
+Applying the common branchwise acceptance contractions and adding the
+three norms proves the lemma. Reversing the first two removals would
+require controlling a reference prefix that could already learn $s$
+from $T$.
+
+In the fully deferred prefix, the expected query weight at the 32-byte
+address $u$ is at most $1/U$, and so is that at the raw address
+$\lambda$. The proof never overwrites either entry of $P_{32}$. Even a
+correct advance query receives the same answer in both executions.
+This accounts for the intermediate lookup without a second switching
+term or an independence assumption on $P_{32}(u)$ after querying $u$.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:main}]
+In the deferred game fix the key, full base complement, permutation,
+change coins, $s,u$, and $J_r$. The base $B$ still has independent
+uniform rows. List the disclosures for all passing $P_{32}(J_r)$,
+coordinatewise, or just the first passing occurrence under the prescribed
+policy. Write $L$ for the list size. Include candidates whether or not their
+windows are issued. Given these fixed data the list is the same for every
+announcement and is determined before sampling $B$. The actual picker may depend on $B$ and use quantum side
+information, but every authorized disclosure it can obtain is on the list.
+
+For each target address, each disclosure and each permitted side rule,
+serialize its masked preimages for all $v\ne1$ and evaluate their
+double hashes. This uses only the fixed complement, including the
+permutation, since the words differ from the canonical word and the
+lengths exclude both the output and script overlays. The fixed-item
+rule uses a short individual item outside both overlay domains and
+$\mathcal D_{\rm can}$. At length 32 its digest is exactly
+$P_{32}(P_{32}(o))$. Thus one side array applies to all flags of a
+given witness. In particular this construction makes no use of an
+oracle-dependent inverse of the target's outputs field. The union
+relation on an address and one inner vector applies $P_{32}$ to each
+coordinate and tests the authorized variant predicate on the resulting
+digests. It has density at most $La_0\alpha$ at every address.
+
+Each raw SHA query uses at most one vector-row phase call. Place its
+mask at the decoded context coordinate, with zero in all other
+coordinates, or use a dummy address and zero vector off the canonical
+domain. Retain input and mask to clear routing registers reversibly.
+After binding the three overrides are computable from measured classical
+data and the fixed tape. Window replies use the tape directly. At the
+end compute the target header from the frozen bytes using at most three
+more row queries, one possible inner call for each of the three canonical
+sub-preimages. Use their actual overlaid values even for adversarially
+formatted bytes. All outer calls use the fixed permutation. For a winning
+external header its own row is the un-overlaid base row. Reporting just
+that address suffices for the enlarged union relation. The search part
+of Lemma~\ref{lem:tools} thus gives $Lv$ for fixed data. Every tape slot
+has the uniform canonical law conditional on the key and permutation,
+so $\E L\le k$ by linearity, also using $L\le1$ for first-pass. Aborts
+can be scored zero before taking this expectation. Lemma~\ref{lem:isolate}
+gives the last square in~\eqref{eq:main}. Add the real commitment,
+collision and switching probabilities.
+
+For fixed $m$ one can instead fix all noncanonical data including the
+actual salt and the complete outputs digest in the switched real game.
+The family of slot addresses is then independent of $B$. Sample its
+rows first and represent them by a fixed overlay for \emph{both} phases.
+The external rows remain uniform. The same list and search proof applies
+without a prefix comparison. A fixed choice depending on public setup is
+permitted since that setup reads no canonical coordinate.
+\end{proof}
+
+\section{SegWit 422 at the level-80 setting}
+Use a 422 parent and, in mode A, a 422 change proposal. Use $N=113$,
+$h=8$, three groups, $\mu=1$, $204$ hidden tail bits,
+$D=(56,59,59,59,59,59,59,59)$ (in fixed-payment B2 at $W=2^{28}$ with $Q_1=2^{48}$ pre-salt whole-string SHA-256 queries, outsourced win at $52$ public bits exceeds $2^{-21}$ even at $Q_2=0$ for the full-scalar and public $52$-bit conservative-interior signers~\cite[Thm.~15]{PrefixTiers}, whereas publishing $\le 31$ filter bits with completeness-checked private $52$-bit conservative first-pass selection and no per-test feedback certifies win below $2^{-21}$ for $Q_2\le 2^{20}$~\cite[Thm.~17D and Cor.~18]{PrefixTiers}). The group count is distinct from the
+coarse-data symbol $c$. A positive DER magnitude with $D_i-28$ bytes
+has half-width at most $2^{8(D_i-28)-1}$. Writing $L=2^{247}$,
+the cell size is at least
+$m_0=\lfloor((q-1)/2-2L)/113\rfloor-2L-1\ge2^{240}$.
+A uniform interval of size $m$ intersects at most $m/2^{204}+2$
+coarse buckets. Averaging the reciprocal bucket size gives the number
+of occupied buckets divided by $m$. Thus $\gamma\le
+113(2^{-204}+2/m_0)\le2^{-197}$. The canonical product is at most
+$2^{-80}(U/q)^8$. Substituting these length limits into the sum over
+the first exceptional position in \ref{sec:experiment} gives an upper
+bound of $2^{-100.86}$. Rounding this
+up to $2^{-100}$ gives the density bound
+\[
+ \alpha_{80}=F_8\,2^{-80}(U/q)^8+2^{-100}.
+\]
+Use $Q_H=Q$, $Q_2=Q-Q_1$, $B_{\max}=1$, $W=2^{28}$,
+$R=2^{29}(2^{31}-1)$, one side rule and $\bar\theta_{\rm c}\le1$.
+For example take $d=O$, admitting one-output in-range targets and
+arbitrary multi-output targets without an evaluated SINGLE.
+The unsalted B1 experiment~\cite{Unsalted} uses the same coarse parameters
+and an honest transaction with one input and one output. The $B_{\max}$
+cyclic windows have independent uniform random starts on the carrier of size $R$.
+For one window the adaptive amplitude surcharge is $d_*=2Q_1\sqrt{W/R}$ (in general
+$2Q_1\sqrt{1-(1-W/R)^{B_{\max}}}$). The fixed-payment surcharge is zero.
+Here $W/R=1/(2^{32}-2)$, so $d_*^2=4Q_1^2/(2^{32}-2)$.
+The first integer $Q_1$ for which the surcharge alone exceeds one is
+$2^{15}$. From that budget onward the adaptive B1 probability bound is one.
+The table uses the adaptive B1 bound from~\cite{Unsalted} as its baseline
+and compares the pre-signing budget $Q_1=16$ with
+$Q_1=Q/2$. The device-first-pass policy (First) prescribes the earliest
+passing slot. Arbitrary picking (Any) counts all $W$ possible passing
+occurrences. Each entry bounds the unconditional forgery probability
+over keys, oracles, coins and the final measurement, rounded up to
+seven significant digits for values below one.
+\begin{center}\small
+\begin{tabular}{rrlrrr}
+\toprule
+$\log_2 Q$ & $Q_1$ & Picker & B1, adaptive & B2, adaptive & A, adaptive\\
+\midrule
+% BEGIN probabilities
+20 & $16$ & First & $\sci{2.407054}{-7}$ & $\sci{5.457009}{-12}$ & $\sci{5.457009}{-12}$ \\
+20 & $16$ & Any & $\sci{1.502470}{-3}$ & $\sci{1.464855}{-3}$ & $\sci{1.464855}{-3}$ \\
+20 & $2^{19}$ & First & $1$ & $\sci{5.457009}{-12}$ & $\sci{5.457009}{-12}$ \\
+20 & $2^{19}$ & Any & $1$ & $\sci{1.464855}{-3}$ & $\sci{1.464855}{-3}$ \\
+32 & $16$ & First & $\sci{1.011354}{-4}$ & $\sci{9.155283}{-5}$ & $\sci{9.155283}{-5}$ \\
+32 & $16$ & Any & $1$ & $1$ & $1$ \\
+32 & $2^{31}$ & First & $1$ & $\sci{9.155283}{-5}$ & $\sci{9.155283}{-5}$ \\
+32 & $2^{31}$ & Any & $1$ & $1$ & $1$ \\
+% END probabilities
+\bottomrule
+\end{tabular}
+\end{center}
+The First rows with half the budget spent before signing give the full
+salted forgery bounds in the abstract.
+At $Q_1=2^{48}$, B2 has $d_0^2=2^{-156}$ and A has
+$d_1^2=(2^{-78}+2^{-102}+2^{-150})^2<2^{-150}$.
+Both amplitudes increase with $Q_1$. At $Q_1=2^{120}$ they are
+$d_0=2^{-6}$ and $d_1=2^{-6}+2^{-30}+2^{-150}$, so $d_I^2<2^{-11}$
+throughout $0\le Q_1\le2^{120}$. The full bound also contains the
+cross term $2d_I\sqrt{kv}$ and the search term $kv$. In the first-pass
+numerical envelope $k=1$, already $v>1$ for $Q\ge2^{48}$. Separating $Q_1=2^{48}$ pre-salt whole-string queries from $Q_2\le 2^{20}$ online queries in fixed-payment B2 ($W=2^{28}$) keeps First win below $2^{-21}$ for $\le 31$ public filter bits (with completeness-checked private $52$-bit conservative selection and no per-test feedback~\cite[Thm.~17D and Cor.~18]{PrefixTiers}), whereas at $52$ public bits First win exceeds $2^{-21}$ even at $Q_2=0$ for the full-scalar and public $52$-bit conservative-interior signers~\cite[Thm.~15]{PrefixTiers}, with tight win upper bounds and certified pre-salt budgets in~\cite[Thms.~16C, 16G and Cor.~16D]{PrefixTiers}.
+
+For an exact comparison of the uncapped expressions let
+$f(t,K)=e(t)+C(K)+S(K)$, with $t_0,K_0$ the B1 budgets. The increment
+over B1 \emph{fixed} is
+\[
+ \Delta_I=f(t,K)-f(t_0,K_0)+2d_I\sqrt{kv}+d_I^2 .
+\]
+Relative to B1 \emph{adaptive}, subtract $2d_*\sqrt{kv}+d_*^2$ from
+this same increment. For fixed $m$ in all three experiments the
+increment reduces to $f(t,K)-f(t_0,K_0)$. In B2 the budgets agree
+exactly. In hashed-script A, $K-K_0=114$ and $t-t_0=226$. The next
+table gives the first-pass increments at $Q_1=16$ relative to fixed-payment
+B1. Differences are computed before rounding.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$\log_2Q$ & $K_{\rm B1}=K_{\rm B2}$ & $K_{\rm A}$ &
+$\Delta_{\rm B2}$ upper bound & $\Delta_{\rm A}$ upper bound\\
+\midrule
+% BEGIN overheads
+20 & 6443499718 & 6443499832 & $\sci{8.787147}{-43}$ & $\sci{4.397696}{-37}$ \\
+32 & 10737418438 & 10737418552 & $\sci{3.599204}{-39}$ & $\sci{1.801191}{-33}$ \\
+% END overheads
+\bottomrule
+\end{tabular}
+\end{center}
+The accompanying Python code checks the table entries with directed
+rational bounds. At $Q=2^{32}$ the bound for arbitrary picking reaches
+one because the calculation allows every slot to pass (bounding $W\bar\theta_{\rm c}<2$ via~\cite{AnyPass} and~\cite[Thm.~8]{PrefixTiers} lowers the $Q=2^{32}$ B2/A arbitrary-picking bound below $\sci{2}{-4}$).
+
+\section*{Open problems}
+For adaptive templates that change other honest header fields, the
+additional address families still need bounds. A bound for unrestricted
+multi-output in-range SINGLE must account for side arrays indexed by
+adversarially chosen output bytes.
+
+The change-script bound remains open for public descriptors correlated
+with the secret change coins and for reused change scripts. Single-seed
+wallet derivation requires additional hypotheses on the two keys.
+Secret-dependent retry scans (whereas single-disclosure full-scalar first-pass selection without retries is bounded in level-80 fixed-payment B2 at $W=2^{28}$ and $52$ public bits~\cite[Thm.~16G]{PrefixTiers}) and 256-bit outer commitment chains also
+require separate bounds.
+
+A bound for SHA compression-function access must account for prefix
+midstates shared across contexts; level-80 fixed-payment B2 pre-salt coverage bounds in the random compression-function and bidirectional ideal-cipher models are proved in~\cite[Sec.~9, Thms.~19K and~19L]{PrefixTiers}, leaving end-to-end outsourced win bounds open. It remains to give conditions under
+which the Bitcoin Core interpreter satisfies the Script implication of
+Section~\ref{sec:experiment}.
+
+\section*{Acknowledgments}
+The author used AI tools to develop the proofs and prepare this paper.
+
+\begin{thebibliography}{99}
+\bibitem{ESP} Espresso Systems. \href{https://github.com/EspressoSystems/PQSB/blob/main/Paper/introspection-pqsb.pdf}{\emph{Practical Quantum Safe Bitcoin:
+Introspection Signatures: Hash-Based One-Time Signatures for Bitcoin Script}}.
+Relaxed-predicate lemma and appendices on
+ECDSA elimination, hash types and neighboring positions.
+\bibitem{FullPaper} aster2024. \emph{Quantum Security, On-Chain Nonce Scanning,
+Bounded Outsourced Search, and Concrete BIP 143 Reductions for Introspection
+Signatures in Bitcoin Script}. Companion manuscript, 2026.
+\bibitem{Unsalted} aster2024. \emph{Quantum Queries Before and After One
+BIP 143 Window Disclosure}. Companion manuscript, 2026.
+\bibitem{AnyPass} aster2024. \emph{Counting passing nonces in a salted signing window}. Companion manuscript, 2026.
+\bibitem{PrefixTiers} aster2024. \emph{Quantum Search Coverage with Public Scalar Prefixes in the 422 Signing Window}. Companion manuscript, 2026.
+\bibitem{BDG20} M. Bellare, H. Davis and F. G\"unther.
+Separate Your Domains: NIST PQC KEMs, Oracle Cloning and Read-Only
+Indifferentiability. EUROCRYPT 2020.
+\href{https://eprint.iacr.org/2020/241}{Cryptology ePrint Archive, 2020/241}.
+\bibitem{DRST12} Y. Dodis, T. Ristenpart, J. Steinberger and S. Tessaro.
+To Hash or Not to Hash Again? (In)differentiability Results for $H^2$ and
+HMAC. CRYPTO 2012.
+\href{https://eprint.iacr.org/2013/382}{Cryptology ePrint Archive, 2013/382}.
+\bibitem{Ruffing25} T. Ruffing. The Post-Quantum Security of Bitcoin's
+Taproot as a Commitment Scheme.
+\href{https://eprint.iacr.org/2025/1307}{Cryptology ePrint Archive, 2025/1307}.
+\bibitem{BBBV} C. Bennett, E. Bernstein, G. Brassard and U. Vazirani.
+Strengths and weaknesses of quantum computing. SIAM J. Comput., 1997.
+\bibitem{Z12} M. Zhandry. Secure identity-based encryption in the
+quantum random oracle model. CRYPTO 2012.
+\bibitem{Z16} M. Zhandry. A note on quantum-secure PRPs. 2016.
+\bibitem{Z19} M. Zhandry. How to record quantum queries, and applications
+to quantum indifferentiability. CRYPTO 2019.
+\bibitem{CFHL} K.-M. Chung, S. Fehr, Y.-H. Huang and T. Liao.
+On the compressed-oracle technique, and post-quantum security of proofs
+of sequential work. EUROCRYPT 2021.
+\end{thebibliography}
+\end{document}

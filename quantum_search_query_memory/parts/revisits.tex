@@ -1,0 +1,160 @@
+\section{Checksums and repeated queries}
+\subsection{Cancellation when a block checks earlier answers}\label{rev:sec}
+
+Lemma~\ref{p6:lem:block} separates changes to one old row from
+changes to two rows. The two contributions can cancel even before
+averaging over equal labels. We give two circuits in which a block
+recomputes a checksum from the prefix. It searches only if that
+checksum disagrees with the message.
+
+For a particular block write \(\|M_U\|_{[p]}=(\E_H\|M_U(H)\|^p)^{1/p}\),
+using \eqref{p6:eq:two} before taking the supremum over blocks.
+Write \(\delta(U,F)=\B(UF)-U\B F\) as in Lemma~\ref{p6:lem:block}.
+
+\begin{proposition}[Checksum examples]\label{rev:checksums}
+For \(N=2^{4m},\ r=2^m,\ m\ge2\), there are two circuits with
+\(t,L=\Theta(r)\) prefix and block queries and \(O(\log N)\) peak
+space. For both, \(U(H)F(H)\) is constant and
+\(\|M_U\|_{[p]}=O(L^2)\) for \(1\le p\le\ln^A(2N)\),
+where \(A>0\) is fixed arbitrarily. In the first circuit \(J,J_2\) and the left side of
+\eqref{p6:eq:revisit} are all \(\Omega(L^3)\). On a set of ordered
+pairs the single and mixed commutators in \eqref{p6:eq:comm} cancel
+exactly, each of squared norm \(\Omega(L^3/N)\) after imposing
+label equality. In the second circuit \(J_0=\Omega(L^3)\) while
+\(J=O(L^2)\).
+\end{proposition}
+
+At logarithmic space these individual terms exceed
+\((tL+L^2)\operatorname{polylog}(N)\) even for blocks with a
+quadratic common-label moment.
+Appendix~\ref{rev:proof} proves the proposition and the following
+bounds on the vector difference.
+
+\subsection{Blocks that use a fixed partition of each row}\label{rev:classes}
+Let \(S\ge0\) bound readable bits or qubits at the cuts and put
+\(q=\lceil S\rceil+\lceil\log_2(2N)\rceil+2\), \(\lambda=\ln(2N)\).
+For each row \(i\) fix a partition \(\mathcal P_i\) of the labels
+before drawing the table. Its classes can differ from those of other
+rows. Each class \(C\) has mass \(p_C=|C|/N\).
+The restriction below concerns the joint information about a row
+over the entire block. Reading successive bits separately may give
+\(N\) classes.
+
+\begin{theorem}[A block with prescribed classes]\label{rev:partition}
+Let \(F\) follow an unrestricted prefix of \(t\) queries. Suppose
+\(1\le L\le N\) and \(U(H)\), including its new environment, depends
+only on the classes of the rows, with at most \(k\) classes per row.
+Then for an absolute \(C\),
+\[
+ N\|\delta(U,F)\|_2^2\le Ck(q\lambda\,tL+q^2\lambda^2L^2),
+ \qquad \|M_U\|_{[q]}\le Cq^2\lambda^2 kL^2 .
+\]
+The first bound also holds if the readable input splits as
+\(\bigoplus_x\A_x\) and each restriction \(U_x(H)\) maps into a
+fixed output subspace \(\B_x\), mutually orthogonal for different
+\(x\). Each restriction may have its own partitions
+\(\mathcal P_{i,x}\). In this case replace \(k\) in the first bound by
+\[
+ \kappa=\max_{i,x}\sum_{C\in\mathcal P_{i,x}}\min(1,L^2p_C).
+\]
+\end{theorem}
+
+For example, a register may retain a set of labels in superposition.
+A search controlled by this register can compute a full label,
+test membership and uncompute the label. If the final map on each
+control depends only on the membership bits, including all discarded
+registers, it has at most two classes per row. Also a set of exceptional
+labels of total density \(O(L^{-2})\) contributes \(O(1)\) to
+\(\kappa\) even if all its labels are distinguished.
+
+\begin{theorem}[An empty prefix]\label{rev:empty}
+If the final vector \(f\) after \(T\) queries from a fixed unit
+input depends only on such classes with at most \(k\) per row, then
+\[
+                         N\C(f)^2\le4kT^2 .
+\]
+The bound holds without a space restriction and also for the fixed
+orthogonal controls above with \(k\) the largest actual class count.
+Constant success in collision search requires
+\(T=\Omega(\sqrt{N/k})\).
+\end{theorem}
+\begin{proof}
+For the class containing \(y\) at row \(i\) write \(p_i(y)\) for its
+mass. Let \(v_i=p_i^{-1/2}\), \(W_i=Q_i\operatorname{diag}(v_i)Q_i\)
+and \(W=\sum_i W_i\) on the original table.
+Conditional on classes \(C,D\) in distinct rows, the collision
+probability is \(|C\cap D|/(|C||D|)\le1/\sqrt{|C||D|}\).
+Since \(Q_iQ_j f\) is constant within classes,
+\[
+ N\C(f)^2\le\sum_{i\ne j}\langle f,W_iW_j f\rangle\le\|Wf\|_2^2 .
+\]
+For a query at \(i\), put \(D=\operatorname{diag}(v_i)\), \(Q=Q_i\).
+In the uniform direction and the normalized centered weight direction
+\(QDQ-D\) has matrix
+\(\left(\begin{smallmatrix}-\mu&-\sigma\\-\sigma&0\end{smallmatrix}\right)\)
+where \(\mu,\sigma\) are the mean and standard deviation of \(v_i\).
+It vanishes on the complement, with only the first direction needed
+if \(\sigma=0\). Its spectral width is at most
+\(\sqrt{\mu^2+4\sigma^2}\le2\sqrt k\) since
+\(\E v_i^2=|\mathcal P_i|\). Subtract the midpoint of the spectral
+interval. The remaining norm is at most \(\sqrt k\), and the query
+commutes with \(D\), so the commutator costs at most \(2\sqrt k\).
+Taking the address direct sum preserves this bound. Initially \(W\)
+annihilates the state, hence \(\|Wf\|_2\le2T\sqrt k\).
+For fixed orthogonal outputs apply this to each input component,
+scaled by its norm, and sum squares. Lemma~\ref{p6:lem:output}
+gives the query bound.
+\end{proof}
+
+\begin{theorem}[Repeated addresses across intervals]\label{rev:interval}
+Partition the \(L\) queries into \(m\) consecutive nonempty intervals.
+Each interval consists of one arbitrary query or satisfies the
+hypotheses of Theorem~\ref{rev:partition}, possibly with different
+partitions. Take \(k\ge1\) at least as large as each \(\kappa\)
+computed with its own interval length. Fix supports \(D_j\) for all
+possible table-dependent query blocks in interval \(j\) before drawing
+the table, with \(D_0\) for the prefix. Put
+\[
+ R=\sum_{j=1}^m\left|D_j\cap\bigcup_{h<j}D_h\right|,\qquad
+ h_*=1+\lceil\log_2 m\rceil .
+\]
+Then
+\begin{align*}
+ N\|\delta(U,F)\|_2^2
+ &\le C h_*^2\big[kq\lambda(t+L)L+kq^2\lambda^2L^2+(t+L)R+R^2\big],\\
+ N\|\delta(U,F)\|_2^2
+ &\le C k\big[q\lambda\,m(t+L)L+q^2\lambda^2 L^2\big].
+\end{align*}
+\end{theorem}
+
+For \(k\) polynomial in \(1+S,\lambda\), either a polynomial number
+of intervals in those parameters or \(R\le L\operatorname{poly}(1+S,\lambda)\)
+therefore gives
+\(\|\delta(U,F)\|_2\le\operatorname{poly}(1+S,\lambda)
+\sqrt{(tL+L^2)/N}\). A support includes every possible address in
+the query operator.
+
+\paragraph{The quadratic term at zero readable space.}
+For even \(N\) and \(2\le L\le N\), query \(L\) distinct rows in fixed
+order, discard a balanced bit of each label into the environment, and
+pass a one-dimensional system between calls. A query can flip a fresh
+bit by the balanced function in its prescribed address block.
+Each centered bit vector has squared norm \(1/2\) at either value.
+Thus each ordered queried pair contributes \(1/(4N)\) to \(\C(f)^2\),
+even though the prefix is empty. This gives \(N\C(f)^2=L(L-1)/4\).
+
+\paragraph{Signed interference.}
+Use the vectors \(e_i\) of Proposition~\ref{p6:prop:cross} for only
+the last \(L\) calls, with their actual input states and subsequent
+isometries. By \eqref{p6:eq:comm} and the single-query estimate,
+\[
+ \delta(U,F)=\sum_{i=1}^L e_i,\qquad
+ \sum_i\|e_i\|_2^2\le16(tL+L(L-1)/2)/N.
+\]
+Bisect the query interval recursively. For children \(I_1,I_2\)
+of \(I\) put \(X_I=2\Rea\langle\sum_{i\in I_1}e_i,
+\sum_{j\in I_2}e_j\rangle_{L^2}\).
+Each pair of distinct times occurs at precisely its lowest common
+ancestor. Hence an upper bound \(B\ge0\) on the sum of \(X_I\) at
+each depth gives
+\(N\|\delta(U,F)\|_2^2\le16(tL+L(L-1)/2)+N\lceil\log_2 L\rceil B\).

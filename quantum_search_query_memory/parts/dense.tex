@@ -1,0 +1,63 @@
+\section{Exact partial enumeration at positive density}\label{dense:section}
+
+A correct answer can put exponentially little mass on the last few
+Johnson levels. Exact search must still reach those levels. We compute
+the time needed to deliver each of these small masses and give a
+condition under which all the deliveries fit in the same query budget.
+
+Suppose \(t/N\to a\) and \(k/N\to c\), where \(0<c<a<1/2\). In this
+section and Appendix~\ref{dense:proof} write \(b=1-a\), so the finite
+number of zeros is \(N-t\). Let \(z\) be the smaller root of
+\(z(1-z)=bc\). For \(0\le x\le c\) put
+\[
+ s(x)=\frac{2\sqrt{(a-x)(b-x)}}{1-2x},\qquad
+ D(x)=\int_0^x\frac{dv}{s(v)}
+     =\sqrt{ab}-\sqrt{(a-x)(b-x)} .
+\]
+We write \(Q_u\) for the budget at success probability \(u\)
+to distinguish this parameter from the coupling \(s(x)\).
+Use natural logarithms and let \(H(u)=-u\ln u-(1-u)\ln(1-u)\)
+with \(H(0)=H(1)=0\). Define
+\begin{align*}
+ 2I(x)&=H(a)+aH(c/a)-H(x)\\
+ &\quad -(a-x)H\left(\frac{c-x}{a-x}\right)
+ -(1-c-x)H\left(\frac{a-c}{1-c-x}\right),\\
+ \theta_E(v)&=\arsinh\left(\frac{\sinh E}{s(v)}\right),\qquad
+ F_E(x)=\int_0^x\theta_E(v)\,dv\quad(E\ge0),\\
+ \mathcal T(a,c)&=\sup_{E>0}\ \max_{z\le x\le c}
+                       \frac{F_E(x)-I(x)}{E}.
+\end{align*}
+Here \(I(x)\) measures the exponential decay of the required amplitude.
+We choose finite level weights so that each query increases the
+logarithm of the weighted norm by at most \(E\). At level \(xN+o(N)\)
+the log weight divided by \(N\) tends to \(F_E(x)\).
+
+\begin{theorem}[Exact partial enumeration]\label{dense:main}
+In the serial bit model of Section~\ref{exact:results}, with known
+\(N,t,k\) and a hard budget on every branch, for every fixed \(0<u<1\),
+\[
+ \lim_{N\to\infty}\frac{Q_u(N,t,k)}N
+ =D(z)<\mathcal T(a,c)\le\liminf_{N\to\infty}\frac{Q_1(N,t,k)}N
+ \le\limsup_{N\to\infty}\frac{Q_1(N,t,k)}N\le D(c).
+\]
+Also \(c\le\mathcal T(a,c)<D(c)\). Put \(q=2-\sqrt2\), \(d=1-2a\)
+and \(v_+=\max(v,0)\). If
+\begin{equation*}\tag{D}\label{dense:condition}
+  2d-\frac{q^2a}{8}
+   +2\left(\sqrt{a-c}-\frac{q\sqrt a}{4}\right)_+^2\ge qa ,
+\end{equation*}
+then \(Q_1(N,t,k)=N\mathcal T(a,c)+o(N)\).
+For \(a\le 2/(4+q+q^2/8)=0.432088662091185\ldots\) this holds
+for every \(0<c<a\).
+\end{theorem}
+
+For instance, at \(a=1/5,\ c=7/50\), fixed success costs
+\(D(z)N+o(N)\) with \(D(z)\simeq0.18091098\).
+The exact coefficient satisfies
+\[
+ 0.1857508876976299<\mathcal T(1/5,7/50)<0.1857508876976300 .
+\]
+Sending the entire mass as far as level \(k\) would cost
+\(D(c)N+o(N)\) by the translation construction, with
+\(D(c)\simeq0.20100251\). Appendix~\ref{dense:proof} proves the
+theorem and gives the interval calculation.

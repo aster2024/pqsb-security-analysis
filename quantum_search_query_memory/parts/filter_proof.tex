@@ -1,0 +1,157 @@
+\section{Recovering exact matches from bucket sets}\label{filter:proof}
+
+\begin{proof}[Proof of Proposition~\ref{filter:main}]
+We first build $d$ pairs with distinct common labels. Use positive
+integers $T,b$ with $b^2T\le N$ and set $P=T^2b/N$. Assume
+\[
+ P\ge1/2,\qquad d\le C_0 P,\qquad d\le T/4,\qquad Tb\le c_0N
+\]
+for fixed $C_0$ and sufficiently small $c_0$ depending on $C_0$.
+We will use $O(T)$ queries on $O(Tb)$ predetermined rows and
+$O(b)$ visits per row.
+
+\paragraph{A filter for the sample.}
+First let $w=\ell_1$ and $m=\min\{N,Tb\max(b,w)\}$.
+Fix a balanced map $\phi:[N]\to[m]$ with bucket sizes at most
+$\lceil N/m\rceil$ and take the identity for $m=N$. Read the first
+$T$ rows once and retain the set $A$ of occupied buckets. Ranking
+subsets by size and lexicographic order costs at most
+\[
+ \left\lceil\log\sum_{i=0}^T\binom mi\right\rceil
+ =O(T\log(2+m/T))=O(T\log(2+bw))
+\]
+bits by the binomial bound and $m/T\le(bw)^2$.
+Insertion can compute the next rank in a fresh register and
+discard the old one. Membership is a fixed Boolean function of
+the rank and the candidate label, so a table-independent phase
+gate suffices. This uses the unrestricted local gates of the
+query model.
+
+Conditional on the sample, a fresh label passes with probability
+$\pi\le T/N+1/(b\max(b,w))$, where the second term can be omitted
+for $m=N$. Thus $b^2\pi\le2$ and $\pi\le1/2$ for large $N$.
+The expected deficit in distinct sample labels is at most
+$\binom T2/N$, so with probability at least $1-T/N$ there are
+at least $T/2$ distinct labels.
+
+\paragraph{Fresh trials and exact verification.}
+Use $J=\lceil CT/b\rceil$ disjoint blocks of $b^2$ fresh rows.
+In each block search for membership in $A$, measure one address
+and verify the filter by a read. Store the address and full label
+if it passes. For $b=1$ read directly. For $b\ge2$ use Grover
+iterations tuned to one solution, as in Appendix~\ref{ext:algproof}.
+Rounding to the nearest iteration gives angle error at most
+$\arcsin(1/b)$ and success at least $1-1/b^2$ in the one-solution
+case. Each trial uses $O(b)$ calls including uncomputation.
+
+First allow unlimited candidate storage. Given a sample with
+at least $T/2$ distinct labels and any history with fewer than
+$d$ distinct true labels captured, at least $T/4$ remain.
+The probability of a unique passing row in the next block whose
+label is among these is at least
+\[
+ b^2\frac{T}{4N}(1-\pi)^{b^2-1}\gtrsim b^2T/N .
+\]
+The lower bound uses $\pi\le1/2$ and $b^2\pi\le2$.
+By fresh independence, up to $d$ successes the count dominates
+a binomial process with probability $c_1 b^2T/N$ per trial for
+an absolute $c_1>0$. Couple the conditional success indicators
+using independent uniform random variables. Choose $C$ so the unstopped binomial
+mean is at least $c_1CP\ge8d+64$. Its variance is at most its
+mean, so the probability of fewer than $d$ successes is below
+$1/16$.
+
+Since $P\le T/b$ we have $b\le2T$ and $J\le(C+2)T/b$.
+A stored candidate requires a passing row. The candidate count $Z$
+therefore satisfies
+\[
+ \E[Z\mid\text{sample}]\le Jb^2\pi
+ \le(C+2)(P+T/\max(b,w)).
+\]
+Reserve the ceiling of sixteen times this upper bound in slots
+and fail on overflow. Markov's inequality bounds the loss by
+$1/16$. With $w=\ell_1$ the slots use $O(P\log N+T)$ bits.
+Keep one address for each distinct candidate label and rescan the
+sample once to retain the first exact match for each such label.
+Different labels give disjoint pairs. Output $d$ verified pairs
+if the scan finds that many and declare failure otherwise.
+The probability of success exceeds
+$1/2$ for small $c_0$.
+
+The sample and trials use at most $(C+3)Tb$ rows, available by
+choice of $c_0$. Each sample row is read twice. Each trial row
+belongs to only one block with $O(b)$ calls, so the path bound
+holds even if every call on a path visits the same address.
+The ports, counters and temporary registers fit the stated space.
+This proves the construction for $j=2$.
+
+\paragraph{Alternating scans.}
+For fixed $j\ge3$ start with $w=\ell_{j-1}$. This still tends to
+infinity, so the trial analysis applies. Write $A_0$ for the sample
+addresses, $B_0$ for the union of trial blocks and $B_1$ for the
+addresses retained by the trials. To store only the addresses in
+$B_1$, use a presence bit and a block offset per trial for a total
+of $O((T/b)\log(2b))=O(T)$ bits. Sample subsets use $T$ bits and
+the initial bucket set costs $O(T(\log(2b)+\ell_j))$ bits.
+
+Begin with source $B_1$ and filter $A_0$. For
+$u=j-1,j-2,\ldots,2$ choose a fresh independent uniform function
+from $[N]$ into $[m_u]$, $m_u=\min(N,T\ell_{u-1})$, using the
+identity when $m_u=N$. Scan the source once to form its bucket
+set and the other side once to retain addresses in those buckets.
+Exchange roles so that the survivors become the next source.
+The functions can use the public tape. Every true pair present
+on the two sides survives each scan.
+
+To choose hard capacities first analyze the uncapped scans.
+The initial bound is $\E|B_1|=O_C(P+T/\ell_{j-1})$.
+The number $X$ of true matches in $A_0\times B_0$ satisfies
+$\E X=TJb^2/N\le(C+2)P$ since the regions were fixed in advance.
+At each scan at most $X$ rows have a true partner. Conditional
+on the entire table and all earlier randomness, a row without
+a partner passes with probability at most the source size divided
+by $T\ell_{u-1}$, or zero for the identity. Both sides have
+$O_C(T)$ addresses. The expected next source size is therefore
+$O_C(P+T/\ell_{u-1})$. Cap each count, starting with $|B_1|$,
+at the ceiling of $32j$ times its expectation bound and fail on
+overflow. Markov and a union bound give total loss below $1/16$.
+
+For source size $z>0$ the rank of its bucket set costs
+$O(z\log(2+m_u/z)+\log N)$ bits. Use a separate empty code.
+Since $z=O_j(P+T/\ell_u)$ and
+\[
+ \log(2+m_u/z)\le\log(2+\ell_{u-1})+\log(1+T/z),
+\]
+the first term on the right costs $O_j(P\log N+T)$ after
+multiplication by $z$, and the second costs $O(T)$. These bounds
+also hold during insertion. The final source has size
+$O_j(P+T/\ell_1)$, so we can store its full labels and addresses
+and scan the other side for exact matches. Each of the $O(j)$
+scans costs $O_C(T)$ queries and at most one visit per row.
+Thus the peak cost is $O_j(T(\log(2b)+\ell_j)+P\log N)$
+with $O_j(T)$ calls and $O_j(b)$ visits per row.
+
+\paragraph{Parameters for the two tasks.}
+For pairs set $b=\lfloor KN/T^2\rfloor$ and $d=K$.
+Then $r_0/2\le b\le r_0$, $b^2T\le N$ by $T^3\ge K^2N$,
+$K/2\le P\le K$ and $Tb/N\le K/T\le(K/N)^{1/3}$.
+Take $C_0=2$ and choose $c$ small enough for both remaining
+constraints. Write the verified pairs in either convention.
+
+For a triple take $b=\lfloor N/T^{3/2}\rfloor$ and
+$d=\lceil\sqrt T\rceil$. Here $b^2T/N\le N/T^2\le1$,
+$\sqrt T/2\le P\le\sqrt T$ and $Tb/N\le1/\sqrt T$,
+so $C_0=4$ suffices for large $N$. Retain the $d$ verified
+pairs with distinct common labels. In $\lceil C'T/b\rceil$
+further fresh blocks of $b^2$ rows search for an exact match
+to these labels and verify the answer. Since $b^2d/N\le1$,
+the unique-hit argument gives conditional success at least
+$c_2 b^2d/N$ per block. The number of trials times this bound
+is at least $c_2 C'Tbd/N\ge c_2 C'/2$. This gives constant
+success with $O(Tb)=o(N)$ further rows and $O(\sqrt T\log N)$
+extra bits. The path bound is unchanged up to constants.
+
+Theorems~\ref{ext:visits} and~\ref{ext:visits3} force the stated
+visit orders. Divide the bit bounds by $T\log N$ to obtain the
+claims in words for each fixed $j$.
+\end{proof}

@@ -1,0 +1,1557 @@
+\part{Precomputation and disclosure}
+\chapter{Classical lists before a random disclosure}\label{ch:2}
+
+Chapters~\ref{ch:2} and~\ref{ch:3} use an independent public signal. In Chapter~\ref{ch:4}
+the selected rows depend on the table. Here \(P,T\) count queries before
+and after disclosure. In Chapter~\ref{ch:3}, \(Q\) denotes a success probability,
+and in Chapter~\ref{ch:4} it counts query slots.
+Chapters~\ref{ch:9} and~\ref{ch:10} consider how many distinct hits a list can
+contain when the target is already public at the first query.
+
+\section{Classical records and quantum states}
+
+We prove that keeping an arbitrary quantum state improves success
+by at most a universal constant factor over keeping a list of actual
+entries. This holds for any search relation revealed independently
+of the table and the preprocessing, provided the verifier reads only
+the entry at the proposed address. For every procedure that makes $P$
+quantum queries and saves an arbitrary state, there is a procedure
+that makes at most $P$ quantum queries and saves at most $P$ classical
+records. Fix any relation $R$ and any further query budget $T$. From
+this list we can attain a constant fraction of the success probability
+of the best continuation from the original state. Both probabilities
+average over the table and the algorithms' randomness. We can fix the
+list generator before choosing $T$ or the distribution of $R$.
+
+Sections~\ref{adv:model}--\ref{adv:gramsec} also limit the message
+to \(S\) bits or qubits. For disjoint address sets a linear program
+gives both optimal average successes up to constants. On four rows
+with \(P=4,\ T=0\), a single qubit achieves \((10+\sqrt2)/16\) and one bit achieves
+\(11/16\) (Theorem~\ref{adv:qubit}). The same two-group construction
+gives a strict advantage for every \(S\ge4\) with \(2^S\) rows per group.
+For \(T=0\) we obtain matching bounds for uniform tasks on disjoint
+value sets of equal density, and for disjoint address--value relations
+when \(P\ge N\). For arbitrary overlap, one array bounds success on
+every task (Theorem~\ref{adv:common}). Proposition~\ref{adv:gram}
+gives the exact optima by bilinear optimization over finite tables.
+When a record serves several tasks, its cost depends on how often
+they use its row and which of them accept its value.
+Theorems~\ref{share:rows} and~\ref{share:mass} give matching bounds
+up to constants for two families with unbounded overlap, including
+positive online budgets. Under a common coverage condition,
+Theorem~\ref{share:lengths} bounds quantum success on any incidence
+graph by \(O_{\alpha_0}(\log(2+\min(S,\log M)))\) times the
+classical optimum.
+
+\paragraph{Weights of individual records.}
+Consider a proposed weight $f(x,y)$ for the record $(x,y)$.
+If the table takes values in a set of size $M$, then $H(x)=y$ with
+probability $1/M$. A list of true records can therefore contain
+$(x,y)$ with probability at most $1/M$. We measure its weight in
+units of $1/M$ and require $0\le f(x,y)\le1$. For a relation $R$
+we aim for a hit probability of
+\[
+             \min\left\{1,\frac1M\sum_{(x,y)\in R}f(x,y)\right\}.
+\]
+If records always appeared together, the probability of seeing any
+of them could be far below the sum of their individual probabilities.
+Lemma~\ref{p1:lem:universal} gives a single distribution on lists that meets this target
+up to a constant for every fixed relation $R$. Its hypotheses are two
+bounds on the rows of $f$. The sum of their root mean squares is at
+most $P$, and the sum of their maxima is at most $P^2$.
+
+The proof of Theorem~\ref{p1:thm:two} derives these constraints from any quantum
+preprocessing algorithm. We quantify how its final state changes
+when one entry of the table varies. A query hybrid bounds the row
+maxima. A weighted observable on a superposition of tables bounds
+the root mean squares. Maximizing expected coverage over $f$ gives
+a convex program for the preprocessing term $\Phi(P)$.
+
+Once we learn $R$, we rank the $N$ addresses by the fraction of
+acceptable values at each address. We search the top $(T+1)^2$
+addresses (all $N$ if $N<(T+1)^2$). Up to constants, the probability
+that these rows contain an acceptable entry gives the success of this
+search and, after averaging over $R$, the second term $\Psi(T)$.
+
+Section~\ref{p1:sec:salt} determines the optimal success probability up
+to constants for a uniform independent salt. For relations that
+depend only on the table value, Section~\ref{p1:sec:value} reduces
+the program for $\Phi(P)$ from $NM$ weights to $M$ without loss,
+even when the verification sets overlap. Theorem~\ref{p1:thm:disclosure} gives a lower bound from the
+public rule that selects a set. For disjoint sets,
+Theorem~\ref{p1:thm:disjoint} gives an exact convex program with one
+variable per set. Each of the three upper constraints on $f$ is
+necessary. Dropping any one can inflate the prediction by a factor
+of order $P$ (Proposition~\ref{p1:prop:necessary}).
+
+\paragraph{How to generate the list.}
+We group records according to the desired increase in sampling probability. For a group of mass $r$ and desired factor $b$ with $br\ge1$,
+separate searches for about $br$ records cost on the scale of
+$b\sqrt r$ queries. The row constraints bound the sum of \emph{squares}
+of these costs. To use that bound we construct one operator that
+appends records to many lists in superposition. Starting from the empty lists, a quantum walk makes
+each length behave like a position on a half-line. A polynomial in the walk generator gives a finite
+implementation. We use approximation only to show that each large
+group has a constant chance of receiving enough records. The polynomial
+preserves the conditional distribution of the records exactly.
+The target probability can therefore be much smaller than the
+approximation error.
+
+\paragraph{Relation to prior work.}
+Ghoshal and Tessaro~\cite{GT} charge for queries in both phases of
+classical preprocessing attacks. Much of the quantum literature
+charges for the size of the state passed between phases
+\cite{CGLQ,Liu}. Hhan, Jo and Liu~\cite{HJL} characterize a model
+that permits postselection during preparation. In the unrestricted two-phase game the state can
+have arbitrary size and each branch contributes its actual
+probability. On the algorithmic side, Elbassioni and Ray~\cite{ER}
+give a batched search algorithm with a joint guarantee for all groups.
+Our coverage objective allows correlated lengths, and we obtain a
+weighted sampling procedure without a logarithmic factor in the
+query budget. Section~\ref{p1:sec:related} compares the guarantees.
+
+\section{Model and main results}\label{p1:sec:model}
+
+\subsection{The search game}
+Let $X$ be nonempty and finite, $N=|X|$, $Y=\{0,1\}^{m}$ with $m\ge1$,
+and $M=|Y|$. The entries of $H:X\to Y$ are independent uniform values.
+One XOR query acts by
+\mbox{$O_H\ket{x,z}=\ket{x,z\oplus H(x)}$}.
+We allow measurements, classical randomness and arbitrary exact
+oracle-independent unitaries, with unrestricted storage and gate count.
+Query budgets hold on every branch. We use actual branch probabilities,
+including failures of postselection. Two queries suffice for a controlled
+query by computing the value, adding it conditionally and uncomputing it.
+
+In the first phase the algorithm makes at most $P$ queries and may
+keep its entire state. A label $s$ is then drawn from a known law
+independently of the table and the first phase. It reveals a public relation $R_s\subseteq X\times Y$.
+After at most $T$ additional queries the algorithm outputs $x\in X$
+and wins if $(x,H(x))\in R_s$. The verifier's table access is free.
+Both phases may query the same addresses. For nonnegative integers
+$P,T$ let $\OPT(P,T)$ be the supremum of the winning probability.
+We may merge labels with the same relation since we can sample a
+label locally given its relation. This leaves a finite distribution.
+
+\subsection{Two quantities governing success}
+
+For a row $v:Y\to\mathbb R$ write
+$\|v\|_2=(\E_y v(y)^2)^{1/2}$ and $\|v\|_\infty=\max_y |v(y)|$,
+where $y$ is uniform. For an array $f$ let $f_x=f(x,\cdot)$ and set
+\begin{align}
+ \F_P&=\left\{f:X\times Y\to[0,1]\ \middle|\,
+        \sum_x\|f_x\|_2\le P,\quad\sum_x\|f_x\|_\infty\le P^2\right\},
+       \label{p1:eq:feas}\\
+ \ell_R(f)&=\sum_x\E_y f(x,y)\one_R(x,y),\qquad
+ h_R(f)=\capone{\ell_R(f)},\qquad
+ \Phi(P)=\max_{f\in\F_P}\E_s h_{R_s}(f).
+       \label{p1:eq:offline}
+\end{align}
+For $p_R(x)=\Pr_y[(x,y)\in R]$, let $p_{R,(i)}$ denote the $i$th
+largest row density. Define
+\begin{equation}\label{p1:eq:online}
+ k=\min\{N,(T+1)^2\},\quad
+ u_R(T)=\min\left\{1,\sum_{i=1}^k p_{R,(i)}\right\},\quad
+ \Psi(T)=\E_s u_{R_s}(T).
+\end{equation}
+Both quantities cap each contribution at one \emph{before} averaging.
+We choose $f$ before learning the relation and the $k$ addresses
+afterwards. The $+1$ in $T+1$ allows a guess even at $T=0$.
+
+The maximum in \eqref{p1:eq:offline} exists by compactness and continuity.
+We can compute it by a second-order cone program. For each $x$ impose
+$\sum_y f(x,y)^2\le M v_x^2$ with $v_x\ge0$, and $f(x,y)\le w_x$
+for all $y$. Bound $\sum_x v_x$ by $P$ and $\sum_x w_x$ by $P^2$.
+Keep the box constraints and maximize $\E_s z_s$ subject to
+$0\le z_s\le1$ and $z_s\le\ell_{R_s}(f)$.
+
+\subsection{The characterization and its constructive form}
+
+\begin{theorem}[Two-phase search]\label{p1:thm:two}
+For some universal $c>0$,
+\begin{equation}\label{p1:eq:A}
+ c\min\{1,\Phi(P)+\Psi(T)\}\ \le\ \OPT(P,T)\,
+ \le\ \min\{1,8\Phi(P)+9\Psi(T)\}.
+\end{equation}
+For the lower bound it suffices to retain at most $P$ classical
+address--value pairs between phases. After the reveal a fair coin
+selects between a lookup in this list and a fresh search.
+\end{theorem}
+
+The construction works for the entire feasible region, including arrays
+that are suboptimal for the given distribution of relations.
+
+\begin{lemma}[Universal list generation]\label{p1:lem:universal}
+For each $f\in\F_P$ there is a quantum algorithm depending on $f$ that
+uses at most $P$ queries, returns a classical list $L$ of at most $P$
+pairs from the graph of $H$, and satisfies, for every fixed
+$R\subseteq X\times Y$,
+\begin{equation}\label{p1:eq:B}
+ \Pr_{H,\mathrm{alg}}[L\cap R\ne\varnothing]\ \ge\ c_L h_R(f)
+\end{equation}
+with the absolute constant $c_L>0$ in \eqref{p1:eq:listconstant}.
+\end{lemma}
+We identify a list with its support when testing intersection.
+The same randomized procedure works for every fixed $R$.
+
+For a preprocessing procedure $\mathcal A$, let $v_{\mathcal A}(R,T)$
+be the supremum, over all continuations using at most $T$ queries, of
+the probability of winning on the fixed relation $R$.
+Each continuation receives the state that $\mathcal A$ kept.
+The continuation is chosen before averaging over the table.
+
+\begin{corollary}[Pointwise replacement]\label{p1:cor:point}
+For each $P$-query preprocessing procedure $\mathcal A$ there is a
+quantum generator of a classical list $L$ of at most $P$ true records
+using at most $P$ queries. A decoder given $L,R,T$ and at most $T$
+further queries satisfies
+\[
+   \Pr\big[(x,H(x))\in R\big]\ \ge\ c_{\rm rep}\,v_{\mathcal A}(R,T)
+\]
+for every fixed $R\subseteq X\times Y$ and every $T\ge0$, with an
+absolute constant $c_{\rm rep}>0$. The generator is independent of
+$R$, its distribution and $T$. The probability averages over $H$
+and the randomness of the generator and decoder.
+\end{corollary}
+
+The generator may use a description of $\mathcal A$ to choose its
+oracle-independent gates. It starts with a fresh workspace and learns
+about $H$ through its own queries.
+
+\section{Proof of the two-phase bound and pointwise replacement}\label{p1:sec:upper}
+
+We assign a feasible array $f$ to the preprocessing procedure.
+For every fixed $R$, the sum $8h_R(f)+9u_R(T)$ bounds the success
+probability of every continuation. Lemma~\ref{p1:lem:universal} realizes the first term
+up to a constant factor, and a search after the reveal realizes the
+second. Section~\ref{p1:sec:list} proves Lemma~\ref{p1:lem:universal}.
+
+\subsection{Centering a row of the random table}
+
+We use the change of basis behind the compressed oracle
+\cite{Zrecord,CFHL}. A register for each row lets us measure the dependence
+of the algorithm's state on that row.
+
+Purify all operations, including internal randomness and discarded
+registers. A dummy query has a uniform response register and acts as the
+identity. Even a branch that stops early can therefore be padded to the
+full budget. At the end of preprocessing the joint state is
+\[
+ \ket{\Omega}=M^{-N/2}\sum_H\ket H\ket{\psi_H},
+ \qquad \|\psi_H\|=1 \quad\text{for every }H .
+\]
+Oracle calls are controlled by the table in its computational basis.
+Measuring the table at the end gives the original experiment since the
+success test is diagonal in this basis. An upper bound may grant the
+continuation all purifying work registers, never the table registers.
+
+On each table row write
+$\ket u=M^{-1/2}\sum_y\ket y$, $U=\ket u\bra u$ and $Q=I-U$.
+A subscript specifies the row on which an operator acts. Define
+\[
+ g(x,y)=M\autonorm{(\bra y_x Q_x)\ket{\Omega}}^2,
+\]
+where $\bra y_x$ denotes a partial inner product on row $x$.
+For fixed other rows let $\bar\psi=\E_b\psi_{H[x\leftarrow b]}$.
+Expanding $Q_x$ gives
+\begin{equation}\label{p1:eq:center}
+ g(x,y)=\E_{H_{-x}}\autonorm{\psi_{H[x\leftarrow y]}-\bar\psi}^2 .
+\end{equation}
+The row amplitude of $y$ after centering, conditional on the
+other rows, is the difference divided by $\sqrt M$. Equivalently, the
+compression isometry $\ket v\mapsto \ket{\perp}\langle u|v\rangle+Q\ket v$
+makes $g(x,y)/M$ the probability of seeing $y$ at $x$ in the compressed
+database.
+
+\subsection{One array for every relation}
+
+\begin{lemma}\label{p1:lem:budget}
+For every preprocessing procedure, $g/4\in\F_P$.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{p1:eq:center} and normalization give $0\le g(x,y)\le4$.
+
+For each $x$, choose a fixed maximizer $y_x$ of $g(x,\cdot)$.
+Let $H'=H[x\leftarrow y_x]$ and let $\phi_i^H$ be the algorithm's state
+just before query $i$ on table $H$. Write $E_x$ for the projection onto
+query address $x$. Telescoping the two circuit products as in the hybrid
+method of Bennett et al.~\cite{BBBV} gives
+\[
+ \psi_{H'}-\psi_H
+ =\sum_{i=1}^P W_i^{H'}(O_{H'}-O_H)\phi_i^H,
+\]
+where $W_i^{H'}$ is the unitary suffix after the $i$th call with all
+subsequent queries made to $H'$. The vectors before the differing calls
+all use the original $H$. As the difference vanishes off address $x$,
+Jensen's inequality in \eqref{p1:eq:center} and Cauchy--Schwarz give
+\[
+ g(x,y_x)\le \E_H\autonorm{\psi_{H'}-\psi_H}^2
+ \le 4P\sum_{i=1}^P\E_H\autonorm{E_x\phi_i^H}^2 .
+\]
+The law of $H$ on the right is the same for all $x$. Summing proves
+$\sum_x\|g_x\|_\infty\le4P^2$.
+
+For the linear budget choose arbitrary nonnegative $h_x$ with
+$\|h_x\|_2\le1$. Let $D_x=\operatorname{diag}(h_x)$ on row $x$ and
+$W=\sum_x Q_xD_xQ_x$. Its initial expectation is zero and its final
+expectation is $\sum_x\E_y g(x,y)h_x(y)$. Algorithm-only gates commute
+with $W$. In the Fourier basis of the response register, a query is a
+direct sum over addresses $x$ and masks $\alpha$ of diagonal row unitaries
+$Z\ket y=(-1)^{\alpha\cdot y}\ket y$. In this block all other rows commute
+with the query, as does $D=D_x$. Suppressing the row index, we have
+\[
+ QDQ-D=-UD-QDU,\qquad
+ \autonorm{UD}=\autonorm{DU}=\autonorm{D\ket u}=\|h_x\|_2 .
+\]
+Thus $\|Z^\dagger QDQZ-QDQ\|\le 2\|QDQ-D\|\le4$.
+Taking the maximum over blocks bounds the increase per query by four.
+Choosing $h_x=g_x/\|g_x\|_2$ for each nonzero row and zero otherwise
+gives $\sum_x\|g_x\|_2\le4P$. These arguments include $P=0$, when
+$g=0$.
+\end{proof}
+
+\subsection{The contribution of the remaining queries}
+
+\begin{proposition}\label{p1:prop:point}
+For $f=g/4$ fixed by preprocessing, any $T$-query continuation on a fixed
+relation $R$ satisfies
+\[
+ \Pr_R[\mathrm{win}]\le 8h_R(f)+9u_R(T).
+\]
+Here $\Pr_R$ refers to the experiment with $R$ fixed externally, even if $R$
+has zero probability under the given distribution. Both phases use the same uniform table.
+\end{proposition}
+\begin{proof}
+Let $K$ consist of the first $k$ addresses in \eqref{p1:eq:online}, with
+ties broken publicly. Success at an address in $K$ implies an acceptable
+entry exists there, an event of probability at most $u_R(T)$. If $k=N$
+we are done. Otherwise put $p_*=p_{R,(k+1)}$.
+Let $G_x$ project row $x$ onto the acceptable values for $x\notin K$
+and put $G_x=0$ for $x\in K$. In either case $\|G_x U_x\|\le\sqrt{p_*}$.
+On a joint state $\xi$ define the linear map
+\[
+ \mathcal L\xi=(G_x Q_x\xi)_{x\in X}
+\]
+into a direct sum of copies of the joint space. Initially
+$\|\mathcal L\Omega\|^2\le\ell_R(g)$ by the definition of $g$.
+Local gates preserve this norm. For a query $O$ on the joint space,
+\[
+ \mathcal LO-(\bigoplus_x O)\mathcal L
+      =([G_xQ_x,O])_{x\in X}.
+\]
+In a Fourier query block with address $a$, only component $a$ can be
+nonzero. Its norm is at most $2\sqrt{p_*}$, since
+$[G_aQ_a,Z]=-[G_aU_a,Z]$ and $G_a$ is diagonal. Distinct query blocks
+are orthogonal also in the output direct sum. By the triangle inequality
+the final state $\xi$ satisfies
+$\|\mathcal L\xi\|\le\sqrt{\ell_R(g)}+2T\sqrt{p_*}$.
+
+Let $F_x$ be the orthogonal final output projections on the workspace,
+after purifying the output measurement. The square root of the remaining
+success probability is bounded by
+\begin{align*}
+ \autonorm{(F_xG_x\xi)_x}
+ &\le \autonorm{(F_xG_xQ_x\xi)_x}+\autonorm{(G_xU_xF_x\xi)_x}\\
+ &\le \autonorm{\mathcal L\xi}+\sqrt{p_*},
+\end{align*}
+where $\sum_x\|F_x\xi\|^2=1$. This last term accounts for unqueried
+guesses. If $u_R(T)=1$ or $h_R(f)=1$ the proposition is immediate.
+Otherwise $k=(T+1)^2$, $kp_*\le u_R(T)$ and $\ell_R(g)=4h_R(f)$.
+Square the bound using $(a+b)^2\le2a^2+2b^2$ and
+$2T+1\le2(T+1)$. Adding the contribution from $K$ gives
+\begin{align*}
+ \Pr_R[\mathrm{win}]
+ &\le u_R(T)+\left(2\sqrt{h_R(f)}+(2T+1)\sqrt{p_*}\right)^2\\
+ &\le u_R(T)+8h_R(f)+8(T+1)^2p_*
+ \le 8h_R(f)+9u_R(T).
+\end{align*}
+\end{proof}
+
+Independence lets us average Proposition~\ref{p1:prop:point} over $s$.
+By Lemma~\ref{p1:lem:budget} the same $f$ is feasible for every relation.
+Taking the supremum gives the upper bound in \eqref{p1:eq:A}.
+
+\subsection{A search after the reveal}\label{p1:sec:finish}
+
+We record a worst-case budget version of the random-iteration search of
+Boyer et al.~\cite[Lemma 2]{BBHT}. Its conditional uniformity will also
+be useful for disclosures.
+
+\begin{lemma}[Search with a hard budget]\label{p1:lem:search}
+For a nonempty set of $b\le(T+1)^2$ addresses and a fixed marked subset,
+there is a procedure using at most $T$ XOR queries that outputs a marked
+address with probability at least $\kappa=1/2-\sqrt2/4$ whenever one
+exists. Conditional on a hit the output is uniform among marked addresses.
+Here membership is a public function of an address and its table value.
+The procedure need not certify the answer.
+\end{lemma}
+\begin{proof}
+Set $m_0=\lfloor T/2\rfloor+1$. Choose uniformly
+$i\in\{0,\ldots,m_0-1\}$, perform $i$ Grover iterations from the
+uniform state and output the measured address. Each phase test computes and uncomputes the table
+value, so the total cost is $2i\le2(m_0-1)\le T$.
+For $0<l<b$ marked addresses put $\sin^2\alpha=l/b$ with
+$\alpha\in(0,\pi/2)$. The rotation formula and a finite cosine sum give
+\[
+ \frac1{m_0}\sum_{i=0}^{m_0-1}\sin^2((2i+1)\alpha)
+ =\frac12-\frac{\sin(4m_0\alpha)}{4m_0\sin(2\alpha)} .
+\]
+Now $m_0\ge\sqrt b/2$ and
+$\sin(2\alpha)=2\sqrt{l(b-l)}/b\ge2\sqrt{b-1}/b$.
+Hence $m_0\sin(2\alpha)\ge\sqrt{(b-1)/b}\ge1/\sqrt2$. Equal amplitudes within the marked
+set prove the uniformity assertion. If all addresses are marked the
+success probability is one, and if none is marked there is no hit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{p1:thm:two} and Corollary~\ref{p1:cor:point}]
+Search the first $k$ addresses from \eqref{p1:eq:online}. Row independence
+gives existence probability
+\[
+ 1-\prod_{i=1}^k(1-p_{R,(i)})\ge
+ 1-\exp\left(-\sum_{i=1}^k p_{R,(i)}\right)\ge(1-e^{-1})u_R(T).
+\]
+Searching after the reveal thus succeeds with probability at least
+$c_T u_R(T)$, where $c_T=\kappa(1-e^{-1})$ is universal. At $T=0$
+the single address with highest density attains $u_R(0)$ exactly.
+
+For any feasible $f$, prepare the list of Lemma~\ref{p1:lem:universal}. After the reveal
+choose by a fair coin whether to return an address from a matching
+record (an arbitrary address on a miss) or to search the first $k$
+addresses afresh. The coin is independent of the list, so the table
+in the search branch is still uniform. Success is at least
+\[
+ \tfrac12\min\{c_L,c_T\}\big(h_R(f)+u_R(T)\big).
+\]
+Averaging for a maximizer of \eqref{p1:eq:offline} proves Theorem~\ref{p1:thm:two} with
+$c=\tfrac12\min\{c_L,c_T\}$.
+
+For the corollary take $f=g/4$ from the particular
+preprocessing procedure. Proposition~\ref{p1:prop:point} bounds every
+continuation simultaneously for this $f$, so the same decoder achieves
+a fraction at least $\min\{c_L,c_T\}/18$ of $v_{\mathcal A}(R,T)$
+for each $R$. All the numbers $g(x,y)$ depend on the description of
+$\mathcal A$ and the uniform law of the table. They can be specified
+before any query to the actual table, independently of $T$.
+\end{proof}
+
+\section{From feasible weights to classical records}\label{p1:sec:list}
+
+To prove Lemma~\ref{p1:lem:universal}, we first allow $C_0P$ queries and records, where
+$C_0=70$. We restore both budgets in Section~\ref{p1:sec:rescale}.
+Fix $P\ge1$ and $f\in\F_P$. We will use the row norms to choose a
+distribution on addresses. A record that needs more weight than
+this distribution gives it will receive several chances to appear
+or a higher probability of being sampled.
+
+\subsection{Sampling weights and groups}
+
+Choose a distribution on $X$ satisfying
+\begin{equation}\label{p1:eq:a}
+ a_x\ \ge\ \frac12\left(\frac{\|f_x\|_2}{P}
+                      +\frac{\|f_x\|_\infty}{P^2}\right).
+\end{equation}
+The right sides sum to at most one by \eqref{p1:eq:feas}.
+Distribute any remaining mass arbitrarily. Omit addresses with $a_x=0$,
+for which $f_x=0$. Put $z(x,y)=\max\{1,f(x,y)/a_x\}$. Then
+$f(x,y)\le a_xz(x,y)\le1$, $z(x,y)\le2P^2$, and
+\[
+ \sum_x a_x\E_y z(x,y)^2
+ \le 1+\sum_{x:a_x>0}\frac{\|f_x\|_2^2}{a_x}
+ \le 1+2P\sum_x\|f_x\|_2\le 3P^2.
+\]
+Thus $z$ measures the amplification we seek relative to $a_x$.
+For $b_j=2^j$, $0\le j\le\lfloor\log_2(2P^2)\rfloor$, let $C_j$
+be the pairs with $a_x>0$ and $b_j\le z(x,y)<2b_j$. Write
+\[
+ r_j=\sum_x a_x\Pr_y[(x,y)\in C_j],\qquad
+ \rr_j=\sum_x a_x\one_{C_j}(x,H(x)).
+\]
+On $C_j$ the inequality $b_j\le z(x,y)$ gives two bounds. The first
+controls the query cost and the second the effect of conditioning on
+one record.
+\begin{equation}\label{p1:eq:energy}
+ \sum_j b_j^2r_j\le3P^2,\qquad
+ a_x b_j\le1\quad\text{whenever }(x,y)\in C_j.
+\end{equation}
+
+Omit empty groups. A group is \emph{small} if $b_jr_j<1$ and
+\emph{large} otherwise. For the analysis call a small group regular
+when $\rr_j\le32/b_j$, and a large group regular when
+$r_j/2\le\rr_j\le32r_j$. The algorithm knows $r_j$ and the group
+type. It never tests regularity or estimates $\rr_j$.
+For a fixed table, define the unit vector
+\begin{equation}\label{p1:eq:vj}
+ \ket{v_j}=\frac{1}{\sqrt{\rr_j}}
+      \sum_{x:(x,H(x))\in C_j}\sqrt{a_x}\ket{x,H(x)}
+      \quad(\rr_j>0).
+\end{equation}
+A group of zero realized mass contributes no records.
+
+\subsection{Small groups}\label{p1:sec:small}
+
+For each small group use separate fresh registers. Start with
+$\sum_x\sqrt{a_x}\ket x$ and run $t_j=\lfloor\sqrt{b_j}/32\rfloor$
+Grover iterations marking $(x,H(x))\in C_j$. A phase test computes and
+uncomputes $H(x)$ with two queries. Read the value with one last query,
+retaining the pair only on membership. The total query count is at most
+\[
+ \sum_j(2t_j+1)\ \le\ \frac{17}{16}\sum_j\sqrt{b_j}
+ \ \le\ \frac{17\sqrt2}{16(1-1/\sqrt2)}P<6P .
+\]
+For $\alpha_j=\arcsin\sqrt{\rr_j}$, the initial vector decomposes into
+its normalized marked and unmarked parts with coefficients
+$\sin\alpha_j,\cos\alpha_j$. Negating the marked part and reflecting
+about the initial state rotates by $2\alpha_j$ in this plane
+\cite{BHMT}. Thus the retention probability equals
+$\sin^2((2t_j+1)\alpha_j)$, also by continuity at the endpoints.
+Conditional on retention, the pair has exactly the law of measuring
+$\ket{v_j}$ from \eqref{p1:eq:vj}.
+
+For every regular small group this probability is at least
+$\gamma b_j\rr_j$ with $\gamma=1/(256\pi^2)$. For $b_j<1024$ we have $t_j=0$ and
+$\gamma b_j\le1$, so the probability $\rr_j$ suffices. Otherwise
+$\sqrt{b_j}/32\le2t_j+1\le3\sqrt{b_j}/32$, and
+\[
+ (2t_j+1)\alpha_j\le 3\pi\sqrt{32}/64<\pi/2.
+\]
+Use $\arcsin u\ge u$, $\arcsin u\le\pi u/2$ on $[0,1]$, and
+$\sin v\ge2v/\pi$ on $[0,\pi/2]$ to obtain the claim. We will combine
+the actual hit probabilities in Section~\ref{p1:sec:combine}.
+
+\subsection{Sampling the large groups together}\label{p1:sec:large}
+
+Let $J$ index the large groups. If $J$ is empty this part returns the
+empty list. At a mass of order $r_j$, the cost scale of separately
+preparing $b_jr_j$ records by amplitude amplification is
+$b_j\sqrt{r_j}$. The sum of these scales can exceed the square root
+of their sum of squares by an unbounded factor.
+
+For example, take $L=2^h$, $h\ge1$, $N=L^2$ and
+$P=\lceil L\sqrt h\rceil$. For $i=1,\ldots,h$ use disjoint subsets
+of $Y$ of density $4^{-i}$, with $M=4^h$. On subset $i$ take
+$f(x,y)=L2^i/N$, and use zero elsewhere. The two row-norm sums are
+$L\sqrt h$ and $L^2$, so uniform $a_x=1/N$ satisfies \eqref{p1:eq:a}.
+The resulting groups with $b_j=L2^i$ all have $b_jr_j=L2^{-i}\ge1$.
+Their separate scales sum to $hL$ while the square root of their
+sum of squares is $L\sqrt h$.
+We instead append a record in a superposition over groups.
+
+\begin{lemma}[Joint sampling]\label{p1:lem:joint}
+There is a quantum procedure for $J$ with at most $64P$ queries
+and at most $64P$ output records. On a fixed table it returns a flag
+and a list of length $n_j$ for each $j\in J$. On failure it returns
+empty lists. For each regular large group,
+\begin{equation}\label{p1:eq:joint}
+ \Pr[\mathrm{flag},\ n_j\ge\eta b_j\rr_j\mid H]\ge\delta,\qquad
+ \eta=\frac1{4\sqrt{32}},\quad\delta=\frac1{100}.
+\end{equation}
+A group of zero mass has length zero. Conditional on success and any
+length vector of positive probability, the records are independent.
+Each record in group $j$ has the distribution obtained by measuring
+$\ket{v_j}$ in \eqref{p1:eq:vj}.
+\end{lemma}
+
+The proof in Appendix~\ref{p1:sec:appendix} uses an append operator
+with coefficients $c_j=b_j\sqrt{r_j}/(2P)$. Their squared sum is at
+most $3/4$ by \eqref{p1:eq:energy}. An append to group $j$ contributes
+the normalized record state $\ket{v_j}$ with amplitude
+$c_j\sqrt{\rr_j}$. Its adjoint removes the last copy. Thus at each
+length vector there is only one possible direction for the record
+state. A walk for time $4P$ gives the $j$th length a time parameter
+$b_j\sqrt{r_j\rr_j}$, comparable to $b_j\rr_j$ on regular groups.
+We approximate this walk by polynomials of degree at most the total
+capacity. Each polynomial preserves the direction of the record
+state at every length. We will need no independence between lengths.
+
+\subsection{Hitting a fixed relation on a fixed table}\label{p1:sec:combine}
+
+Run both parts of the procedure and take the union of their records.
+Fix a relation $R$ and, for the moment, a table $H$. Put
+\[
+ \uu_j=\sum_x a_x\one_{C_j\cap R}(x,H(x)),\qquad w_j=b_j\uu_j .
+\]
+Let $J_s,J_l$ denote the regular small and regular large groups on
+this table, and set $Z_s=\sum_{j\in J_s}w_j$,
+$Z_l=\sum_{j\in J_l}w_j$. All groups are processed, even those omitted
+from these sums. We use $1-e^{-az}\ge(1-e^{-a})\capone{z}$ for
+$a,z\ge0$, by concavity on $[0,1]$ and monotonicity afterwards.
+
+For $j\in J_s$ of positive mass, the chance of returning an element
+of $R$ is at least
+$\gamma b_j\rr_j(\uu_j/\rr_j)=\gamma w_j$. For zero mass both
+sides vanish. The small-group experiments are independent conditional
+on $H$. Hence
+\begin{equation}\label{p1:eq:smallhit}
+ \Pr[\text{small hit}\mid H]\ge
+ 1-\prod_{j\in J_s}(1-\gamma w_j)
+ \ge 1-e^{-\gamma Z_s}\ge (1-e^{-\gamma})\capone{Z_s}.
+\end{equation}
+Here we multiply miss probabilities that already account for the
+chance of obtaining no record. Even a regular small group can produce
+a record with arbitrarily small probability.
+
+For $j\in J_l$ let $I_j$ indicate the joint event in
+\eqref{p1:eq:joint}, including the flag. Conditional on a successful
+flag and the lengths, the chance of a hit in the regular large groups is
+\[
+ 1-\prod_{j\in J_l}(1-\uu_j/\rr_j)^{n_j}
+ \ \ge\ 1-\exp\left(-\eta\sum_{j\in J_l}w_j I_j\right),
+\]
+where a zero length contributes a factor one. On flag failure the
+right side is zero as required. If $Z'=\sum_{j\in J_l}w_j I_j$, then
+$0\le Z'\le Z_l$ and
+\[
+ \E[\capone{Z'}\mid H]\ge
+ \frac{\E[Z'\mid H]}{\max\{1,Z_l\}}
+ \ge\delta\capone{Z_l}.
+\]
+This step uses only the marginals. The large-group hit probability is
+therefore at least $(1-e^{-\eta})\delta\capone{Z_l}$.
+The union has probability at least the larger of the two bounds. Since
+$\max\{\capone{a},\capone{b}\}\ge\frac12\capone{a+b}$ for $a,b\ge0$,
+\begin{equation}\label{p1:eq:fixed}
+ \Pr[L\cap R\ne\varnothing\mid H]\ge c_{\rm hit}\capone{Z},
+ \qquad Z=Z_s+Z_l,
+\end{equation}
+where $c_{\rm hit}=\tfrac12\min\{1-e^{-\gamma},\delta(1-e^{-\eta})\}$.
+
+\subsection{Averaging without losing rare records}\label{p1:sec:average}
+
+A record contributes to $Z$ only when its group is regular. We bound
+the probability of regularity conditional on that record. Fix
+$(x_0,y_0)\in C_j$ and condition on $H(x_0)=y_0$. Write
+$\pi_{xj}=\Pr_y[(x,y)\in C_j]$. The remaining
+rows are independent, so the conditional mean and variance satisfy
+\begin{align*}
+ \mu&=r_j+a_{x_0}(1-\pi_{x_0j})\in[r_j,r_j+1/b_j],\\
+ \sigma^2&=\sum_{x\ne x_0}a_x^2\pi_{xj}(1-\pi_{xj})\le r_j/b_j.
+\end{align*}
+Here $\pi_{xj}>0$ implies $a_x\le1/b_j$ by \eqref{p1:eq:energy}.
+For a large group $\mu\le2r_j$ and $\sigma^2\le\mu^2$. Write $\Pr_0$ and $\E_0$ for probability and expectation
+under the conditioning. Cauchy--Schwarz gives
+\[
+ \mu\le\frac\mu2+
+     \sqrt{\E_0[\rr_j^2]\Pr_0[\rr_j\ge\mu/2]},\qquad
+ \E_0[\rr_j^2]=\mu^2+\sigma^2\le2\mu^2 .
+\]
+Thus $\Pr_0[\rr_j\ge r_j/2]\ge1/8$. Markov's inequality gives
+$\Pr_0[\rr_j>32r_j]\le1/16$. For a small group,
+$\mu<2/b_j$ and Markov bounds the probability of $\rr_j>32/b_j$
+by $1/16$. In either case
+\begin{equation}\label{p1:eq:reg}
+ \Pr[j\text{ regular}\mid H(x_0)=y_0]\ge1/16 .
+\end{equation}
+
+Remove the regularity restriction and put $Z_{\rm all}=\sum_j w_j$,
+$\mu_0=\E Z_{\rm all}$. Expanding by records and using \eqref{p1:eq:reg} gives
+\[
+ \E Z=\sum_j\sum_{(x,y)\in C_j\cap R}
+      \frac{a_x b_j}{M}\Pr[j\text{ regular}\mid H(x)=y]
+      \ge\frac{\mu_0}{16}.
+\]
+Regularity depends on the whole table. To bound the second moment
+we use $Z\le Z_{\rm all}$ first. By disjointness
+$Z_{\rm all}$ is the sum of independent row contributions
+$a_x\sum_j b_j\one_{C_j\cap R}(x,H(x))$ in $[0,1]$. Their variances
+are bounded by their means, so
+$\E Z^2\le\E Z_{\rm all}^2\le\mu_0^2+\mu_0$.
+For $\mu_0>0$, applying Cauchy--Schwarz to
+$Z=\sqrt{Z/(1+Z)}\sqrt{Z(1+Z)}$ gives
+\[
+ \E\capone{Z}\ge\E\frac{Z}{1+Z}
+ \ge\frac{(\E Z)^2}{\E Z+\E Z^2}
+ \ge\frac{\mu_0}{256(\mu_0+2)}
+ \ge\frac1{768}\capone{\mu_0}.
+\]
+The last bound holds for $\mu_0=0$. Finally
+$a_x b_j\ge f(x,y)/2$ on $C_j$, hence $\mu_0\ge\ell_R(f)/2$.
+We conclude from \eqref{p1:eq:fixed} that the unscaled construction gives
+\begin{equation}\label{p1:eq:unscaled}
+       \Pr[L\cap R\ne\varnothing]\ge\frac{c_{\rm hit}}{1536}h_R(f).
+\end{equation}
+The procedure does not depend on $R$.
+
+\subsection{Restoring the exact budget}\label{p1:sec:rescale}
+
+The small groups use fewer than $6P$ queries and at most as many
+records. Lemma~\ref{p1:lem:joint} bounds the cost for the large groups
+by $64P$ queries and $64P$ records. Each total is at most $C_0P=70P$.
+Thus \eqref{p1:eq:unscaled} also gives a version of Theorem~\ref{p1:thm:two} with
+\[
+ \OPT(C_0P,T)\ge\tfrac12\min\{c_{\rm hit}/1536,c_T\}
+             \min\{1,\Phi(P)+\Psi(T)\}.
+\]
+One can use the same fair coin as in Section~\ref{p1:sec:finish}.
+At $P=0$ the empty list suffices for \eqref{p1:eq:unscaled}.
+
+For the original budgets, if $P\ge C_0$, set
+$P'=\lfloor P/C_0\rfloor$, $\rho=P'/P$ and use $f'=\rho^2 f$.
+The two norm sums are at most $\rho^2P\le P'$ and $\rho^2P^2=(P')^2$,
+Since $\lfloor u\rfloor\ge u/2$ for $u\ge1$, we have $\rho\ge1/(2C_0)$.
+The cap in \eqref{p1:eq:offline} gives
+$h_R(f')\ge\rho^2 h_R(f)\ge h_R(f)/(4C_0^2)$.
+Both costs are at most $P$. If $1\le P<C_0$, choose an address with
+probabilities at least $\|f_x\|_\infty/P^2$, distributing any slack
+arbitrarily. A single classical query returns a true pair with hit
+probability at least $\ell_R(f)/P^2\ge h_R(f)/C_0^2$. At $P=0$,
+$f=0$ and the empty list suffices. Thus \eqref{p1:eq:unscaled} proves
+Lemma~\ref{p1:lem:universal} for all budgets with
+\begin{equation}\label{p1:eq:listconstant}
+ c_L=\frac{c_{\rm hit}}{6144\cdot70^2}
+ =\frac{\min\{1-e^{-\gamma},(1-e^{-\eta})/100\}}
+        {12288\cdot70^2}.
+\end{equation}
+
+\section{Applications}\label{p1:sec:disclosure}
+
+\subsection{A uniformly revealed salt}\label{p1:sec:salt}
+
+Partition the addresses into $D$ disjoint sets $X_1,\ldots,X_D$ of
+size $n$, so $N=Dn$. A uniform independent salt $j$ restricts the
+answer to $X_j$. The accepted values there form a public set
+$S_j\subseteq Y$ of density $p$, known before preprocessing.
+The $S_j$ may coincide. The relation is $X_j\times S_j$.
+In this case
+\begin{equation}\label{p1:eq:salt}
+ \Phi(P)=\frac1D\min\{D,Dnp,P^2p,P\sqrt p\},\qquad
+ \Psi(T)=\min\{1,np,(T+1)^2p\}.
+\end{equation}
+With these values Theorem~\ref{p1:thm:two} gives
+$\OPT(P,T)=\Theta(\min\{1,\Phi(P)+\Psi(T)\})$.
+
+To prove \eqref{p1:eq:salt}, observe that for $x\in X_j$ the mass
+$\E_y f(x,y)\one_{S_j}(y)$ is at most $p\|f_x\|_\infty$ and at
+most $\sqrt p\|f_x\|_2$ by Cauchy--Schwarz. Summing these bounds,
+using $f\le1$, and capping the contribution of each salt gives the
+upper bound on $\Phi$. When $p>0$, put
+\[
+ f(x,y)=\min\left\{1,\frac{P^2}{Dn},\frac{P}{Dn\sqrt p}\right\}
+             \one_{S_j}(y) \quad (x\in X_j).
+\]
+If the coefficient is $\alpha$, the two norm sums are $Dn\alpha\sqrt p$
+and $Dn\alpha$. Every salt has mass $np\alpha$, so the feasible
+array attains the bound. For $p=0$ both quantities vanish.
+The formula for $\Psi$ follows because precisely the $n$ rows of the
+chosen salt have density $p$ and the rest have density zero.
+
+When $np\ge1$, preprocessing contributes on the scale of $P^2p/D$
+up to $P=1/\sqrt p$. It then contributes on the scale of
+$P\sqrt p/D$ until $P=D/\sqrt p$. The two row budgets in
+\eqref{p1:eq:feas} account for the change of slope.
+
+\subsection{Public disclosures}\label{p1:sec:public}
+
+Suppose a public name $j\in\{1,\ldots,K\}$ selects a verification
+set $R_j\subseteq Y$ of density $p_j=|R_j|/M$. The revealed relation
+is $X\times R_j$, so the verifier accepts exactly when $H(x)\in R_j$.
+A public rule for producing names gives a lower bound even for
+overlapping sets. For disjoint sets we determine the optimum up to
+constants from their densities and the distribution of the name.
+
+\paragraph{The disclosure law.}
+
+On an independent uniform input $y$, let an honest trial accept and
+announce name $j$ with probability $a_j(y)$, where
+\[
+ a_j(y)\ge0,\quad a(y)=\sum_{j=1}^K a_j(y)\le1,\qquad
+ a_j(y)>0\ \Longrightarrow\ y\in R_j .
+\]
+The trial and its randomness can be implemented from public data.
+Let $\theta_j=\E_y a_j(y)$, $\theta=\sum_j\theta_j>0$. We condition
+on a disclosure event $E$ of positive probability. Assume that the
+target table and name $J$ obey
+\begin{equation}\label{p1:eq:ind}
+ \Pr[H=h,J=j\mid E]=M^{-N}q_j,\qquad q_j=\theta_j/\theta .
+\end{equation}
+The conditional game samples this joint law independently of the
+algorithm's private randomness, with no other side information, and
+reveals only $J$ after preprocessing. For example, take the first
+accepted trial in a window of $W\ge1$ independent trials generated
+independently of $H$. Then $\Pr[E]=1-(1-\theta)^W$ and
+$\Pr[J=j,E]=\theta_j\sum_{i=0}^{W-1}(1-\theta)^i$, which proves
+\eqref{p1:eq:ind}.
+
+\begin{theorem}[Independent disclosure]\label{p1:thm:disclosure}
+Let $K\ge1$ be an upper bound on the number of names
+(pad with zero-probability names as needed). Under \eqref{p1:eq:ind}, for
+$A=\min\{N,P^2,P/\sqrt\theta\}$ the conditional game satisfies
+\begin{equation}\label{p1:eq:B1}
+ \OPT(P,0)\ \ge\ c_1\sum_j q_j\capone{A\theta_j}\,
+ \ge\ \frac{3c_1}{4}\capone{A\theta/K}
+\end{equation}
+with a universal $c_1>0$. The verification sets can overlap.
+For $P\ge1$ the bound is tight up to constants for exactly $K$
+pairwise disjoint sets of the same positive size when the trial accepts
+exactly on their union and names the unique containing set
+(Corollary~\ref{p1:cor:symmetry}).
+\end{theorem}
+
+\begin{proof}[Proof by block search]
+We apply the random-iteration search of Boyer et al.~\cite{BBHT}
+on disjoint blocks. At $P=0$ the right side vanishes. For $P\ge1$ let
+\[
+ b=\min\{N,P^2,\lfloor1/\theta\rfloor\},\quad
+ d_b=\lceil\sqrt b\rceil,\quad
+ n=\left\lfloor\min\{N/b,P/d_b\}\right\rfloor .
+\]
+Since $b\le N$ and $d_b\le P$, both ratios are at least one. Select $n$ disjoint blocks of $b$
+addresses. Independently at each address draw a deterministic rule
+with the honest trial law, for instance by drawing its response to
+each possible input $y$ independently in advance. Hold the rule fixed
+across repeated coherent evaluations at this address. The label at each
+address is now failure or a name, independently across addresses, with
+probabilities $1-\theta$ and $\theta_j$.
+
+On each block run Lemma~\ref{p1:lem:search} with $T=d_b-1$, marking any
+acceptance. Use one more query to read and check the value and keep
+the pair on acceptance. After disclosure we test the saved pairs
+directly against the revealed set. The query cost is at most $nd_b\le P$.
+Conditional on the acceptance indicators the chosen address depends
+only on those indicators and fresh search randomness. Each accepting
+address has conditional name law $\theta_j/\theta$. Thus the chance
+per block to store a record for $j$ is at least
+\[
+ \kappa(1-(1-\theta)^b)\,\theta_j/\theta
+ \ge \kappa(1-e^{-1})b\theta_j
+\]
+since $b\theta\le1$. Using $\lfloor z\rfloor\ge z/2$ for $z\ge1$
+and $d_b\le2\sqrt b$, we can bound the number of covered addresses by
+\[
+ nb\ge\tfrac12\min\{N,Pb/d_b\}
+ \ge\tfrac14\min\{N,P\sqrt b\}
+ \ge A/(4\sqrt2).
+\]
+For the last step $b\ge\min\{N,P^2,1/\theta\}/2$ and
+$P\sqrt N\ge\min\{N,P^2\}$. Independent blocks give probability
+at least $1-\exp(-\kappa(1-e^{-1})nb\theta_j)$ of obtaining a record
+with name $j$. Such a record always verifies for $j$ by the support
+condition. With
+$c_1=1-\exp(-\kappa(1-e^{-1})/(4\sqrt2))$, concavity on $[0,1]$
+and monotonicity give a lower bound of $c_1\capone{A\theta_j}$.
+By \eqref{p1:eq:ind} the table keeps its uniform law for each revealed
+name of positive probability. Averaging with weights $q_j$ proves
+the first inequality in \eqref{p1:eq:B1}.
+
+For the second, let $t=A\theta/K$ and $z_j=Kq_j$. Then
+$A\theta_j=tz_j$ and $\sum_j z_j=K$. For $t,z\ge0$ we have
+$\capone{tz}\ge\capone{t}\capone{z}$, since the product on the right
+is at most both $1$ and $tz$. Thus
+\[
+ \sum_j q_j\capone{A\theta_j}
+ \ge \capone{t}\left(1-\frac1K\sum_{j:z_j<1}z_j(1-z_j)\right)
+ \ge \tfrac34\capone{t}.
+\]
+The last step uses $z(1-z)\le1/4$.
+\end{proof}
+
+The coefficient $3/4$ in this comparison of capped sums is
+asymptotically sharp. Take $N=P=K$, $\theta=1$ and $R_j=Y$ for all
+$j$. Let the trial choose names independently of its input with
+probabilities $q_j=z_j/K$, where $z_1=\cdots=z_{K-1}=1/2$ and
+$z_K=(K+1)/2$. Then $A=K$ and $t=1$, so the ratio of the two
+capped quantities is $1-(K-1)/(4K)=3/4+1/(4K)$.
+
+\paragraph{Derivation from Lemma~\ref{p1:lem:universal}.}
+The same conclusion with $c_1=c_L$ follows by taking
+$f(x,y)=(A/N)a(y)$. It is bounded by one and its row-norm sums
+are at most $A\sqrt\theta\le P$ and $A\le P^2$ because $a^2\le a$.
+Also $a\one_{R_j}\ge a_j$, so $\ell_{X\times R_j}(f)\ge A\theta_j$.
+Lemma~\ref{p1:lem:universal} gives $c_L\capone{A\theta_j}$ for every fixed name. The
+averaging argument above applies unchanged.
+
+\subsection{Optimization for value-only relations}\label{p1:sec:value}
+
+Now let the name have any distribution $(q_j)$ independent of the table
+and of preprocessing. Set $D_P=\min\{N,P^2\}$. For \emph{any}
+value-only relations the aggregate $F(y)=\sum_x f(x,y)$ satisfies
+\begin{equation}\label{p1:eq:aggregate}
+ 0\le F\le D_P,\qquad \|F\|_2\le P,\qquad
+ \ell_{X\times R_j}(f)=\E_y F(y)\one_{R_j}(y).
+\end{equation}
+The first bound follows separately from the box and the sum of row
+maxima, and the second from the triangle inequality. Conversely any
+such $F$ lifts to $f(x,y)=F(y)/N$ in $\F_P$. The two row-norm
+sums are $\|F\|_2$ and $\|F\|_\infty$, and $F\le N$ gives $f\le1$.
+Thus even for overlapping sets we can compute $\Phi(P)$ with one
+weight per value instead of one per address--value pair.
+\[
+ \Phi(P)=\max_{\substack{0\le F\le D_P\\ \|F\|_2\le P}}
+       \sum_j q_j\min\{1,\E_y F(y)\one_{R_j}(y)\}.
+\]
+
+\begin{theorem}[Disjoint sets]\label{p1:thm:disjoint}
+If the $R_j$ are pairwise disjoint, then
+\begin{equation}\label{p1:eq:B2}
+ \boxed{\begin{aligned}
+ \Phi(P)&=\max_{\boldsymbol t}\ \sum_j q_j\capone{t_j}\\
+ \text{subject to}\quad
+ &0\le t_j\le D_P p_j,\qquad
+ \sum_{j:p_j>0}\frac{t_j^2}{p_j}\le P^2 .
+ \end{aligned}}
+\end{equation}
+A zero-density set has $t_j=0$ and its weight $q_j$ stays in the objective.
+Moreover,
+\begin{equation}\label{p1:eq:B2opt}
+ \OPT(P,T)=\Theta\left(\min\left\{1,\Phi(P)+
+            \sum_j q_j\capone{k p_j}\right\}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take $t_j=\E_y F(y)\one_{R_j}(y)$ in \eqref{p1:eq:aggregate}. It is
+between zero and $D_Pp_j$. By Cauchy--Schwarz on each set,
+$t_j^2/p_j\le\E_y F(y)^2\one_{R_j}(y)$ if $p_j>0$.
+Sum using disjointness. Conversely put $F=t_j/p_j$ on each nonempty
+$R_j$ and zero off the union. The constraints of \eqref{p1:eq:B2}
+give exactly the required box and norm bounds. The preceding lift
+realizes every $t_j$, proving both directions. The row densities
+for name $j$ are all $p_j$, so \eqref{p1:eq:B2opt} follows from Theorem~\ref{p1:thm:two}.
+\end{proof}
+
+\paragraph{An explicit optimizer.}
+Set $u_j=\min\{1,D_Pp_j\}$ and $I=\{j:p_jq_j>0\}$.
+Take $t_j=0$ outside $I$.
+On $I$ we can cap each $t_j$ at $u_j$ without changing its contribution.
+The objective is then linear. If $\sum_{j\in I}u_j^2/p_j\le P^2$,
+use $t_j=u_j$. Otherwise $P>0$ and
+\begin{equation}\label{p1:eq:threshold}
+ t_j=\min\{u_j,\lambda p_jq_j\},\qquad
+ \sum_{j\in I} t_j^2/p_j=P^2
+\end{equation}
+on the remaining indices. The sum increases continuously from zero,
+strictly until all caps are reached, so the positive scalar $\lambda$
+exists and is unique. For the value in \eqref{p1:eq:threshold} each $t_j$, $j\in I$, maximizes
+$q_j t-t^2/(2\lambda p_j)$ on its interval. Summing these inequalities
+and using saturation of the quadratic constraint proves optimality
+against every feasible capped vector.
+
+At $T=0$ the contribution from guessing is $\sum_jq_jp_j$.
+When also $P=0$ this is the exact success probability. For $P\ge1$ it is at most $\Phi(P)$,
+by taking $F=1$. A constant factor in \eqref{p1:eq:B2opt} is necessary
+even when preprocessing reads the whole table. Take one set of density
+$1/2$, $N=2$ and $P=2$. Equation~\eqref{p1:eq:B2} gives $\Phi(P)=1$.
+Exhaustive search succeeds exactly when a matching entry exists,
+with probability $1-(1-1/2)^2=3/4$.
+
+\subsection{Symmetry and the hypotheses for window bounds}
+
+\begin{corollary}[Matching bounds under symmetry]\label{p1:cor:symmetry}
+Suppose there are exactly $K$ disjoint verification sets with
+$p_j=p>0$ and the independent disclosure is uniform on them. Then
+\begin{align}
+ \Phi(P)&=\min\left\{1,Np,P^2p,P\sqrt{p/K}\right\},\label{p1:eq:sym}\\
+ \OPT(P,0)&=\Theta\big(\min\{1,p+\Phi(P)\}\big).\label{p1:eq:symopt}
+\end{align}
+If the honest trial satisfies the support condition and
+$a=\one_{\cup_jR_j}$, then $\theta=Kp$ and \eqref{p1:eq:ind} implies
+uniformity. In this case $\Phi(P)=\capone{\theta A/K}$.
+Under this rule and \eqref{p1:eq:ind}, Theorem~\ref{p1:thm:disclosure}
+gives the optimal order of success for $P\ge1$.
+\end{corollary}
+\begin{proof}
+Use the capped variables above. Their average is at most
+$\min\{1,D_Pp\}$ and, by Cauchy--Schwarz, at most $P\sqrt{p/K}$.
+Setting every variable equal to the smaller bound is feasible
+and gives equality in
+\eqref{p1:eq:sym}. Equation~\eqref{p1:eq:B2opt} gives \eqref{p1:eq:symopt}.
+Under the stated trial rule, disjointness and support force
+$a_j=\one_{R_j}$ pointwise. Hence $\theta_j=p$, $\theta=Kp$ and
+$q_j=1/K$ under \eqref{p1:eq:ind}. Substitution in \eqref{p1:eq:sym}
+gives $\Phi(P)=\capone{\theta A/K}$. For $P\ge1$, $p\le\Phi(P)$,
+so \eqref{p1:eq:symopt} gives $\OPT(P,0)=\Theta(\Phi(P))$.
+\end{proof}
+
+Consequently, for prescribed $(M,K,\theta)$ and $P\ge1$ the union
+rule attains the order of the universal lower bound in
+Theorem~\ref{p1:thm:disclosure} whenever equal disjoint sets of density
+$\theta/K$ exist. Such sets exist if $M\theta/K$ is a positive
+integer and $0<\theta\le1$.
+
+For fixed disjoint sets of equal size, uniform disclosure minimizes $\Phi$
+over all independent name distributions. The equal feasible vector
+in the proof attains the value in \eqref{p1:eq:sym} under every
+distribution, and for the uniform distribution it is optimal.
+
+For the deterministic union rule, suppose $N\ge 1/p$ so that $Np$
+does not bind. Comparison of the terms in \eqref{p1:eq:sym} gives
+\[
+ \Phi(P)=
+ \begin{cases}
+ P^2p & 0\le P\le 1/\sqrt\theta,\\
+ Pp/\sqrt\theta & 1/\sqrt\theta\le P\le K/\sqrt\theta,\\
+ 1 & P\ge K/\sqrt\theta.
+ \end{cases}
+\]
+In the middle interval the assumption $N\ge1/p$ can be weakened to
+$N\ge P/\sqrt\theta$, since then $Np\ge Pp/\sqrt\theta$.
+
+\paragraph{Independent trials in a window.}
+Take the first accepted trial in a window of $W$ independent trials
+under the union rule, all independent of $H$. Suppose
+\[
+  1/\sqrt\theta\le P\le K/\sqrt\theta,\qquad
+  N\ge P/\sqrt\theta,\qquad W\theta=\Theta(1).
+\]
+Conditional on completion, the optimal success probability is
+\[
+                         \OPT(P,0)=\Theta(Pp\sqrt W).
+\]
+Indeed, \eqref{p1:eq:ind} holds and $P\ge1$, so \eqref{p1:eq:symopt} gives
+success of order $\Phi(P)=Pp/\sqrt\theta$. The window assumption
+gives $1/\sqrt\theta=\Theta(\sqrt W)$. By the union bound a positive
+constant lower bound on completion implies $W\theta=\Omega(1)$.
+The upper bound $W\theta=O(1)$ is a separate assumption. For fixed
+$\theta>0$ and growing $W$, completion tends to one.
+
+\paragraph{Necessity of the disclosure hypotheses.}
+\begin{enumerate}
+\item \emph{Dependent disclosure.}
+For $P=N=1$ and a uniform bit $H(x)$, take the honest input
+$y=1-H(x)$, always accept and reveal $J=y$, with $R_j=\{j\}$
+for the two bit labels. The honest input and the target are both
+uniform. The target never matches. The bound in \eqref{p1:eq:B1} would
+give positive success without the independence requirement.
+
+\item \emph{Random thinning.}
+Let $M=d$ be a growing power of two, $K=2$, $R_1=\{0\}$ and
+$R_2=\{1\}$. On either value accept with probability $d^{-2}$, and
+otherwise reject. Use an independent trial conditioned on acceptance.
+Then $p=1/d$, $\theta=2/d^3$ and $q_1=q_2=1/2$. For $N=d^2$ and
+$P=d$, $A=d^2$, hence $p+\theta A/K=2/d$. Reading $d$ distinct
+addresses classically already yields a matching record with probability
+$1-(1-1/d)^d\to1-e^{-1}$. Equation~\eqref{p1:eq:sym} gives $\Phi(P)=1$.
+The support of the honest acceptance rule is the union, yet
+$\theta\ne Kp$.
+
+\item \emph{Skewed disclosure.}
+Take $N=K=M=d=4^l$ with singleton sets, $P=\sqrt d$. Accept on value
+one with certainty and on each other value with probability $d^{-2}$.
+For an independent accepted trial,
+$q_1=1/(1+(d-1)/d^2)\to1$. The choice
+$f(x,y)=\one_{\{1\}}(y)$ has norm sums $\sqrt d,d$ and yields
+$\Phi(P)\ge q_1$. Success is of constant order by Theorem~\ref{p1:thm:two}.
+Substitution of $p=1/d$ in the uniform-law formula would give
+$\Phi(P)=d^{-1/2}$.
+\end{enumerate}
+
+Suppose a larger protocol keeps, conditional on the disclosure event
+$E$, the joint law and the query model of this disclosure game, and a
+matching record suffices for success within the budget. Then the
+construction attains the conditional success probability of
+Theorem~\ref{p1:thm:disclosure} on $E$, and hence an overall success
+probability of at least $\Pr(E)$ times that bound. If the protocol
+samples from the conditional law from the start, the bound applies
+directly.
+
+\subsection{Each constraint matters}
+
+\begin{proposition}\label{p1:prop:necessary}
+At $T=0$, deleting any one of the upper constraints $f\le1$,
+$\sum_x\|f_x\|_2\le P$, or $\sum_x\|f_x\|_\infty\le P^2$ in
+\eqref{p1:eq:feas} can overestimate the optimal success probability by a
+factor of order $P$, even for uniform names and disjoint sets of equal size.
+\end{proposition}
+\begin{proof}
+Take $P$ through powers of two. In the first two examples the relaxed
+program has value one.
+\begin{enumerate}
+\item Without the pointwise upper bound, take $N=1$, $M=P$ and one
+singleton set. Assign $f=P$ on this value and zero elsewhere.
+The norm sums are $\sqrt P$ and $P$. The actual success probability
+is $1/P$, because the address is forced.
+\item Without the linear budget, take $N=M=K=P^2$ and all singleton
+sets. The constant array $f=1$ works. By \eqref{p1:eq:sym} and
+\eqref{p1:eq:symopt}, the true optimum has order $1/P$.
+\item Without the quadratic budget, take $N=M=P^4$ and one singleton
+set. Put $f=1/P$ on that value at every address and zero elsewhere.
+The linear budget is met with equality and the mass is $1/P$.
+This is the relaxed optimum. For the singleton $\{y_0\}$ every feasible
+array has mass at most
+\[
+ \frac1M\sum_x f(x,y_0)\le\frac1{\sqrt M}\sum_x\|f_x\|_2
+ \le \frac{P}{\sqrt M}=\frac1P .
+\]
+Equations~\eqref{p1:eq:sym} and \eqref{p1:eq:symopt} give true success
+of order $1/P^2$.
+\end{enumerate}
+\end{proof}
+
+\input{parts/advice}
+\input{parts/overlap}
+
+\section{Related work}\label{p1:sec:related}
+
+\paragraph{The cost of producing advice.}
+Ghoshal and Tessaro~\cite[Theorem~1]{GT} bound the cost of a
+classical attack by its query budgets $(T_1,T_2)$ before and after
+the challenge. For a fully salted game with an $s$-bit salt they
+preserve the advantage in an unsalted simulation with at most
+$T_1/2^s+T_2$ queries in expectation. For the independent salt in
+Section~\ref{p1:sec:salt}, we determine the optimal success probability
+up to constants with quantum queries and budgets on every branch.
+Distinct salts select disjoint address sets in that construction.
+Theorem~\ref{p1:thm:two} also covers relations that share addresses and accept
+overlapping sets of values there. Related work on
+indifferentiability studies composition for classical attacks with two query
+budgets~\cite{GKS} and precomputation with quantum advice~\cite{CPZ}.
+
+\paragraph{Advice length.}
+In the auxiliary-input random oracle model, presampling goes back to
+Unruh~\cite{Unruh}. Coretti et al.~\cite{CDGS} sharpened the bounds.
+Guo et al.~\cite{GLLZ} developed quantum bit fixing.
+For inversion, Chung, Liao and Qian~\cite{CLQ} study the tradeoff
+between advice length $S$ and the number $T$ of queries after the
+challenge. Consider a random
+function from $[N]$ to $[N]$ with the image of a random input as
+the challenge. For $T\ge1$, Chung, Guo, Liu and Qian~\cite[Theorem~1.1]{CGLQ}
+give $ST+T^2=\widetilde\Omega(N)$ for constant success even with
+quantum advice. Under the same conditions on the function and $T$,
+Liu~\cite[Theorem~7.1]{Liu} bounds inversion success by $O((ST+T^2)/N)$.
+In our game the relation is independent of the function and we charge
+for the queries used to produce advice. For example, a uniformly
+chosen target value can have no preimage.
+
+Advice length also enters bounds for short collisions~\cite{ACDW},
+permutation inversion~\cite{ABCGY} and quantum challenges~\cite{DL}.
+Agrawal, Ghoshal and Koppula~\cite{AGK26md} give a tight bound
+for two-block Merkle--Damg{\aa}rd collisions with quantum advice.
+Huang and Liao~\cite{HL26} bound the loss from repeated adaptive
+reprogramming with quantum advice.
+Dong, Liu and Wu~\cite[Theorem~5.13]{DLW} bound salted tuple-property
+finding in terms of the advice length and the number of independent
+salts under hypotheses on transition probabilities.
+For a separation at $T=0$, Liu~\cite[Definition~8.2 and Theorem~8.4]{Liu}
+uses a codeword whose verification checks multiple oracle entries.
+Li et al.~\cite{LLPY} study separations for classically accessible
+oracles. With the single-row verifier of Theorem~\ref{p1:thm:two}, keeping an
+arbitrary quantum state after $P$ queries improves success by at most
+a constant factor over keeping $P$ classical records obtained with
+the same quantum query budget.
+
+\paragraph{Postselection and query recording.}
+Hhan, Jo and Liu~\cite[Theorem~3.5]{HJL} characterize the advantage
+in quantum bit fixing by an operator norm restricted to databases
+of size at most $P$. Their converse prepares states in that subspace
+with at most $P$ queries and postselection. The proof of their
+Theorem~4.2 separates contributions from the existing database and
+from subsequent queries for independent salts. Postselection matters
+already on a table with one address and one acceptable value.
+Conditioning on seeing that value in one query
+gives success one. With actual branch probabilities, success is
+$1/M$ for every query budget. In \eqref{p1:eq:center} we use the
+normalization of the algorithm's state for each table separately.
+
+The row statistics in Section~\ref{p1:sec:upper} use Zhandry's compressed
+oracle~\cite{Zrecord} and the perspective of Chung et al.~\cite{CFHL}
+on transitions between database properties. We combine a query
+hybrid~\cite{BBBV} with a weighted observable to obtain both norm
+constraints on the same array. Lemma~\ref{p1:lem:universal} realizes every feasible array
+in the sense of \eqref{p1:eq:B}. Cakan, Khurana and Tomer~\cite{CKT}
+use classical queries to estimate the acceptance probability of a
+quantum algorithm to additive accuracy on most inputs, with query
+cost polynomial in the inverse accuracy. Here a quantum procedure
+outputs true records, and the guarantee for each fixed relation is
+multiplicative in expectation over the table.
+
+\paragraph{Sampling and state generation.}
+Grover search \cite{Grover}, unknown-count search \cite{BBHT} and
+amplitude amplification \cite{BHMT} suffice for the direct proof of
+Theorem~\ref{p1:thm:disclosure}. General state conversion \cite{LMRSS} and quantum rejection
+sampling \cite{ORR} address transformations to specified target states.
+Hamoudi \cite[Theorem 1]{Ham} prepares $k$ copies of one state specified
+by a nonzero, nonnegative length-$n$ weight vector, for $1\le k\le n$, with
+success at least $1-\epsilon$ in $O(\sqrt{kn}\log(1/\epsilon))$
+expected queries to the weights. In our model the weights are public
+and each query returns a table value.
+Our mixed row norms govern the cost of drawing different numbers
+of samples from several conditional laws without estimating the
+realized group masses.
+
+Van Apeldoorn, Gribling and Nieuwboer~\cite{AGN} find all $k$ marked
+items among $n$ with $O(\sqrt{nk})$ queries at constant error.
+Elbassioni and Ray~\cite[Theorem~3.2]{ER} give a batched Grover
+search algorithm. For $k$ disjoint groups among $n$ items, their
+sampling algorithm uses $O(\sqrt{nk}\log(n/\epsilon))$ input queries for
+$0<\epsilon<1/2$. With probability at least $1-\epsilon$ every group
+receives a correct answer. Given this event the samples in nonempty
+eligible sets are independent and uniform. Lemma~\ref{p1:lem:joint}
+requires only a marginal length bound for each regular large group,
+so the lengths may be correlated. Given success and the lengths on
+a fixed table, the records are independent with a different weighted
+law for each group. The append operator and real polynomial
+transformation~\cite{GSLW} give a query bound without a logarithmic
+loss for the coverage objective in \eqref{p1:eq:B}.
+
+\paragraph{Signature lower bounds.}
+Barak and Mahmoody~\cite{BM2008} relate the black-box security of one-time
+signatures to the number of oracle queries. For nonadaptive verifiers
+under salted soundness, Chayet et al.~\cite{CHMY} lower-bound the
+combined public-key and signature length for one-time signatures
+and the signature length for many-time schemes.
+
+\localappendices
+\begingroup
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\section{A quantum walk for the large groups}\label{p1:sec:appendix}
+
+We prove Lemma~\ref{p1:lem:joint}. Recall that $J$ consists of the groups
+with $b_jr_j\ge1$. If $J$ is empty, return empty lists and a success
+flag. Otherwise we construct a finite register for all lists and a Hermitian operator
+$B_d$ on this register. The circuit will apply a polynomial in $B_d$.
+An infinite walk enters only in the calculation of length probabilities.
+
+\subsection{An exact block encoding on the full list space}\label{p1:sec:encode}
+
+Set $d=64P$ and $c_j=b_j\sqrt{r_j}/(2P)$ for $j\in J$.
+Thus $\sum_{j\in J} c_j^2\le3/4$. Set
+$c_*=(1-\sum_{j\in J}c_j^2)^{1/2}$. Our finite system has a basis
+indexed by tuples $L=(L_j)_{j\in J}$ of ordered lists of pairs in
+$X\times Y$ of total length at most $d$. Repetitions, entries in the
+wrong group, and values inconsistent with $H$ are allowed.
+Use a canonical encoding. If there are unused bit strings, including
+malformed slot or length data, treat each as a separate invalid basis
+state. All tags below denote orthogonal sectors of a common enlarged
+space.
+
+For any basis string $L$, including an invalid string, define
+\[
+ V_1\ket L=\sum_x\sqrt{a_x}\ket{\mathrm{common},L,x,H(x)}.
+\]
+For a parsable tuple $L$ use the second map
+\begin{align*}
+ V_2\ket L&=c_*\ket{\mathrm{unused},L}+\sum_{j\in J}c_j\ket{w(L,j)},\\
+ \ket{w(L,j)}
+ &=\begin{cases}
+ \ket{\mathrm{common},L^{-j},x,y}
+     &\text{if } L_j\text{ ends in }(x,y)\in C_j,\\
+ \ket{\mathrm{bad},L,j}&\text{otherwise}.
+ \end{cases}
+\end{align*}
+Here $L^{-j}$ pops only the last item of $L_j$. Empty lists use
+the second case. For an invalid string put
+$V_2\ket L=\ket{\mathrm{invalid},L}$.
+
+The first map is an isometry since it preserves $L$. In the common
+sector of the second map, the pair $(x,y)$ uniquely determines $j$
+by disjointness of the public groups. Appending it to that component
+recovers $L$. Thus the map from contributing $(L,j)$ to common basis
+vectors is injective, independently of all earlier records. All other
+sectors retain their input labels. The images are orthonormal since
+$c_*^2+\sum_j c_j^2=1$. In particular $V_1^\dagger V_1=V_2^\dagger V_2=I$.
+The second map tests only public syntax and group membership. Equality
+of a popped value to $H(x)$ is enforced by the overlap with $V_1$.
+
+On a parsable input of total length less than $d$ this overlap gives
+\begin{equation}\label{p1:eq:overlap}
+ A_d\ket L:=V_2^\dagger V_1\ket L
+ =\sum_{j\in J}c_j
+   \sum_{x:(x,H(x))\in C_j}\sqrt{a_x}\ket{L\mathbin{\|}_j(x,H(x))},
+\end{equation}
+where $\mathbin{\|}_j$ denotes append. At full capacity a common pop
+cannot leave $d$ records, so the overlap is zero. It is also zero on
+invalid strings. No invalid string is in the range of $A_d$.
+
+For $\rr_j>0$ let $S_{j,d}$ append $\ket{v_j}$ on component $j$,
+with zero action at capacity and on invalid strings. This partial
+isometry has norm at most one. In the analysis we omit terms with
+$\rr_j=0$ from operator identities. Consequently
+\[
+ A_d=\sum_{j\in J} c_j\sqrt{\rr_j}\,S_{j,d},\qquad
+ B_d=\tfrac12(A_d+A_d^\dagger).
+\]
+By the triangle inequality and Cauchy--Schwarz,
+\[
+ \|B_d\|\le\|A_d\|\le\sum_{j\in J}c_j\sqrt{\rr_j}
+ \le \Big(\sum_{j\in J}c_j^2\Big)^{1/2}
+     \Big(\sum_{j\in J}\rr_j\Big)^{1/2}\le\sqrt3/2 .
+\]
+The last inequality uses disjointness on the realized table.
+
+A block encoding here means a unitary whose block between zero ancillas
+is the specified operator. Enlarge and pad the common space so that
+both isometries act on a common zero-ancilla input. For $V_1$ a unitary
+extension $U_1$ prepares the address, makes a single XOR query into a
+blank register, and arranges the tags. An extension $U_2$ of $V_2$ is
+oracle-independent, by the full-space isometry just proved. Thus
+$V=U_2^\dagger U_1$ encodes $A_d$.
+
+To encode $B_d$ write $V=L_0 O_H R_0$ for oracle-independent unitaries
+$L_0,R_0$, with $O_H$ acting as the identity on the extra registers.
+Since $O_H^\dagger=O_H$, we have
+\begin{equation}\label{p1:eq:shared}
+ \begin{pmatrix} V&0\\0&V^\dagger\end{pmatrix}
+ =
+ \begin{pmatrix} L_0&0\\0&R_0^\dagger\end{pmatrix}
+ (I_2\otimes O_H)
+ \begin{pmatrix} R_0&0\\0&L_0^\dagger\end{pmatrix}.
+\end{equation}
+The selector controls only oracle-independent gates. The middle operation makes
+one unconditional XOR query. Preparing and projecting the selector
+in $\ket{+}$ averages the two blocks, so the zero-ancilla block after
+Hadamards on the selector is $B_d$. Reversing the circuit also costs
+one query.
+
+\subsection{Lengths and finite propagation}\label{p1:sec:finite}
+
+Fix $H$ for the analysis. Use coordinates with $\rr_j>0$ and freeze
+the others at zero. For a vector $\boldsymbol n$ of nonnegative integer
+lengths with $|\boldsymbol n|_1\le d$, let
+\[
+ \ket{\boldsymbol n}_H =
+ \bigotimes_{j:\rr_j>0}\ket{v_j}^{\otimes n_j}
+\]
+with the corresponding lengths encoded and all unused slots blank.
+The empty tuple is the vacuum. Distinct length vectors are orthogonal.
+Append increments one length unless at capacity. By \eqref{p1:eq:overlap} its adjoint contracts
+the last record against $\bra{v_j}$, so it decrements a positive
+length with coefficient one and kills a zero length. These vectors
+therefore span an invariant space for both $A_d$ and $A_d^\dagger$.
+
+Identify them with the corresponding basis vectors in an infinite
+length space, a tensor product of copies of $\ell^2(\N_0)$ where
+$\N_0=\{0,1,\ldots\}$. Write $S_j$ for the unilateral shift on
+coordinate $j$. The restricted $B_d$ is the compression to
+$|\boldsymbol n|_1\le d$ of the bounded self-adjoint operator
+\[
+ B_\infty=\frac12\sum_{j:\rr_j>0} c_j\sqrt{\rr_j}\,(S_j+S_j^\dagger)
+ \quad (j\in J\text{ throughout}).
+\]
+It obeys the same norm bound as $B_d$. In particular both spectra
+are in $[-1,1]$. With $\vac$ denoting the vacuum under this identification,
+\begin{equation}\label{p1:eq:poly}
+ p(B_d)\vac=p(B_\infty)\vac\qquad(\deg p\le d).
+\end{equation}
+After $l<d$ applications the support has total length at most
+$l$, and the next step still lies inside the capacity. Induction proves
+the assertion for powers through $d$, and linearity proves it for
+polynomials. The finite coordinate generators can fail to commute at
+the boundary. We use commutativity only on the infinite length space.
+
+On that space the summands act on different tensor factors, so
+$e^{-itB_\infty}\vac$ for $t=4P$ factors into half-line
+walks generated by $S+S^\dagger$, with effective times
+\begin{equation}\label{p1:eq:times}
+ s_j=\frac{t}{2}c_j\sqrt{\rr_j}=b_j\sqrt{r_j\rr_j}.
+\end{equation}
+For a regular large group, $s_j\ge1/\sqrt2$ and
+$s_j\ge b_j\rr_j/\sqrt{32}$.
+
+\begin{lemma}[A half-line walk]\label{p1:lem:walk}
+For $s\ge1/\sqrt2$, measuring the length $n$ of
+$e^{-is(S+S^\dagger)}\ket0$ gives
+$\Pr[n\ge s/4]\ge1/11$.
+\end{lemma}
+\begin{proof}
+On the integer line let $D\ket k=\ket{k+1}$, $X_0\ket k=k\ket k$,
+$H_0=D+D^\dagger$ and $e_l=(\ket l-\ket{-l})/\sqrt2$ for $l\ge1$.
+The embedding $\ket n\mapsto e_{n+1}$ intertwines the generators,
+including $H_0 e_1=e_2$. Thus $n$ has the law of the absolute position
+minus one. The velocity $V=i[H_0,X_0]=i(D^\dagger-D)$ commutes with
+$H_0$, whence
+\[
+ X_0(s)=e^{isH_0}X_0e^{-isH_0}=X_0+sV.
+\]
+For domain details, Fourier transform $\ket k$ to $e^{ik\omega}$ on
+the circle with normalized measure. Here $X_0=-i\partial_\omega$,
+$H_0=2\cos\omega$, and the evolution preserves smooth functions.
+The identity follows by differentiation and can be squared on $e_1$.
+
+Directly $V^2 e_1=3e_1-e_3$ and
+$(X_0 V+V X_0)e_1=-3i e_2$. Thus
+$X_0(s)^2e_1=(1+3s^2)e_1-3is e_2-s^2e_3$.
+For the squared position $Z$ its expectation and second moment are
+\[
+ \E Z=1+3s^2,\qquad \E Z^2=1+15s^2+10s^4 .
+\]
+Since $\E Z\le a+(\E Z^2\Pr[Z\ge a])^{1/2}$ at $a=1+s^2$,
+\[
+ \Pr[Z\ge1+s^2]\ge\frac{4}{s^{-4}+15s^{-2}+10}
+ \ge\frac{4}{4+30+10}=\frac1{11}.
+\]
+Here $s^{-2}\le2$. On this event
+\[
+ n\ge\sqrt{1+s^2}-1
+   =\frac{s}{\sqrt{1+s^{-2}}+s^{-1}}
+   \ge\frac{s}{\sqrt3+\sqrt2}>\frac s4 .
+\]
+\end{proof}
+
+\subsection{Polynomial implementation and the success flag}\label{p1:sec:poly}
+
+We use the real-polynomial singular value transformation of
+Gily\'en, Su, Low and Wiebe \cite[Corollary 18, Eq.~(33)]{GSLW}.
+For an exact block encoding with the same input and output projector,
+a real polynomial $p$ of degree $l$, parity $l\bmod2$, and magnitude
+at most one on $[-1,1]$ has an exact flagged singular value transform
+using $O(l)$ calls to the encoding and its inverse. In that corollary
+one selects the two phase sequences $\Phi_{\rm ph}$ and $-\Phi_{\rm ph}$
+on a qubit initialized and projected onto $\ket{+}$. The resulting
+block is the average of the two projected sequences and realizes the
+real polynomial. For a Hermitian block this transform is $p(B_d)$.
+The even transform acts by $p(|\lambda|)$ on eigenvalue
+$\lambda$. The odd transform has the extra left-singular-vector sign
+$\operatorname{sgn}(\lambda)$ for $\lambda\ne0$, and vanishes at zero.
+In both cases the action equals $p(\lambda)$. The model of Section~\ref{p1:sec:model} allows exact phases.
+Section~\ref{p1:sec:direct} gives a direct proof for the strictly bounded
+polynomials used here.
+
+Let $C_d,D_d$ be one half of the Taylor polynomials at zero of
+$\cos(tx),\sin(tx)$ through degree $d=64P$, respectively.
+They have degrees $d$ and $d-1$ and the required parities. On $[-1,1]$
+each error from the corresponding half-scaled function is at most
+\[
+ \frac{(4P)^{d+1}}{2(d+1)!}
+ \le\frac12(e/16)^{d+1}\le\varepsilon,\qquad \varepsilon=10^{-4}.
+\]
+This is the real Taylor remainder, also for the sine whose coefficient
+at the even degree $d$ vanishes. Both polynomials are bounded by
+$1/2+\varepsilon<1$.
+
+Choose either polynomial with probability $1/2$. Apply its transform
+to the vacuum, and measure the success flag (all required ancilla
+projections). On failure return empty large lists. On success measure
+the lengths and then the records. The unnormalized success vector
+in the selected branch is exactly $C_d(B_d)\vac$ or $D_d(B_d)\vac$.
+Equation~\eqref{p1:eq:poly} identifies each
+success vector exactly with its infinite-space polynomial counterpart.
+
+For any length event $E$ write $\Pi_E$ for its diagonal projection on
+the infinite space. The joint probability of the flag and $E$ equals
+\begin{equation}\label{p1:eq:flag}
+ \frac12\autonorm{\Pi_E C_d(B_\infty)\vac}^2+
+ \frac12\autonorm{\Pi_E D_d(B_\infty)\vac}^2.
+\end{equation}
+The spectral theorem bounds the change in each vector by $\varepsilon$
+when we replace the polynomial by the corresponding half-scaled
+function. The change in each squared norm is at most $2\varepsilon$,
+since both norms are at most one. In the length basis $B_\infty$ and
+the vacuum are real. The projected cosine and sine vectors are real
+as well, so their inner product is real. In particular
+\begin{align*}
+ &\autonorm{\Pi_E\cos(tB_\infty)\vac}^2+
+  \autonorm{\Pi_E\sin(tB_\infty)\vac}^2\\
+ &\hspace{20mm}=\autonorm{\Pi_E e^{-itB_\infty}\vac}^2 .
+\end{align*}
+We factor $e^{-itB_\infty}$ across groups as in \eqref{p1:eq:times}.
+The identity above combines the two squared norms before this
+factorization. From \eqref{p1:eq:flag} we obtain
+\begin{equation}\label{p1:eq:eighth}
+ \Pr[\mathrm{flag},E\mid H]\ge
+ \tfrac18\Pr_{\rm walk}[E\mid H]-2\varepsilon.
+\end{equation}
+The coin and the amplitude scaling give the coefficient
+$(1/2)(1/2)^2=1/8$.
+By Lemma~\ref{p1:lem:walk} and \eqref{p1:eq:times}, for each regular large $j$,
+\begin{equation}\label{p1:eq:marginal}
+ \Pr[\mathrm{flag},\ n_j\ge\eta b_j\rr_j\mid H]
+ \ge \frac{1}{88}-2\varepsilon>\delta,\qquad
+ \eta=\frac1{4\sqrt{32}},\quad\delta=\frac1{100}.
+\end{equation}
+
+\paragraph{Exact conditional contents.}
+Both flagged vectors belong exactly to the invariant span of
+$\ket{\boldsymbol n}_H$. Within this span, each possible length vector selects
+a single basis vector. Given the flag and a measured length vector of
+positive probability, the records therefore have the product state
+$\bigotimes_j\ket{v_j}^{\otimes n_j}$ up to a global phase. Forgetting
+the coin leaves the same conditional law. Thus every returned record is genuine. The additive error in \eqref{p1:eq:eighth} enters
+only the constant lower bound in \eqref{p1:eq:marginal}. Section~\ref{p1:sec:combine}
+uses the exact conditional law for the probability of hitting $R$.
+
+\paragraph{Query count.}
+The degree-$l$ transform in Section~\ref{p1:sec:direct} uses $l$ calls
+to a unitary obtained from \eqref{p1:eq:shared} by a selector flip.
+Each call costs one XOR query. Equivalently, in the real transform
+of Gily\'en et al.~\cite[Corollary 18]{GSLW}, the two phase sequences
+share the same $l$ calls to the encoding or its inverse in the same
+order. Only the phases depend on the extra qubit. Each branch runs
+one polynomial of degree at most $64P$, hence uses at most $64P$
+queries. The total capacity is $64P$.
+Together with \eqref{p1:eq:marginal} and the conditional law just proved,
+this proves Lemma~\ref{p1:lem:joint}.\hfill$\square$
+
+\subsection{Direct implementation of the polynomial block}\label{p1:sec:direct}
+
+We give the construction for a real polynomial $p$ of degree $l$
+and parity $l\bmod2$ with $\sup_{[-1,1]}|p|<1$, as holds for
+$C_d,D_d$. This also gives the query count without appealing to
+the phase sequences in the singular value transformation.
+
+Let $V=U_2^\dagger U_1$ as in Section~\ref{p1:sec:encode}. Use a selector
+qubit to form the Hermitian unitary
+\[
+ W=\begin{pmatrix}0&V\\V^\dagger&0\end{pmatrix}.
+\]
+Right multiplication of the block diagonal matrix in \eqref{p1:eq:shared}
+by the selector flip gives $W$. Thus one unconditional query suffices.
+Let $J_0$ embed the list register with the selector in $\ket{+}$ and
+all other ancillas zero. Then $J_0^\dagger WJ_0=B_d$.
+Write $D_0=2J_0J_0^\dagger-I$ and $Q_0=D_0W$. Since
+$Q_0^\dagger=WD_0$ and $D_0J_0=J_0$,
+\[
+ \tfrac12(Q_0+Q_0^\dagger)J_0
+       =J_0J_0^\dagger WJ_0=J_0 B_d .
+\]
+By induction on powers this identity gives
+$p((Q_0+Q_0^\dagger)/2)J_0=J_0p(B_d)$, so it suffices to implement
+the polynomial of the Hermitian part of $Q_0$ and compress to $J_0$.
+
+For $|z|=1$, parity gives
+\[
+ p((z+z^{-1})/2)=z^{-l}a(z^2),\qquad \deg a\le l.
+\]
+In particular $|a(w)|<1$ everywhere on the unit circle.
+There is a polynomial $b$ of degree at most $l$ such that
+$|a(w)|^2+|b(w)|^2=1$ there. To see this, put
+$r(w)=1-a(w)\overline{a(1/\bar w)}$ and let $m$ be the largest
+absolute exponent in this Laurent polynomial. When $m=0$, take
+$b=\sqrt r$. Otherwise $w^m r(w)$ has degree $2m$ with nonzero
+constant term. Its roots come in conjugate reciprocal pairs with
+multiplicity, by $r(w)=\overline{r(1/\bar w)}$, and none lies on the
+unit circle. Form a degree-$m$ polynomial $b$ from the roots inside
+the circle. The polynomials $w^m b(w)\overline{b(1/\bar w)}$ and
+$w^m r(w)$ have the same roots with multiplicity, so their ratio
+is constant. On the circle it is positive. Rescaling $b$ gives
+the asserted identity.
+
+Write $v(w)=(a(w),b(w))^{\mathsf T}=\sum_{k=0}^h v_kw^k$ with
+$v_h\ne0$. If $h>0$, the coefficient at frequency $h$ in
+$\|v(w)\|^2=1$ gives $v_0^\dagger v_h=0$. Let $E$ project onto the
+span of $v_h$. Multiplication by $I-E+w^{-1}E$ preserves the norm
+on the circle and reduces the degree. $Ev_0=0$ excludes a
+negative power and $(I-E)v_h=0$ removes the highest power.
+Iteration reaches a constant unit vector. Reversing the steps expresses
+$v(w)$ as a product of at most $l$ factors $I-E+wE$ acting on this
+vector. Pad to exactly $l$ factors with $E=0$.
+
+Substitute $w=z^2$ and distribute $z^{-l}$ over the factors. On
+replacing $z$ by $Q_0$, each factor becomes
+\[
+             (I-E)\otimes Q_0^\dagger+E\otimes Q_0 .
+\]
+Apply $D_0$ on the $I-E$ component, then $W$ on both components,
+then $D_0$ on the $E$ component. This implements the factor with
+one use of $W$. On every eigenspace of $Q_0$ the first coordinate
+of the resulting column is $z^{-l}a(z^2)$. Projecting onto this
+coordinate yields $p((Q_0+Q_0^\dagger)/2)$ by the spectral theorem.
+Compressing with $J_0$ gives exactly $p(B_d)$ with $l$ XOR queries
+and no additional amplitude factor.
+\par\endgroup
+
+\input{parts/advice_proofs}
+\begingroup
+\linespread{0.97}\selectfont
+\input{parts/overlap_proofs}
+\par\endgroup
+
+\section{Finite calculations}
+
+In Theorem~\ref{adv:qubit} the encoder sends one message per four-row
+table before learning which group to answer. All 32 pairs of a table and a group
+have equal weight (16 tables and two groups). The best of the 16 deterministic
+decoders restricted to the requested group succeeds on 22 pairs,
+as does the best of all 256 decoders. For the computational and
+Hadamard measurements, the largest eigenvalues of the success
+operators average to \((10+\sqrt2)/16\) by exact arithmetic in
+\(\mathbb Q(\sqrt2)\).

@@ -1,0 +1,743 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Adv}{\mathsf{Adv}}
+\newcommand{\pk}{\mathsf{pk}}
+\newcommand{\sk}{\mathsf{sk}}
+\newcommand{\Sign}{\mathsf{Sign}}
+\newcommand{\Verify}{\mathsf{Verify}}
+\newcommand{\KeyGen}{\mathsf{KeyGen}}
+\newcommand{\Mall}{\mathsf{Mall}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\op}[1]{\texttt{#1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\getsr}{\xleftarrow{\$}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\pass}{\mathsf{pass}}
+\newcommand{\vpass}{\mathsf{vpass}}
+\newcommand{\out}{\mathsf{out}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\coarse}{\mathsf{coarse}}
+\newcommand{\skp}{\mathsf{skip}}
+\newcommand{\sci}[2]{#1\mathbin{\times}10^{#2}}
+\DeclareMathOperator{\Enc}{Enc}
+
+\title{\textbf{Deployment Hardening for Introspection Signatures in Bitcoin Script:\\
+Random-Start Scanning, Salted Outsourced Windows, and Monolithic-\texttt{SHA-256} Security}}
+\author{aster2024\\{\small\url{https://github.com/aster2024}}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Espresso Systems' Practical Quantum Safe Bitcoin (PQSB) uses ECDSA verification as the transaction-binding predicate of a post-quantum one-time lock in unmodified Bitcoin Script~\cite{Espresso2026PQSB}. Its classical random oracle model (ROM) assumes private signing with fresh $\eta$-bit nonces at each retry and independent full-label oracles. Deployed wallets scan a 60-bit \op{nLockTime}/\op{nSequence} carrier. At security-level birthday budgets $Q=\alpha^{-1/2}$, the nonce-collision bound exceeds~1 for 80--96-bit SegWit and all Legacy levels. A fixed start admits pre-signing near-collision attacks on 64--88-bit SegWit. In split wallets an untrusted searcher can choose among passing answers~\cite{FavillaSplit2026}. Concrete BIP~143 verification uses the same \op{SHA-256} primitive for \op{OP\_CODESEPARATOR} contexts, sub-digests, script hashes, and commitment preimages. It permits arbitrary sighash flags and reduces digests modulo~$q$.
+
+For standard 160-bit \textsc{PQSB-segwit} locks in the full-label classical ROM, one uniform 60-bit starting offset removes the $\E[T_\rho]$ factor from the scan penalty. At birthday budgets the loss is $<0.0086$~bits across 64--96-bit SegWit at Espresso's point estimate $p_{\mathrm{tot}}=0.3274$. We prove a convex-order bound on leakage ($Y \preceq_{\mathrm{cx}} \mathrm{Exp}(1)$, $D_{\mathrm{KL}} \le 1-\gamma\approx 0.423$~nats $= (1-\gamma)/\ln 2 \approx 0.609949$~bits). For a quantum adversary with no pre-signing correlation with the signing row, the resulting corollary bounds the joint probability that signing succeeds and the adversary subsequently forges.
+
+For outsourced search, the device enforces narrow counter windows. Modes~A and~B2 use disjoint windows and one salt per vault. A fresh PQSB P2WSH change vault supplies the salt in Mode~A at zero extra on-chain bytes over quantum-safe change. Mode~B2 uses an explicit 32-byte \op{OP\_RETURN} salt. Once pre-signing salt hits are charged separately, narrow windows reduce the per-target picker bound from $T\alpha$~\cite{FavillaSplit2026} to $B_{\max}\kappa\alpha$ for ideal-salted Modes~A/B2. In unsalted Mode~B1 the windows start at random, and adaptive payment choice adds a factor of $(1+Q_1/R)$ on fresh targets. We extend these bounds to BIP~143 under one classical \op{SHA-256} random oracle, with slice-collision error $\varepsilon_{\mathrm{fs}}(B)=31{,}251 B(B+1)/2^{257}$ and separate bounds for non-canonical sighashes. The classical Mode~A bound assumes an independent ideal salt.
+
+In the quantum random oracle model (QROM) with one \op{SHA-256} oracle, we prove adaptive pre- and post-signing unforgeability for Mode~B2 and hashed-script Mode~A. The theorem assumes single-input signing templates and predeclared \op{SIGHASH\_SINGLE} target rules, excluding unrestricted adversary-chosen multi-output \op{SIGHASH\_SINGLE} targets. On the 60-bit carrier with $B_{\max}=1, W=2^{28}$, the unsalted Mode~B1 pre-signing term $d_*^2$ exceeds~$1$ from $Q_1=2^{15}$ onward, so the bound saturates at~$1$. The salted pre-signing amplitudes are $d_0=4Q_1/2^{128}$ in Mode~B2 and $d_1=d_0+2(Q_1+1)2^{-151}$ in Mode~A. Under the theorem's independent change-vault generation assumptions, the change-script concentration bound is $\le 2^{-302}$, and $d_I^2<2^{-11}$ for $Q_1\le 2^{120}$. At level~80 with $Q_1=Q/2$, device-prescribed first pass (\texttt{First}) gives bounds of $\sci{5.457009}{-12}$ at $Q=2^{20}$ and $\sci{9.155283}{-5}$ at $Q=2^{32}$. Arbitrary picking (\texttt{Any}) with the worst-case bound $\bar\theta_{\mathrm{c}}\le 1$ gives $\sci{1.464855}{-3}$ and $1$, respectively. \Cref{app:companion} gives companion bounds for 256-bit \op{OP\_HASH256} commitments and script-family selection advantage.
+\end{abstract}
+
+\section{Introduction and Threat Model}\label{sec:intro}
+
+Hash-based transaction locks in unmodified Bitcoin Script aim to protect unspent outputs against quantum adversaries running Shor's algorithm on \texttt{secp256k1}. QSB~\cite{Levy2026QSB}, PQB~\cite{Yomtov2026PQB}, and Espresso Systems' Practical Quantum Safe Bitcoin (PQSB)~\cite{Espresso2026PQSB} use existing Script rules without a soft fork. Related work studies hash-based signatures in the QROM~\cite{PKC:HRS16} and Bitcoin's Taproot commitment~\cite{ePrint:Ruffing25}. Espresso Systems formalized these locks as \emph{introspection signatures}. In the classical random oracle model (ROM), they obtain the one-time unforgeability bound~\cite{Espresso2026PQSB}
+\begin{equation}\label{eq:esp-thm2}
+  \Adv^{\mathsf{1\text{-}uf}}_{\mathsf{IS}}(\cA)
+  \;\le\;
+  \Gamma\cdot\bigl(\Adv^{\mathsf{muf}}_{\Pi}(\cB) + \varepsilon_{\mathrm{hid}}(Q)\bigr)
+  + \varepsilon_\rho(Q)
+  + (Q+1)\prod_{i=1}^k \alpha_i,
+\end{equation}
+where $\varepsilon_\rho(Q) = \bigl(Q\E[T_\rho] + \E[\binom{T_\rho}{2}]\bigr)/2^\eta$ bounds nonce collisions over per-retry $\eta$-bit nonces (counting both adversary-to-signer collisions $Q\E[T_\rho]$ and signer self-collisions $\E[\binom{T_\rho}{2}]$; e.g., 256-bit \op{OP\_RETURN} payloads) and $T_\rho$ is the geometric retry count of the honest signer.
+
+Three features of Bitcoin wallets affect how~\eqref{eq:esp-thm2} applies.
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item \emph{60-bit on-chain nonce scanning.} Deployed PQSB spends avoid per-retry \op{OP\_RETURN} outputs by scanning Bitcoin's 60-bit \op{nLockTime}/\op{nSequence} carrier ($R_{\mathrm{btc}} = 2^{29}(2^{31}-1) \approx 2^{60}$). Substituting $\eta=60$ into even the linear term $Q\E[T_\rho]/2^\eta$ of $\varepsilon_\rho$ makes~\eqref{eq:esp-thm2} vacuous ($>1$) for 80--96-bit SegWit (where $\E[T_\rho] \in [2^{27.46}, 2^{43.46}]$) and all Legacy levels. Espresso's Remark~3 shows that fixed-start scanning admits pre-signing near-collision attacks on 64--88-bit SegWit locks~\cite{Espresso2026PQSB}.
+\item \emph{Outsourced hardware-wallet grinding.} Constrained signing devices cannot locally grind $2^{27}$--$2^{35}$ hashes. Split-signing protocols such as Favilla KEY~\cite{FavillaSplit2026} expose coarse scalar prefixes so an untrusted searcher can grind off-device and return a passing nonce. Bouchaud-Roche~\cite{FavillaSplit2026} uses the accompanying Lean development to bound the cost of choosing among $N$ passing answers by $N\alpha$, giving a worst-case per-target bound $T\alpha$ across $T$ rounds. Device-enforced windows cap the candidate pool without adding per-round on-chain overhead.
+\item \emph{Concrete monolithic-\op{SHA-256} BIP~143 verification.} In Bitcoin~\cite{BIP143}, a single \op{SHA-256} primitive computes all $h+1$ \op{OP\_CODESEPARATOR} double-hash digests, sub-digests (\op{hashPrevouts}, \op{hashSequence}, \op{hashOutputs}), P2WSH script hashes, and inner commitment tags. An adversary can pass non-canonical sighash bytes (\op{SIGHASH\_NONE}, \op{SIGHASH\_SINGLE}, \op{ANYONECANPAY}) on short signatures, and every 256-bit digest is reduced modulo the \texttt{secp256k1} group order $q$. Standard oracle cloning~\cite{EC:BDG20} separates disjoint input lengths, but every double hash shares the 32-byte outer domain, and black-box indifferentiability for $H^2$ or Merkle--Damg\aa rd faces known classical and quantum obstructions~\cite{C:DRST12,ePrint:Hosoyamada26,ePrint:GuoGuo26}.
+\end{enumerate}
+
+\paragraph{Results.}
+\Cref{tab:summary} gives the bounds for standard 160-bit \textsc{PQSB-segwit} locks and their hypotheses.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Deployment bounds for standard \textsc{PQSB-segwit} locks and the assumptions under which they hold.}
+\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+Result & Model & Main bound / finding & Open boundary \\
+\midrule
+\Cref{thm:randstart} (60-bit scan) & Full-label classical ROM, monotone lock & Removes $\E[T_\rho]$: $\varepsilon_\rho^{\mathrm{scan}} \le 2Q_1\alpha$ for $Q_1 \le \min(R, \sqrt{R/\bar\theta})$; $<0.0086$~b loss at SegWit 64--96* & Pre-signing quantum queries under unsalted 60-bit scan \\
+\Cref{thm:leakage}, \Cref{cor:post-qrom} & Cyclic scan, finite $R$; post-signing QROM & $Y\preceq_{\mathrm{cx}}\mathrm{Exp}(1)$, $D_{\mathrm{KL}}\le (1-\gamma)/\ln 2\approx 0.610$~b; joint sign-and-forge probability $\le \psi(\epsilon_{\mathrm{QROM}})$ & Arbitrary picker or pre-signing on-row quantum queries \\
+\Cref{prop:buckets}, \Cref{thm:salt-win} & Coarse-split classical ROM (Modes A/B1/B2) & Narrow windows cut per-target picker bound from $T\alpha$ to $B_{\max}\kappa\alpha$ in ideal-salted Modes~A/B2 (B1 adds $1+Q_1/R$ on fresh targets); 113-cell count ($\sum\mu_j \approx 2^{-197.18}$) & Single-seed wallet derivation; fixed-oracle KeyGen retry \\
+\Cref{lem:sha256-cl}, \Cref{cor:cl-lift} & Monolithic \op{SHA-256} + \op{RIPEMD-160} classical ROM & Direct BIP~143 lift for Modes A (ideal salt)/B1/B2 \& random start; $\varepsilon_{\mathrm{fs}}(B)=31{,}251B(B+1)/2^{257}$; reserve-and-splice and fixed-coordinate toy couplings (TV $=0$) & Bitcoin Core consensus refinement; end-to-end MD midstates \\
+\Cref{lem:entropy}, \Cref{thm:salted-qrom} & Monolithic \op{SHA-256} QROM (Modes A \& B2; single-input, predeclared \op{SINGLE}) & Removes B1's $d_*^2\ge 1$ surcharge from $Q_1=2^{15}$ ($B_{\max}=1, W=2^{28}$): $d_0=4Q_1/2^{128}$ (B2), $d_1=d_0+2(Q_1+1)2^{-151}$ (A); $d_I^2<2^{-11}$ for $Q_1\le 2^{120}$ & Unrestricted multi-output in-range \op{SINGLE}; correlated change vaults; end-to-end MD midstates \\
+\Cref{app:companion} (Companion) & Monolithic QROM (\op{HASH256}); fresh-trial Script & 256-bit \op{OP\_HASH256} $<8.51\times 10^{-45}$ ($Q=2^{48}$, pre-fixed disclosures); name-count caps $54.20$/$55.70$~b & Adaptive 256-bit signing disclosures; arbitrary P2WSH scripts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Notation and concrete \textsc{PQSB-segwit} parameters.}
+Write $[k] := \{1,\dots,k\}$, $(N)_h := N(N-1)\cdots(N-h+1)$, $U := 2^{256}$, $V := 2^{160}$, and $q$ for the \texttt{secp256k1} group order (with field prime $p_f = 2^{256}-2^{32}-977$). We model \op{SHA-256} by $G : \bit^* \to \bit^{256}$, write $D(x) := G(G(x))$, and model \op{RIPEMD-160} by an independent oracle $H_2 : \bit^* \to \bit^{160}$. Standard 160-bit \textsc{PQSB-segwit} locks~\cite{Espresso2026PQSB} come in three public layouts: \op{422} and \op{224} ($N=113$ commitments, $h=8$ distance positions, $|S|=2{,}686$~B, 3 tag groups), and \op{424} ($N=82, h=9, |S|=2{,}036$~B). Honest openings $\Sigma_j = \mathrm{DER}(r_{\mathrm{sig}}, s_j)\|\op{0x01}$ fix the 21-byte $r_{\mathrm{sig}} = \op{3b78ce56...9c63}$ and draw $s_j$ independently from $N$ separated bucketed intervals in $[2^{247}, (q-1)/2]$, yielding $|\Sigma_j| \in \{59, 60\}$~B (overall byte~7 is \op{0x56}), tags $t_j = G(\Sigma_j) \in \bit^{256}$, and commitments $C_j = H_2(t_j) \in \bit^{160}$. For \op{422} ($N=113$, $\max D = 59$, arrangement cap $\mu=1$), exact cell size is $M_s = \lfloor((q-1)/2 - 2L_{31})/113\rfloor - 2L_{31} - 1 \approx 2^{244.987}$ ($\log_2 M_s = 244.9871759\ldots$, so $M_s^{-1} \le 2^{-244.987}$, where $L_w = 2^{8w-1}-1$ for $w\ge 1$ and $L_0:=0$), and Espresso's 60,000-trial estimate $p_{\mathrm{tot}} = 0.3274$ (95\% CI $[0.3236, 0.3312]$) gives $\E[T_\rho] \in \{2^{11.46}, 2^{19.46}, 2^{27.46}, 2^{35.46}, 2^{43.46}\}$ at forgery targets $\beta \in \{64, 72, 80, 88, 96\}$~bits. Espresso's reference code provides presets up to a 95-bit \op{224} layout. SegWit-96* denotes the paper's 96-bit \op{422} benchmark. Bitcoin's 60-bit counter carrier encodes $r = 2^{29}j + i$ ($0\le i < 2^{29}$, $0\le j < 2^{31}-1$) as $(\op{nLockTime}, \op{nSequence}) = (500{,}000{,}000 + i,\; 2^{31}+j+1)$ across $R_{\mathrm{btc}} = 2^{29}(2^{31}-1) \approx 2^{60}$ values.
+
+\section{60-Bit Random-Start Scanning and Failed-Round Leakage}\label{sec:randstart}
+
+We use the full-label classical ROM with independent two-layer commitment oracles $H_1 : \bit^* \to \bit^{\ell_1}$ ($\ell_1=256$), $H_2 : \bit^* \to \bit^{\ell_2}$ ($\ell_2=160$), and challenge oracle $H_{\mathrm{chal}}$ mapping each distinct label $(M,\rho)$ to an independent challenge vector $Z_{M,\rho}$. We lift these results to concrete monolithic \op{SHA-256} in \cref{sec:classical-fh}.
+
+\subsection{Eliminating the \texorpdfstring{$\E[T_\rho]$}{E[T\_rho]} Barrier via a Single Random Start}
+
+\begin{definition}[Two-layer commit-and-reveal lock and leave-one-out monotonicity]\label{def:monotone}
+One-shot $\KeyGen'$ samples structural metadata $\pi$ (such as the cell permutation) and $N$ pairwise-distinct secret openings $\sk'=(\Sigma_1,\dots,\Sigma_N)$ satisfying $\max_x \Pr[\Sigma_j=x \mid \pi,\sk'^{(-j)}] \le 1/M_s$ for all $j\in[N]$. It sets $t_j = H_1(\Sigma_j)$ and $C_j = H_2(t_j)$, aborting (scored as zero win) on duplicate tags or commitments. A round on $(M,\rho)$ deterministically evaluates $\pass(\sk', Z_{M,\rho})\in\bit$ and, when $1$, outputs $\out(\sk', Z_{M,\rho})=(J_{\mathrm{open}}, J_{\mathrm{tag}}, w)$ releasing $(\Sigma_j)_{j\in J_{\mathrm{open}}}$ and $(t_j)_{j\in J_{\mathrm{tag}}}$. Every valid witness is required to check at least one commitment $C_j$. Set $\theta(\sk') := \Pr_Z[\pass(\sk', Z)=1]$ and $\bar\theta := \E_{\sk'}[\theta(\sk')]$.
+
+An execution of $\Sign'$ on an \emph{exogenous} nonce sequence $(\rho_t)_{t\ge 0}$ (independent of $\sk', H_1, H_2$) satisfies \emph{candidate-masking leave-one-out monotonicity} on index $j\in[N]$ if, holding the public layout, $H_{\mathrm{chal}}, M$, and $(\rho_t)$ fixed, masking index $j$ from every per-position candidate list yields a masked run $\Sign'^{(-j)}(\sk'^{(-j)}, M)$ such that for every $\Sigma_j$: (1)~whenever $\Sign'(\sk', M)$ succeeds with $j\notin J_{\mathrm{open}}$, the masked run succeeds at the exact same winning nonce $\rho_{\mathrm{win}}$ with the identical $(J_{\mathrm{open}}, J_{\mathrm{tag}}, w)$ and $(\Sigma_i)_{i\in J_{\mathrm{open}}}$; and (2)~whenever $\Sign'(\sk', M)$ aborts ($\bot$), the masked run also aborts.
+\end{definition}
+
+Because \textsc{PQSB-segwit}'s $2N$ signed acceptance intervals are pairwise separated by more than $2L_{31}$ and tag planning is deterministic on lexicographic candidate lists, \textsc{PQSB-segwit} satisfies \cref{def:monotone} on every $j\in[N]$ with $M_s^{-1}\le 2^{-244.987}$ ($\log_2 M_s = 244.9871759\ldots$). The non-backtracking slot-1/slot-2 solver in \textsc{PQSB-legacy} violates scalar leave-one-out monotonicity. The general $\Gamma$-simulatable bound in \cref{cor:post-qrom}(a) applies to this case.
+
+\begin{definition}[Random-start cyclic and linear scanning]\label{def:randstart}
+Fix $R\ge 1$. Given $M$:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $\Sign'_{\mathrm{cyc}}(\sk', M)$ samples $\rho_0 \getsr \mathbb{Z}_R$ and tests $\rho_t = (\rho_0 + t)\bmod R$ for $t=0,\dots,R-1$, stopping at the first pass (or returning $\bot$ if all $R$ fail).
+\item $\Sign'_{\mathrm{lin}}(\sk', M)$ samples $\rho_0 \getsr \{0,\dots,R-1\}$ and tests $\rho_t = \rho_0 + t$ for $t=0,1,\dots$ without wraparound (with $\theta(\sk')>0$, or aborting at a cap $T_{\max}\ge R$).
+\end{itemize}
+\end{definition}
+
+In the classical one-time game ($\mathsf{1\text{-}uf}$), $\cA$ makes $Q_1$ distinct Phase-1 challenge queries ($Q_{1,1}, Q_{1,2}$ to $H_1, H_2$), submits $M$, receives $\varsigma$ (or $\bot$), makes $Q_2$ additional challenge queries ($Q=Q_1+Q_2$, $Q_{H_1}=Q_{1,1}+Q_{2,1}$, $Q_{H_2}=Q_{1,2}+Q_{2,2}$), and outputs a forgery $(M^*,\rho^*,\varsigma^*)$ with $M^*\neq M$. For any disclosure $\sigma$, write $\vpass(\sigma, Z)=1$ if there exists a witness variant authorized by $\sigma$ that passes on challenge $Z$ (with empty disclosure authorizing no variant, so $\vpass(\bot, Z)=0$; since every valid witness checks at least one commitment, any valid forgery after an empty disclosure contains an unauthorized opening or tag), and assume every released base disclosure $\sigma$ satisfies $\Pr_Z[\vpass(\sigma, Z)=1]\le\alpha$.
+
+\begin{lemma}[Two-layer commitment security via candidate masking]\label{lem:loo}
+Under \cref{def:monotone} with an exogenous trajectory, let $\mathsf{Bad}_H$ be the event that $\cA$ outputs a valid forgery containing an opening or tag outside the released variant set. There is an unconditioned dummy-commitment reference game $G_{\mathrm{ref}}$ in which $\sk'$ is independent of $\cA$'s entire Phase-1 transcript $\tau_1$, and a coupling of $G_{\mathrm{real}}$ and $G_{\mathrm{ref}}$ whose divergence $\mathsf{Dist}$ satisfies
+\begin{align*}
+  \Pr[\mathsf{Dist}\cup\mathsf{Bad}_H]
+  \;\le\; \varepsilon_{\mathrm{com}}(Q_{H_1}, Q_{H_2})
+  \;:=\;& (Q_{H_1}+1)N\!\left(\frac{1}{M_s}+\frac{1}{2^{\ell_1}}\right)
+  + (Q_{H_2}+1)N\!\left(\frac{1}{2^{\ell_1}}+\frac{1}{2^{\ell_2}}\right) \\
+  &+ \binom{N}{2}\!\left(\frac{1}{2^{\ell_1}}+\frac{1}{2^{\ell_2}}\right).
+\end{align*}
+\end{lemma}
+\begin{proof}[Proof sketch]
+In $G_{\mathrm{ref}}$, sample $(\pi,\sk')$ and independent uniform dummy tables $t_1^*,\dots,t_N^*\getsr\bit^{\ell_1}$ and $C_1^*,\dots,C_N^*\getsr\bit^{\ell_2}$ with replacement (never aborting), give $\pk'=(C_1^*,\dots,C_N^*)$ to $\cA$, answer Phase-1 $H_1,H_2$ lazily, run $\Sign'(\sk',M)$, program $H_1(\Sigma_j):=t_j^*$ for $j\in J_{\mathrm{open}}$ and $H_2(t_j^*):=C_j^*$ for $j\in J_{\mathrm{open}}\cup J_{\mathrm{tag}}$, and verify the canonical first non-variant item with at most one extra $H_1$ and $H_2$ call. Outside $\mathsf{Dup}$ (duplicate $t_j^*$ or $C_j^*$, prob.\ $\le\binom{N}{2}(2^{-\ell_1}+2^{-\ell_2})$), $\mathsf{SecPre}$ (unprogrammed base draw hitting $\{t_j^*\}$ or $\{C_j^*\}$, prob.\ $\le(Q_{H_1}+1)N/2^{\ell_1}+(Q_{H_2}+1)N/2^{\ell_2}$), and pre-/post-signing hits to hidden $\Sigma_j$ or $t_j^*$, both games agree identically. Phase-1 hits cost $\le Q_{1,1}N/M_s + Q_{1,2}N/2^{\ell_1}$. For Phase-2/verify hits on $j\notin J_{\mathrm{open}}\cup J_{\mathrm{tag}}$, $t_j^*$ never enters $\Sign'$ (cost $\le (Q_{2,2}+1)N/2^{\ell_1}$); for $j\notin J_{\mathrm{open}}$, conditioning on $(\pi,\sk'^{(-j)}, H_{\mathrm{chal}}, (\rho_t), C^*, t^*)$ and running the masked execution $\Sign'^{(-j)}$ fixes the post-signing $H_1$-query list independently of $\Sigma_j$ by \cref{def:monotone}, costing $\le (Q_{2,1}+1)N/M_s$. Summing yields $\varepsilon_{\mathrm{com}}$.
+\end{proof}
+
+\begin{theorem}[Eliminating the {$\E[T_\rho]$} barrier for random-start scanning]\label{thm:randstart}
+Under \cref{lem:loo}, against any adaptive classical ROM adversary $\cA$ making $Q_1$ pre-signing and $Q_2$ post-signing distinct challenge queries ($Q=Q_1+Q_2$) against $\Sign'_{\mathrm{cyc}}$ ($R\ge 1$) or $\Sign'_{\mathrm{lin}}$ ($R\ge 1, \theta(\sk')>0$),
+\begin{equation}\label{eq:randstart}
+  \Adv^{\mathsf{1\text{-}uf}}(\cA)
+  \;\le\; \varepsilon_{\mathrm{com}}(Q_{H_1}, Q_{H_2})
+  + (Q+1)\alpha
+  + \underbrace{\frac{Q_1(Q_1-1)\alpha}{R}
+  + \min\!\left(1,\frac{Q_1}{R}\right)\cdot\min\!\bigl(1,\; Q_1(Q_1-1)\bar\theta\alpha\bigr)}_{\varepsilon_\rho^{\mathrm{scan}}(Q_1)}.
+\end{equation}
+Whenever $Q_1 \le \min(R, \sqrt{R/\bar\theta})$, $\varepsilon_\rho^{\mathrm{scan}}(Q_1) \le 2Q_1\alpha$. Moreover, in $\Sign'_{\mathrm{cyc}}$ the adaptive abort probability is at most $\varepsilon_{\mathrm{com}}(Q_{1,1}, Q_{1,2}) + \E_{\sk'}[(1-\theta(\sk'))^{R-\min(Q_1,R)}]$ (with $0^0:=1$).
+\end{theorem}
+\begin{proof}
+Switch to $G_{\mathrm{ref}}$ via \cref{lem:loo}, where $\sk'$ is independent of $\tau_1$ (the $Q_1$ distinct Phase-1 queries with i.i.d.\ uniform answers $z_1,\dots,z_{Q_1}$ and submitted $M$). Let $S_{\mathrm{pre}}(M):=\{\rho_a : a\in[Q_1],\, M_a=M\}$. Since every valid witness checks at least one commitment (\cref{def:monotone}), outside $\mathsf{Bad}_H$ any valid forgery $(M^*,\rho^*,\varsigma^*)$ ($M^*\neq M$) is an authorized variant forgery (in particular, abort $\bot$ yields no valid forgery outside $\mathsf{Bad}_H$) and falls into three disjoint cases:
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item \emph{$(M^*,\rho^*)$ unqueried in Phase~1:} $\Sign'$ never touches $(M^*,\rho^*)$ since $M^*\neq M$, so at most $Q_2+1$ fresh labels each pass with probability $\le\alpha$, contributing $\le (Q_2+1)\alpha$.
+\item \emph{Phase-1 target $(M_b,\rho_b)$ ($M_b\neq M$) and fresh winning nonce $\rho_{\mathrm{win}}\notin S_{\mathrm{pre}}(M)$:} Conditioned on $(\tau_1,\sk',\rho_0)$ with $\theta(\sk')>0$, stopping at any fresh step $t$ gives $Z_{M,\rho_t}$ exact law $Z^+\sim (Z\mid \pass(\sk',Z)=1)$ independent of $(t,\rho_0,\tau_1)$. Summing over $t$, averaging over $(\tau_1,\sk',\rho_0)$, and union-bounding over $b\in[Q_1]$ (each $z_b$ is uniform independently of $(\sk',Z^+)$) gives $\le Q_1\alpha$.
+\item \emph{Phase-1 target and $\rho_{\mathrm{win}}\in S_{\mathrm{pre}}(M)$:} Define $W_{\mathrm{pre}}:=\{\rho_a : M_a=M,\,\pass(\sk',z_a)=1\}$ and $W_{\mathrm{bad}}:=\{\rho_a\in W_{\mathrm{pre}} : \exists b\in[Q_1],\, M_b\neq M,\,\vpass(\out(\sk',z_a),z_b)=1\}$. Since $M_a\neq M_b$ forces $a\neq b$, for every fixed $\sk'$ we have $\E_{\tau_1}[|W_{\mathrm{bad}}|\mid\sk']\le Q_1(Q_1-1)\theta(\sk')\alpha$.
+  \begin{itemize}[leftmargin=1.2em,nosep]
+  \item \emph{Fresh start ($\rho_0\notin S_{\mathrm{pre}}(M)$):} Zero if $\theta_s:=\theta(\sk')=0$. For $\theta_s>0$, partition $\mathbb{Z}_R\setminus S_{\mathrm{pre}}(M)$ (or $\{0,\dots,R-1\}\setminus S_{\mathrm{pre}}(M)$ for linear scan) into disjoint arcs $\{A_\rho : \rho\in W_{\mathrm{pre}}\}$ by first clockwise/forward hit in $W_{\mathrm{pre}}$. Moving backward from $\rho$, the count $u$ of fresh nonces visited before $\rho$ takes distinct positive integer values $u\in U_\rho\subseteq\mathbb{Z}_{\ge 1}$ ($U_\rho=\{1,\dots,|A_\rho|\}$ for cyclic scan; for linear scan, distinct positive integers, not necessarily contiguous from $1$), so reaching $\rho$ requires all $u$ fresh rows to fail. The conditional win probability is at most
+  \[
+    \frac{1}{R}\sum_{\rho\in W_{\mathrm{bad}}}\sum_{u\in U_\rho}(1-\theta_s)^u
+    \;\le\; \frac{|W_{\mathrm{bad}}|}{R}\sum_{u=1}^{\infty}(1-\theta_s)^u
+    \;=\; \frac{|W_{\mathrm{bad}}|}{R}\cdot\frac{1-\theta_s}{\theta_s}.
+  \]
+  Taking $\E_{\tau_1}[\cdot\mid\sk']$ cancels $\theta_s$ pointwise, yielding $\le Q_1(Q_1-1)\alpha/R$.
+  \item \emph{Pre-queried start ($\rho_0\in S_{\mathrm{pre}}(M)$):} Since $\rho_0$ is independent of $(\tau_1,\sk')$, $\Pr[\rho_0\in S_{\mathrm{pre}}(M)\land W_{\mathrm{bad}}\neq\varnothing] \le \min(1,Q_1/R)\min(1, Q_1(Q_1-1)\bar\theta\alpha)$.
+  \end{itemize}
+\end{enumerate}
+For adaptive abort in $\Sign'_{\mathrm{cyc}}$, at least $R-\min(Q_1,R)$ fresh nonces must all fail independently given $(\tau_1,\sk')$, giving $(1-\theta(\sk'))^{R-\min(Q_1,R)}$.
+\end{proof}
+
+\Cref{tab:randstart} evaluates \cref{thm:randstart} at birthday budgets $Q_1=Q=\alpha^{-1/2}$ on $R=2^{60}$. Across SegWit 64--96*, the scan penalty stays below $0.0086$~bits at Espresso's point estimate $p_{\mathrm{tot}}=0.3274$ ($0.008614$~b at the 95\% CI upper end $0.3312$; $<0.012$~b unconditionally via valid-tuple count $|S_{\mathrm{valid}}|$~\cite[Sec.~3.1, Thm.~8]{PrefixTiers}). We also evaluated Espresso's Remark~3 single-nonce near-collision model across all 7 \textsc{PQSB-legacy} levels (92--140~bits) and all 8 slot-0-containing subsets (56 pairs) using an adversary-favoring upper bound on $p_{\mathrm{hit}}(I)$. The continuous margin $c\in(0,2]$ has a unique optimum at $c^*=4/3$. The largest upper bound on $\log_2 R_{\mathrm{model}}(I)$ is $\approx -8.6379$~bits (Legacy-92, $I=\{0\}$). The model upper bound is $\le -8.63$~bits across all 56 parameter sets.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Espresso's naive $\varepsilon_\rho$ vs.\ \cref{thm:randstart}'s $\varepsilon_\rho^{\mathrm{scan}}$ at $R=2^{60}$, $Q_1=Q=\alpha^{-1/2}$, $\alpha=2^{-\beta}$, and $p_{\mathrm{tot}}=0.3274$ (95\% CI upper end $0.3312$ gives $+0.008614$~b at SegWit-96*). ``Esp.\ lin'' isolates the linear $Q\E[T_\rho]/R$ term of Espresso's $\varepsilon_\rho$ (the full numerator also adds signer self-collisions $\E[\binom{T_\rho}{2}]$); $\log_2 Q_{\max}:=\log_2\min(R,\sqrt{R/\bar\theta})$.}
+\label{tab:randstart}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Level & $\log_2 Q$ & $\log_2(Q\alpha)$ & Esp.\ lin & Our $\varepsilon_\rho^{\mathrm{scan}}$ & Loss vs.\ $Q\alpha$ & $\log_2 Q_{\max}$ \\
+\midrule
+SegWit-64  & 32.0 & $-32.00$ & $2^{-16.54}$ & $2^{-39.46}$ & $+0.00817$ b & 35.730 \\
+SegWit-72  & 36.0 & $-36.00$ & $2^{-4.54}$  & $2^{-43.46}$ & $+0.00817$ b & 39.730 \\
+SegWit-80  & 40.0 & $-40.00$ & $2^{+7.46}$ ($>1$) & $2^{-47.46}$ & $+0.00817$ b & 43.730 \\
+SegWit-88  & 44.0 & $-44.00$ & $2^{+19.46}$ ($>1$) & $2^{-51.46}$ & $+0.00819$ b & 47.730 \\
+SegWit-96* & 48.0 & $-48.00$ & $2^{+31.46}$ ($>1$) & $2^{-55.40}$ & $+0.00852$ b & 51.730 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact Failed-Round Leakage and Post-Signing QROM Bridge}
+
+When $\Sign'_{\mathrm{cyc}}$ outputs $\rho_{\mathrm{win}}$, the run of failed nonces immediately preceding $\rho_{\mathrm{win}}$ is size-biased, leaking information about the key's acceptance set on row $M$. We bound this leakage exactly for every finite $R\ge 1$.
+
+\begin{theorem}[Exact size-biased gap law and convex-order dominance]\label{thm:leakage}
+Fix $\sk'$ with $\theta=\theta(\sk')\in(0,1]$, set $q_f:=1-\theta$ and normalization constant $\zeta:=1-q_f^R>0$, and let $H$ be fresh uniform on row $\{(M,\rho):\rho\in\mathbb{Z}_R\}$. On $\Omega:=\{(H,\rho^*):\rho^*\in W(\sk',H)\}$, compare: (i)~the ideal single-round law $\nu$ ($\rho^*\getsr\mathbb{Z}_R$, $H(M,\rho^*)\sim(Z\mid\pass=1)$, other entries i.i.d.\ uniform); and (ii)~the real cyclic-scan sub-probability measure $\mu$ ($\mu(\Omega)=\zeta$) and normalized law $\mathcal{L}_{\mathrm{real}}(\cdot\mid\mathrm{success}):=\mu/\zeta$. Set $L(H,\rho^*):=\min\{d\in[R]:(\rho^*-d)\bmod R\in W(\sk',H)\}$ and $Y:=\theta L/\zeta$. Then:
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item Pointwise on $\Omega$, $d\mu/d\nu = \theta L$ and $d\mathcal{L}_{\mathrm{real}}(\cdot\mid\mathrm{success})/d\nu = Y$.
+\item Under $\nu$, $\E_\nu[Y]=1$ and $S(x):=\E_\nu[(Y-x)_+] \le e^{-x} = \E[(\mathrm{Exp}(1)-x)_+]$ for all $x\ge 0$, i.e., $Y \preceq_{\mathrm{cx}} \mathrm{Exp}(1)$ for every finite $R\ge 1$ and $\theta\in(0,1]$.
+\item Setting $\psi(u):=u(1+\ln(1/u))$ ($\psi(0):=0$), every measurable $f:\Omega\to[0,1]$ with $\epsilon:=\E_\nu[f]$ satisfies $\E_{\mathrm{real}}[f\mid\mathrm{success}]\le\psi(\epsilon)$ and $\int_\Omega f\,d\mu \le \zeta\,\psi(\epsilon) \le \psi(\epsilon)$.
+\item $D_{\mathrm{KL}}(\mathcal{L}_{\mathrm{real}}(\cdot\mid\mathrm{success})\,\|\,\nu) \le 1-\gamma \approx 0.422784\text{ nats} = (1-\gamma)/\ln 2 \approx 0.609949\text{ bits}$ (tight as $\theta\to 0, R\theta\to\infty$), and $\exp(D_2) = ((2-\theta)\zeta - 2R\theta q_f^R)/\zeta^2 \le 2-\theta \le 2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)~Under $\nu$, $(H,\rho^*)$ has mass $p_{\mathrm{unif}}(H)/(R\theta)$, whereas $\mu$ assigns mass $p_{\mathrm{unif}}(H)\cdot L/R$ (the $L$ offsets reaching $\rho^*$ first); dividing gives $\theta L$, and summing gives $\mu(\Omega)=1-q_f^R=\zeta$.
+(2)~Since $\Pr_\nu[L>d]=q_f^d$ for $0\le d\le R-1$, at knots $x_k:=k\theta/\zeta$ ($0\le k\le R$) we have $S(x_k) = \frac{\theta}{\zeta}\sum_{d=k}^{R-1} q_f^d = (q_f^k-q_f^R)/\zeta \le q_f^k$. On $(x_k, x_{k+1})$, $S'(x) = -q_f^k \le -S(x_k) \le -S(x)$, so $\frac{d}{dx}(e^x S(x))\le 0$ a.e.\ with $e^0 S(0)=1$, giving $S(x)\le e^{-x}$.
+(3)~For $\epsilon\in(0,1]$ and $x=\ln(1/\epsilon)\ge 0$, pointwise $Yf\le xf + (Y-x)_+$; taking $\E_\nu$ gives $x\epsilon + S(x) \le \epsilon(1+\ln(1/\epsilon))$.
+(4)~Convexity of $y\ln y$ and $Y\preceq_{\mathrm{cx}}\mathrm{Exp}(1)$ yield $D_{\mathrm{KL}}\le\E[\mathrm{Exp}(1)\ln\mathrm{Exp}(1)]=1-\gamma$~nats; direct summation gives $\E_\nu[\theta^2 L^2]=(2-\theta)\zeta - 2R\theta q_f^R$, and $\zeta\le R\theta$ yields $\exp(D_2)\le 2-\theta\le 2$.
+\end{proof}
+
+\begin{corollary}[General $\Gamma$-simulatable schemes and post-signing QROM bridge]\label{cor:post-qrom}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item[(a)] \emph{Without leave-one-out ($Q_1<R$):} For $\Sign'_{\mathrm{cyc}}$ on $\mathbb{Z}_R$ with $\theta(\sk')>0$, let $\varepsilon_{\mathrm{pre}}$ bound the pre-signing statistical distance on the joint law of $(\tau_1,\sk',H_{\mathrm{com}})$ decoupling $\tau_1$ from $\sk'$'s challenge behavior, and let $\Adv^{\mathsf{muf},0}_\Pi$ bound zero-signature commitment forgery on abort ($\bot$). Deleting $S_{\mathrm{pre}}(M)$ leaves a reduced ring of size $R':=R-|S_{\mathrm{pre}}(M)|\ge 1$; for each fixed $(\tau_1,\sk')$, define the ideal single-round probability $e_{\tau_1,\sk'}$ (under $\nu_{R'}$ on the $R'$ fresh nonces $\mathbb{Z}_R\setminus S_{\mathrm{pre}}(M)$) that $\cA$ triggers $\mathsf{Bad}_H$, assuming $\E_{\tau_1,\sk'}[(R'/R)e_{\tau_1,\sk'}]\le\varepsilon_H(Q)$ (e.g., $\Gamma(\Adv_\Pi^{\mathsf{1\text{-}muf}}+\varepsilon_{\mathrm{hid}})$). Bounding $\rho_0\in S_{\mathrm{pre}}(M)$ by $Q_1/R$ and fresh-start hits on $W_{\mathrm{pre}}$ by $\E[|W_{\mathrm{pre}}|\mid\sk'](1-\theta(\sk'))/(R\theta(\sk'))\le Q_1/R$ (canceling $\theta(\sk')$ key-wise), then applying \cref{thm:leakage}(3) on the $R'$-ring with concavity of $\psi$ ($\frac{R'}{R}\psi(u)\le\psi(\frac{R'}{R}u)$) and Jensen's inequality yields $\Pr_{\mathrm{real}}[\mathsf{Bad}_H] \le \varepsilon_{\mathrm{pre}} + \Adv^{\mathsf{muf},0}_\Pi + 2Q_1/R + \psi(\varepsilon_H(Q))$.
+\item[(b)] \emph{Post-signing QROM bridge:} Against a quantum forger $\cA_q$ with no pre-signing correlation with row $M$ making $Q_q$ post-signing superposition queries to $H_{\mathrm{chal}}$ and $H_{\mathrm{com}}$ (including to failed nonces $\rho_{\mathrm{win}}-1,\dots$), let $\epsilon_{\mathrm{QROM}}(Q_q)$ be its winning probability in the ideal winning-label-overlay game ($\rho_{\mathrm{win}}\getsr\mathbb{Z}_R$, other $R-1$ entries on row $M$ fresh uniform). Conditioning on $(\pk',\sk',H_{\mathrm{com}},H_{-M})$ defines a measurable $f(H_M,\rho_{\mathrm{win}})\in[0,1]$ with $\E_\nu[f]=\epsilon_{\mathrm{QROM}}(\cdot)$; \cref{thm:leakage}(3) and Jensen's inequality on concave $\psi$ yield $\Pr_{\mathrm{real}}[\cA_q\text{ forges}\land\mathrm{success}]\le\psi(\epsilon_{\mathrm{QROM}}(Q_q))$. Moreover, when $\cA_q$ holds no free off-row pre-queries, treating row $H_M$ as a fixed classical overlay in compressed-oracle search (\cref{lem:q-tools}) yields zero scanning loss ($(\sqrt{6}Q_q+1)^2\alpha$) on off-row variant forgeries $M^*\neq M$. Pre-signing superposition queries under unsalted 60-bit scanning remain open.
+\end{enumerate}
+\end{corollary}
+
+\section{Single-Vault One-Time Salt and Disjoint-Window Outsourced Grinding}\label{sec:salt-win}
+
+In split hardware-wallet signing~\cite{FavillaSplit2026}, an untrusted searcher chooses which passing nonce to submit for opening. The device limits that choice by specifying counter windows. In the salted modes it binds one salt per vault and issues disjoint windows.
+
+\begin{definition}[Coarse-split lock with conservative total admissibility]\label{def:coarse-lock}
+One-shot $\KeyGen'$ samples $(\pi, \sk'=(\Sigma_1,\dots,\Sigma_N))$ with pairwise-distinct openings and a public coarse projection $c=\coarse(\sk')=(c_1,\dots,c_N)$ (e.g., $c_j=s_j\gg P$) such that:
+(1)~given $(\pi,c)$, $(\Sigma_1,\dots,\Sigma_N)$ are mutually independent with $p_j(\pi,c):=\max_\sigma\Pr[\Sigma_j=\sigma\mid\pi,c]$ and $\mu_j:=\E_{\pi,c}[p_j(\pi,c)]$;
+(2)~one-shot commitments $t_j=H_1(\Sigma_j), C_j=H_2(t_j)$ abort on duplicates;
+(3)~deterministic $\pass_{\mathrm{c}}(c,Z)$ and $\mathsf{plan}(c,Z)=(J_{\mathrm{open}}, J_{\mathrm{tag}}, \text{meta})$ depend \emph{only} on $(c,Z)$, so every $\sk'$ consistent with $(\pi,c)$ opens unconditionally whenever $\pass_{\mathrm{c}}(c,Z)=1$ (zero hidden-tail rejections), and every valid witness checks at least one commitment;
+(4)~with $\vpass(\sigma,Z^*)=1$ denoting that there exists a witness variant authorized by $\sigma$ that passes on $Z^*$ (and empty disclosure authorizing no variant, so $\vpass(\bot,Z^*)=0$), every canonical opening $\sigma=\out(\sk',Z)$ satisfies $\Pr_{Z^*}[\vpass(\sigma,Z^*)=1]\le\alpha$.
+Set $\theta_{\mathrm{c}}(c):=\Pr_Z[\pass_{\mathrm{c}}(c,Z)=1]$ and $\bar\theta_{\mathrm{c}}:=\E[\theta_{\mathrm{c}}(c)]$.
+\end{definition}
+
+\begin{proposition}[Exact 113-cell bucket counts and coarse-margin trimming]\label{prop:buckets}
+For independent uniform cells $s_j\getsr I_j$ with coarse prefix $c_j=s_j\gg P$ and $B_j$ non-empty buckets intersecting $I_j$, $\mu_j=\E[p_j(\pi,c)]=B_j/|I_j|$. Exact rational enumeration of the 113-cell \textsc{PQSB-segwit} layout ($D_{\max}=59$, $P=204$, $|I_{59}|=M_s > 2^{244.9871}$) yields $\sum_{j=1}^{113} B_j = 246{,}290{,}604{,}621{,}936$, minimum boundary bucket $m_{\min}\approx 2^{197.17982104}$, and $\sum_{j=1}^{113}\mu_j = 246{,}290{,}604{,}621{,}936/M_s \approx 2^{-197.17982104}$ (within $4.55\times 10^{-13}$ relative of $113/2^{204}$). Trimming $2^P$ from both ends of each position's signed-distance interval of width $u_{D_i}$ guarantees admissibility independently of the $P$ hidden low bits while reducing 8-position acceptance by $1-\prod_{i=1}^8(1-2^{P+1}/u_{D_i})$: $3.83\times 10^{-6}$ at SegWit-80 ($D_1=56$), $9.80\times 10^{-4}$ at SegWit-88 ($D_1=55$), and $25.10\%$ at SegWit-96* ($D_1=54$, requiring $P\le 196$ or $1.335\times$ wider windows). In addition, $\pass_{\mathrm{c}}$ deterministically rejects the two zero-pubkey edge buckets ($O(2^{P-256})\approx 2^{-52}$).
+\end{proposition}
+\begin{proof}
+Partition $I_j$ into its $B_j$ non-empty buckets $\{S_{j,b}\}$ of sizes $m_j(b)\ge 1$. Bucket $b$ occurs with probability $m_j(b)/|I_j|$ and has conditional guessing probability $1/m_j(b)$, so $\mu_j = \sum_{b=1}^{B_j}(m_j(b)/|I_j|)(1/m_j(b)) = B_j/|I_j|$. Shifting $s_j$ by at most $2^P-1$ shifts the signed distance by less than $2^P$, so trimming $2^P$ from each endpoint ensures zero hidden-tail rejections.
+\end{proof}
+
+\paragraph{Unified protocol modes and outsourced-picking game ($\mathsf{1\text{-}uf}_{\mathrm{pick}}$).}
+Fix carrier $\mathbb{Z}_R$, window width $W\ge 1$, window cap $B_{\max}\ge 1$, and $\kappa:=W\bar\theta_{\mathrm{c}}$.
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item \textbf{Mode~A (Fresh PQSB change-vault salt, $B_{\max}W\le R$):} The device binds $M$ and generates \emph{one} fresh change output carrying an $\eta_s$-bit salt $s$ (in our concrete Bitcoin instantiation, a fresh standalone PQSB P2WSH change vault whose 256-bit $\mathsf{SHA256}(\text{witnessScript})$ enters BIP~143 \op{hashOutputs}, preserving post-quantum security for change) and issues disjoint counter windows $\mathcal{W}^{(b)}:=\{(M,s,(b-1)W+t):0\le t<W\}$ ($b\in[B_{\max}]$).
+\item \textbf{Mode~B2 (Explicit \op{OP\_RETURN} salt, $B_{\max}W\le R$):} Identical to Mode~A using a 32-byte \op{OP\_RETURN} salt output ($\eta_s=256$, $+43$~vB).
+\item \textbf{Mode~B1 (Unsalted random-start windows, $W\le R$):} Zero extra bytes; the device binds $M$ and issues up to $B_{\max}$ cyclic windows $\mathcal{W}^{(b)}:=\{(M,(\rho_0^{(b)}+t)\bmod R):0\le t<W\}$ with i.i.d.\ $\rho_0^{(b)}\getsr\mathbb{Z}_R$.
+\end{itemize}
+In $\mathsf{1\text{-}uf}_{\mathrm{pick}}$, $\cA$ receives $(\pk',c)$, makes $Q_1$ Phase-1 queries ($S_{\mathrm{pre}}$), submits $M$, and then adaptively interleaves window requests (up to $B_{\max}$), free inspection of $\mathcal{U}:=\bigcup_{b=1}^{B_{\max}}\mathcal{W}^{(b)}$, at most $Q_2$ external challenge queries outside $\mathcal{U}$ ($Q=Q_1+Q_2$), $(Q_{H_1},Q_{H_2})$ commitment queries, and \emph{at most one} opening request $x^*\in\bigcup_{j=1}^{b_{\mathrm{cur}}}\mathcal{W}^{(j)}$. Forgery requires $y^*\notin\mathcal{U}$ with $(M^*,s^*)\neq(M,s)$ in Modes~A/B2 and $M^*\neq M$ in Mode~B1.
+
+\begin{theorem}[Classical ROM security and liveness for single-vault salt + disjoint windows]\label{thm:salt-win}
+Under \cref{def:coarse-lock}, set
+\[
+  \varepsilon_{\mathrm{com}}^{\mathrm{split}}(Q_{H_1},Q_{H_2})
+  \;:=\; (Q_{H_1}+1)\!\left(\sum_{j=1}^N \mu_j + \frac{N}{2^{\ell_1}}\right)
+  + (Q_{H_2}+1)N\!\left(\frac{1}{2^{\ell_1}}+\frac{1}{2^{\ell_2}}\right)
+  + \binom{N}{2}\!\left(\frac{1}{2^{\ell_1}}+\frac{1}{2^{\ell_2}}\right).
+\]
+For every adaptive adversary $\cA$ in $\mathsf{1\text{-}uf}_{\mathrm{pick}}$ with ideal uniform $\eta_s$-bit salt in Modes~A/B2:
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item \emph{Mode~A / Mode~B2 ($B_{\max}W\le R$):}
+  $\Adv^{\mathsf{1\text{-}uf}}_{\mathrm{salt+win}}(\cA) \le \varepsilon_{\mathrm{com}}^{\mathrm{split}}(Q_{H_1},Q_{H_2}) + Q_1/2^{\eta_s} + B_{\max}\kappa(Q+1)\alpha$.
+\item \emph{Mode~B1 ($W\le R$):}
+  $\Adv^{\mathsf{1\text{-}uf}}_{\mathrm{randwin}}(\cA) \le \varepsilon_{\mathrm{com}}^{\mathrm{split}}(Q_{H_1},Q_{H_2}) + B_{\max}\kappa\bigl(Q + 1 + Q_1 Q / R\bigr)\alpha$.
+\item \emph{Private first-passing specialization:} Under \cref{def:monotone} in the private non-split setting (omitting the public coarse prefix $c$), privately scanning a single salt $s\getsr\bit^{\eta_s}$ with counter $0\le t<T_{\max}\le R$ drops $B_{\max}\kappa$ completely, giving $\varepsilon_{\mathrm{com}}(Q_{H_1},Q_{H_2}) + Q_1/2^{\eta_s} + (Q+1)\alpha$ (if public $c$ is retained, replace $\varepsilon_{\mathrm{com}}$ by $\varepsilon_{\mathrm{com}}^{\mathrm{split}}$ to charge conditional entropy given $c$).
+\item \emph{Exact liveness:} For fixed $M$ with exogenous windows having a priori no Phase-1 overlap on $\mathcal{U}$ and $L:=|\mathcal{U}|$ distinct counters (noting that Mode~B1's $B_{\max}$ independent random windows may overlap, so $L\le B_{\max}W$ in Mode~B1), $\Pr[\text{all empty}] = \E_{\sk',\mathcal{U}}[(1-\theta_{\mathrm{c}}(c))^L]$. When $L=B_{\max}W$ and $\theta_{\mathrm{c}}(c)$ is tightly concentrated near $\bar\theta_{\mathrm{c}}\ll 1$ with $L\bar\theta_{\mathrm{c}}^2/(1-\bar\theta_{\mathrm{c}})\ll 1$, this is approximated by $e^{-B_{\max}\kappa}$ ($\approx 2.48\times 10^{-3}$ at $B_{\max}=1, \kappa=6$; without per-key concentration of $\theta_{\mathrm{c}}(c)$, $W\bar\theta_{\mathrm{c}}=6$ alone does not imply $e^{-6}$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+Because $\pass_{\mathrm{c}}$ and $\mathsf{plan}$ depend solely on $(c, H_{\mathrm{chal}})$ and never inspect the hidden low-bit tails or $t^*$, the same dummy-commitment coupling as \cref{lem:loo} renders $(\Sigma_1,\dots,\Sigma_N)$ mutually independent and conditionally independent of $\cA$'s entire pre-opening transcript (including picker choice $x^*$) given $(\pi,c)$ at cost $\varepsilon_{\mathrm{com}}^{\mathrm{split}}$: pre-opening query counts $q_1^{\mathrm{pre}}, q_2^{\mathrm{pre}}$ cancel pointwise with $Q_{H_i}-q_i^{\mathrm{pre}}+1$ before averaging over $(\pi,c)$. Since the device's window coins ($s$ or $\vec{\rho}_0$) are exogenous, wrap $\cA$ into a non-interleaved adversary that runs Phase~1 on i.i.d.\ tape $(z_1,\dots,z_{Q_1})$, receives all window rows at once, and spends external queries on at most $Q_2+1$ fresh targets.
+For (1), $\mathsf{SaltColl}$ (salt $s$ appears in $S_{\mathrm{pre}}$) has probability $\le Q_1/2^{\eta_s}$. Outside $\mathsf{SaltColl}$, coupling $\mathcal{U}$ to i.i.d.\ $(\widetilde{Z}_u)_{u<B_{\max}W}$ gives $\le B_{\max}W\bar\theta_{\mathrm{c}}Q_1\alpha = B_{\max}\kappa Q_1\alpha$ against Phase-1 targets and $\E[\widetilde{K}](Q_2+1)\alpha = B_{\max}\kappa(Q_2+1)\alpha$ against fresh targets.
+For (2), Phase-1 yields $\E[|W_{\mathrm{pre}}|]\le Q_1\bar\theta_{\mathrm{c}}$ and $\E[|W_{\mathrm{bad}}|]\le Q_1(Q_1-1)\bar\theta_{\mathrm{c}}\alpha$, giving three exhaustive cases: pre-queried candidate vs.\ Phase-1 target ($\le B_{\max}\kappa Q_1(Q_1-1)\alpha/R$), fresh window candidate vs.\ Phase-1 target ($\le B_{\max}\kappa Q_1\alpha$), and any passing window candidate vs.\ $Q_2+1$ fresh targets ($\le B_{\max}\kappa(1+Q_1/R)(Q_2+1)\alpha$). Using $Q_1(Q_1-1)+Q_1(Q_2+1)=Q_1 Q$ proves (2). Parts (3)--(4) follow immediately from the stopped fresh-row distribution $(Z\mid\pass=1)$ and conditioning on $(\sk',c,\mathcal{U})$.
+\end{proof}
+
+\paragraph{Picker bounds with one salt per vault.}
+In Bouchaud-Roche's unrestricted outsourced-search model~\cite{FavillaSplit2026}, the worst-case per-target bound for a malicious picker over $T$ rounds is $T\alpha$. An independent window contains $\kappa=W\bar\theta_{\mathrm{c}}$ passing answers in expectation. For example, $B_{\max}=1, \kappa=6$ costs $\log_2 6 \approx 2.59$~bits. In ideal-salted Modes~A/B2, once pre-signing salt hits are charged separately via $Q_1/2^{\eta_s}$, the windows lower the per-target bound from $T\alpha$ to $B_{\max}\kappa\alpha$. The reduction is $27.5$--$35.5$~bits at SegWit 80--88 when $T=W=6/\bar\theta$ (\cref{tab:salt-win}). In unsalted Mode~B1, adaptive payment choice biases the expected number of passing answers, giving the factor $B_{\max}\kappa(1+Q_1/R)\alpha$ on fresh targets.
+
+The device binds one salt per vault. Consider instead a game that draws a salt for each window, drops the full-window exclusion $y^*\notin\mathcal{U}$, and defines freshness relative to the opened $(M,s^{(b^*)})$ alone. It accepts any $(M^*,s^*)\neq(M,s^{(b^*)})$, so the unopened second window supplies a free target at $Q_1=Q_2=0$. On a 64-class toy lock with $\theta_{\mathrm{c}}=1, \alpha=1/64, B_{\max}=2, W=3$, conditioned on distinct salts $s^{(1)}\neq s^{(2)}$, the cross-window forgery probability is exactly $141{,}859{,}999/1{,}073{,}741{,}824 \approx 0.132117 > 6/64 = 0.09375$.
+
+\paragraph{Wallet state and transaction sizes.}
+A fresh standalone PQSB P2WSH vault gives Mode~A change post-quantum protection. Before exporting window~1, the device atomically records the payment binding, salt, new change-vault secret state, and window budget. Before releasing any usable signature or opening, it writes a durable, monotonic spent marker for the parent vault. This prevents a second disclosure after a crash or rollback between release and broadcast. After a chain reorganization the wallet can rebroadcast the identical signed transaction.
+
+We measured transaction sizes on a uniform test lock with targets $(59,\dots,59)$. A 1-output spend was $82$~B without witness ($1{,}180$~vB). With 2 outputs, non-PQ P2WPKH change took $113$~B ($1{,}211$~vB) and static PQSB P2WSH change took $125$~B ($1{,}223$~vB). Fresh Mode~A PQSB P2WSH change also took $125$~B ($1{,}223$~vB, $+0$~vB over static PQSB change). The 3-output Mode~B2 benchmark took $168$~B ($1{,}266$~vB, $+43$~vB over 2-output PQSB change). For that comparison, the 32-byte \op{OP\_RETURN} salt was output~3, after PQSB change. The 2-output no-change Mode~B2 template in \cref{thm:salted-qrom} places the salt in output~2, optionally followed by a fixed third P2A anchor.
+
+Rust \op{bitcoinconsensus~0.106.0+26.0} (\op{libbitcoinconsensus}) verified the 2-output Mode~A spend, its second-hop change-vault spend, and the 3-output Mode~B2 benchmark. A \op{bitcoind~28.1.0} regtest node accepted and mined all three under default relay rules. Tampered $-1$~sat variants were rejected. These tests checked the level-independent script layout, the 201-opcode and byte limits, and change commitments under regtest difficulty and relay conditions. The tests did not assess production puzzle difficulty, mainnet fee markets, or package-relay propagation. \Cref{sec:salted-qrom} treats the hashed Mode~A change script under the shared \op{SHA-256} oracle.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Benchmark of \cref{thm:salt-win} at birthday budgets $Q=Q_1=\alpha^{-1/2}$, $B_{\max}=1, \kappa_0=6$ ($+2.585$~b picker loss), $R=2^{60}$, excluding $\varepsilon_{\mathrm{com}}^{\mathrm{split}}\le 2^{-105.17}$ ($Q_H\le 2^{48}$). ``Esp.\ lin'' is the linear term $Q\E[T_\rho]/R$; ``A(160b) coll'' is $Q_1/2^{160}$ (a 256-bit ideal salt lowers this to $2^{-224}\text{--}2^{-208}$); both ``A eff'' and ``B1 eff'' report per-target effective security bits normalized by $Q+1$ (not the raw total-budget probability $-\log_2 P$), namely $-\log_2((\text{Mode A})/(Q+1))$ and $-\log_2\!\bigl(B_{\max}\kappa_0(Q+1+Q^2/R)\alpha/(Q+1)\bigr)$, respectively; the last column records the protocol-level reduction from $T\alpha$ ($T=6/\bar\theta$) to $B_{\max}\kappa_0\alpha$ (ideal-salted Modes~A/B2).}
+\label{tab:salt-win}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Level & $\log_2 Q$ & Esp.\ lin & A(160b) coll & A eff & B1 coll & B1 eff & Protocol gain vs.\ $T\alpha$ \\
+\midrule
+SegWit-64  & 32.0 & $2^{-16.54}$ & $2^{-128.00}$ & 61.41 b & $2^{-57.41}$ & 61.4150 b & $+11.46$ b \\
+SegWit-72  & 36.0 & $2^{-4.54}$  & $2^{-124.00}$ & 69.41 b & $2^{-57.41}$ & 69.4150 b & $+19.46$ b \\
+SegWit-80  & 40.0 & $2^{+7.46}$  & $2^{-120.00}$ & 77.41 b & $2^{-57.41}$ & 77.4150 b & $+27.46$ b \\
+SegWit-88  & 44.0 & $2^{+19.46}$ & $2^{-116.00}$ & 85.41 b & $2^{-57.41}$ & 85.4150 b & $+35.46$ b \\
+SegWit-96* & 48.0 & $2^{+31.46}$ & $2^{-112.00}$ & 93.41 b & $2^{-57.41}$ & 93.4146 b & $+43.46$ b \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Classical Concrete Monolithic-\texttt{SHA-256} BIP~143 Forward-Header Lift}\label{sec:classical-fh}
+
+We lift \cref{thm:randstart,thm:salt-win} from abstract independent full-label oracles to Bitcoin's concrete BIP~143 serialization~\cite{BIP143} under one monolithic \op{SHA-256} random oracle $G:\bit^*\to\bit^{256}$ and independent \op{RIPEMD-160} oracle $H_2:\bit^*\to\bit^{160}$, writing $D(x):=G(G(x))$. Fix a standard 160-bit \textsc{PQSB-segwit} witnessScript $S$ (\op{422}/\op{224} with $h=8, N=113, |S|=2{,}686$~B, or \op{424} with $h=9, N=82, |S|=2{,}036$~B) and its $h+1$ \op{OP\_CODESEPARATOR} suffixes $S_k := S[\mathrm{code}_k:]$.
+
+\subsection{Syntactic Domain Partition, Handle Registration, and Slice Exclusion}
+
+At context $k\in\{0,\dots,h\}$ and sighash byte $v\in\{0,\dots,255\}$, BIP~143 serializes
+\begin{align*}
+  \mathrm{pre}_k(\eta, v)
+  \;=\;& \underbrace{\mathrm{nVer}}_{4}\,\|\,\underbrace{h_{\mathrm{prev}}(v)}_{32}\,\|\,\underbrace{h_{\mathrm{seq}}(v)}_{32}\,\|\,\underbrace{\mathrm{outpt}}_{36}\,\|\,\mathrm{CompactSize}(|S_k|)\,\|\,S_k \\
+  &\|\,\underbrace{\mathrm{amt}}_{8}\,\|\,\underbrace{\mathrm{nSeq}}_{4}\,\|\,\underbrace{h_{\mathrm{out}}(v)}_{32}\,\|\,\underbrace{\mathrm{nLock}}_{4}\,\|\,\underbrace{\mathrm{le32}(v)}_{4}.
+\end{align*}
+The eight fields apart from $S_k$ and $\mathrm{le32}(v)$ form the exact \textbf{152-byte (1,216-bit) forward header} $\eta\in\cH_0:=\bit^{1216}$. Total lengths $L_k := 156 + |\mathrm{CompactSize}(|S_k|)| + |S_k|$ are pairwise distinct: $(2845, 299, 284, 269, 254, 239, 224, 209, 194)$~B for \op{422}/\op{224}, and $(2195, 314, 299,\dots,194)$~B for \op{424}. Write $p_k(\eta):=\mathrm{pre}_k(\eta,1)$. This induces a four-way syntactic partition of $\bit^*$:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $\cD_{\mathrm{ALL}} := \bigsqcup_{k=0}^h \{p_k(\eta) : \eta\in\cH_0\}$ (bijective with $\{0,\dots,h\}\times\cH_0$);
+\item $\cD_{32} := \bit^{256}$ (all 32-byte inputs, including every outer double-hash call);
+\item $\cD_{\mathrm{open}} := \{\Sigma : |\Sigma|\in\{59,60\},\, \Sigma[0..24]=\op{30}\|\mathrm{len}\|\op{0215}\|\mathrm{der}(r_{\mathrm{sig}}),\, \Sigma[-1]=\op{0x01}\}$ (all honest openings; disjoint from valid non-empty \op{outputs\_bytes} since byte~7 of any amount $<2^{51}$~sats is $\op{0x00}\neq\op{0x56}$);
+\item $\cD_{\mathrm{other}} := \bit^* \setminus (\cD_{\mathrm{ALL}}\cup\cD_{32}\cup\cD_{\mathrm{open}})$ (containing $S$, all non-canonical $\mathrm{pre}_k(\eta,v)$ with $v\neq 1$, and all honest sub-preimages under our honest-format hypothesis that \op{prevouts\_bytes}, \op{sequences\_bytes}, and \op{outs\_bytes}$(M,s)$ are pairwise distinct and lie in $\cD_{\mathrm{other}}$).
+\end{itemize}
+
+Syntactically splitting one random oracle across disjoint input domains is standard oracle cloning~\cite{EC:BDG20}, while indifferentiability of iterated $H^2$ constructions was analyzed by Dodis et~al.~\cite{C:DRST12}. Because BIP~143 feeds variable-length preimages and 32-byte intermediate sub-digests through the \emph{same} outer \op{SHA-256} domain $\cD_{32}$, we avoid black-box $H^2$ indifferentiability and instead track canonical handle registrations and embedded slices directly.
+
+\begin{lemma}[Partitioned-table equivalence]\label{lem:sha256-cl}
+Sample independent uniform 256-bit tables $H_1, T_o, T_A, T_{32}$ on $\cD_{\mathrm{open}}, \cD_{\mathrm{other}}, \cD_{\mathrm{ALL}}, \cD_{32}$, independent $(h+1)$-coordinate rows $(Z[\eta])_{\eta\in\cH_0}\sim\mu:=\mathrm{Unif}((\bit^{256})^{h+1})$, and uniform 160-bit $H_2$. Serve all $G$-queries (KeyGen, adversary, signer, verifier) through one interface:
+(1)~on $\cD_{\mathrm{open}}$ or $\cD_{\mathrm{other}}$, return $H_1$ or $T_o$;
+(2)~on $p_k(\eta)\in\cD_{\mathrm{ALL}}$, return $m=T_A[p_k(\eta)]$ and register handle $(k,\eta)$ at $m$ if none is registered yet (retaining the earliest registration);
+(3)~on $m\in\cD_{32}$, return the cached answer if already queried; otherwise cache and return $Z[\eta]_k$ if $m$ has registered handle $(k,\eta)$, and $T_{32}[m]$ if it has none.
+Then the complete evaluation transcript (including all outputs and stopping decisions) has the exact monolithic $(G,H_2)$ law.
+\end{lemma}
+\begin{proof}
+The script layout is fixed after the opening-domain reads of KeyGen, leaving the remaining domains uniform and independent. Every first query in $\cD_{\mathrm{open}}, \cD_{\mathrm{other}}, \cD_{\mathrm{ALL}}$, or to an unregistered $m\in\cD_{32}$ reads a fresh independent table entry. A row coordinate $Z[\eta]_k$ can supply an answer only at the unique address $T_A[p_k(\eta)]$, and only on the first query to that address; a later registration never alters a cached entry. By chronological induction, every fresh evaluation is independent uniform given the past history.
+\end{proof}
+
+Number distinct first $G$-evaluations $(x_i,y_i)$ chronologically. For any input $x$, define its 32-byte slice set $\mathrm{Sl}(x)$ to include: (i)~$x$ itself if $|x|=32$; (ii)~the three digest fields of $\eta$ (offsets $4,36,|x|-40$) if $x=p_k(\eta)$; and (iii)~if $|x|\le 10^6$~B and $x$ parses from byte~0 as concatenated serialized \op{CTxOut}s (no count prefix), every whole 32-byte item and the three digest fields of every whole item in $\cD_{\mathrm{ALL}}$. Since a 32-byte item yields 1 slice and a canonical item ($\ge 194$~B) yields 3, $|\mathrm{Sl}(x)|\le \lfloor 10^6/32\rfloor = 31{,}250$.
+
+\begin{lemma}[Unified slice-collision event]\label{lem:fh-fs}
+In any execution with at most $B$ distinct $G$-evaluations, the bad event $\mathsf{Fs}:=\{\exists i : y_i \in \{y_j:j<i\}\cup\bigcup_{j\le i}\mathrm{Sl}(x_j)\}$ satisfies
+\[
+  \Pr[\mathsf{Fs}] \;\le\; \varepsilon_{\mathrm{fs}}(B) \;:=\; \frac{31{,}251\,B(B+1)}{2^{257}}.
+\]
+\end{lemma}
+\begin{proof}
+Just before the $i$-th fresh evaluation, the forbidden set has size at most $(i-1)+31{,}250 i$; summing over $i=1,\dots,B$ yields $(31{,}251 B(B+1)-2B)/2^{257} \le \varepsilon_{\mathrm{fs}}(B)$.
+\end{proof}
+
+\subsection{Non-Canonical Sighash Side-Table Decoupling and \texorpdfstring{Mod-$q$}{Mod-q} Bounds}
+
+At the first binding $\tau(\eta)$ of any $p_k(\eta)$, let $\mathrm{Pre}_{\tau-1}(f):=\{x_a : a,b\le\tau-1,\, x_b=y_a,\, y_b=f\}$ look up earlier double-hash preimages for the three digest fields of $\eta$. When this yields a unique admissible committed-field triple $(P,S',X)$ with target input index $i$, define the auxiliary \op{SINGLE} output digest $d$ and single side address $s_b\in\cH_0\cup\{\bot\}$ before reading $Z[\eta]$ by six exhaustive cases on the serialized $i$-th output $o$:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lll@{\hspace{2em}}lll@{}}
+\toprule
+Selected output $o$ & $d$ & $s_b$ & Selected output $o$ & $d$ & $s_b$ \\
+\midrule
+$i$ out of range & $0^{256}$ & $\bot$ & $|o|=32$, no earlier handle & $T_{32}[T_{32}[o]]$ & $\bot$ \\
+$o = p_j(\xi)\in\cD_{\mathrm{ALL}}$ & $Z[\xi]_j$ & $\xi$ & $o\in\cD_{\mathrm{other}}$ & $T_{32}[T_o[o]]$ & $\bot$ \\
+$|o|=32$, earlier handle $(j,\xi)$ & $T_{32}[Z[\xi]_j]$ & $\xi$ & $o\in\cD_{\mathrm{open}}$ & $T_{32}[H_1[o]]$ & $\bot$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For every $v\neq 1$ and $k\in\{0,\dots,h\}$, serializing the masked preimage $p_{k,v}\in\cD_{\mathrm{other}}$ defines the static side entry $Y_b(k,v):=T_{32}[T_o[p_{k,v}]]$. For every orphan (missing or ambiguous preimage triple) or unusable snapshot (failing canonical committed-field parsing or admissible base-size checks), set its side address to $\bot$, its side digest array to the zero array, and its acceptance set to $\varnothing$; whenever $s_b=\eta_b$, also set its target acceptance set to $V_b:=\varnothing$ (never triggered on $\neg\mathsf{Fs}$ by (C6), ensuring unconditional target-row freshness off $\neg\mathsf{Fs}$).
+
+On $\neg\mathsf{Fs}$, chronological induction establishes eight deterministic invariants: (C1)~injectivity on evaluated inputs; (C2)~every evaluated $D(p_k(\eta))=Z[\eta]_k$ and every $x\notin\cD_{\mathrm{ALL}}$ uses outer $T_{32}[G(x)]$; (C3)--(C4)~preimage triples are unique and permanent, so matching headers imply identical committed fields; (C5)--(C6)~a 32-byte selected output without an earlier handle never acquires one, and $s_b\neq\eta_b$ (since an embedded $o=p_j(\eta_b)$ would place $D(X)\in\mathrm{Sl}(X)$ before $D(X)$ is evaluated); (C7)~every evaluated non-canonical digest on a verification path equals $Y_b(k,v)$; and (C8)~in salted modes, if the salted output string $X_s$ was never evaluated during Phase~1, no honest slot header is bound or appears as a side address during Phase~1.
+
+Building directly on Espresso's Appendices~A--B ECDSA elimination~\cite{Espresso2026PQSB} (where $p_D=4L_{D-28}/q$ and $\Delta_D$ bounds the two-digest exception probability over $\mathbb{Z}_q^2$), we obtain exact modulo-$q$ bounds for a fresh 256-bit row given any fixed side table:
+
+\begin{lemma}[Decoupled side-table non-canonical invariance and mod-$q$ bounds]\label{lem:modq-sighash}
+Fix a \textsc{PQSB-segwit} lock with $h$ positions, DER limits $(D_1,\dots,D_h)$, arrangement cap $\mu$, and honest openings ending in \op{0x01}. Set $r_q:=U-q$, $\delta_q:=r_q/q\approx 2^{-127.6543}$, and $c:=2q/U<2$. Conditioned on any fixed side table $\{Y(k,v):v\neq 1\}$ independent of the canonical row $Z\getsr\{0,\dots,U-1\}^{h+1}$ and any fixed one-time disclosure of $h$ scalars, $Z\bmod q$ passes under arbitrary witness sighash flags $(v_1,\dots,v_h)\in\{0,\dots,255\}^h$ with probability at most both:
+\begin{align}
+  \alpha_{\mathrm{btc}}^{\mathrm{TV}} &\;\le\; \mu\prod_{\ell=1}^h p_{D_\ell} + \sum_{\ell=1}^h (h)_\ell\!\left(\prod_{j<\ell}p_{D_j}\right)\Delta_{D_\ell} + \delta_{h+1}, \label{eq:alpha-tv}\\
+  \alpha_{\mathrm{btc}}^{\mathrm{mult}} &\;\le\; F_h\,\mu\prod_{\ell=1}^h p_{D_\ell} + \sum_{\ell=1}^h c^{\ell+1}(h)_\ell\!\left(\prod_{j<\ell}p_{D_j}\right)\Delta_{D_\ell}, \label{eq:alpha-mult}
+\end{align}
+where $\delta_{h+1}:=(1-r_q/q)^{h+1}-(1-2r_q/U)^{h+1}$ ($h\le 10$; $\delta_9\approx 2^{-124.4844}$) and $F_h:=\frac{1+(2^{h+1}-1)\delta_q}{(1+\delta_q)^{h+1}}$ ($F_8-1\approx 2^{-118.6828}$, $F_9-1\approx 2^{-117.6699}$).
+\end{lemma}
+\begin{proof}[Proof sketch]
+For~\eqref{eq:alpha-tv}, the exact total-variation distance between $(\mathrm{Unif}\{0,\dots,U-1\}\bmod q)^{h+1}$ and $\mathrm{Unif}(\mathbb{Z}_q^{h+1})$ is $\delta_{h+1}$ for $h\le 10$, since the negative-difference region is exactly $(\mathbb{Z}_q\setminus\{0,\dots,r_q-1\})^{h+1}$. For~\eqref{eq:alpha-mult}, parameterizing each canonical difference tuple by $z_k=z_0+\gamma_k\bmod q$ and expanding $\prod_{k=0}^h(1+\ind_{[0,r_q)}(z_0+\gamma_k))$ bounds its weight by $(q+(2^{h+1}-1)r_q)/U^{h+1} = F_h q^{-h}$, while each $\ell$-th exception prefix uses $\ell+1$ residues of pointwise density ratio at most $(2q/U)^{\ell+1}=c^{\ell+1}$ relative to $\mathrm{Unif}(\mathbb{Z}_q^{\ell+1})$.
+\end{proof}
+With $L_w:=2^{8w-1}-1$ for $w\ge 1$ and $L_0:=0$, writing $n_w(z):=\max(0,\min(z,L_w)-L_{w-1})$ and $M_D(z):=\sum_{1\le a,b\le 33,\, a+b\le D-7} n_a(z)n_b(q-1)$, Espresso's elimination with the coordinate-wraparound lift correction ($4\cdot 2^2=16$ choices for single-abscissa $x$ vs.\ $4\cdot 4^2=64$ choices when $x+q<p_f$, adding $48$ on $x<p_f-q$) gives $\Delta_D = 4L_{D-40}/q + 256\{16 M_D(q-1)+48 M_D(p_f-q-1)\}/q^2$, used in our concrete evaluations below.
+
+\subsection{Direct Classical Security Theorem and Toy-Model Coupling Verification}
+
+\begin{theorem}[Concrete monolithic-\op{SHA-256} classical security for BIP~143]\label{cor:cl-lift}
+Consider the one-lock, one-disclosure classical game for standard 160-bit \textsc{PQSB-segwit} layouts under one \op{SHA-256} oracle $G$ and independent \op{RIPEMD-160} oracle $H_2$, assuming honest sub-preimage disjointness, honest position openings ending in \op{0x01}, and the target-lock Script implication of \cref{lem:modq-sighash}. Split-window modes obey \cref{def:coarse-lock,thm:salt-win}, whereas private scans obey \cref{def:monotone}. Payment freshness is defined over the BIP~143 committed fields excluding the counter bits in \op{nLockTime}/\op{nSequence} (namely version, prevouts, sequences, target outpoint, spent amount, and complete serialized outputs), requiring $(M^*,s^*)\neq(M,s)$ in salted modes and $M^*\neq M$ in unsalted modes (differing only in uncommitted witness bytes does not qualify). In salted modes, an ideal uniform $\eta_s$-bit salt $s$ is injected into $\mathrm{outs\_bytes}(M,s)$ so that $s\mapsto\mathrm{outs\_bytes}(M,s)$ is injective for each fixed $M$. On Bitcoin's concrete counter carrier of size $C:=2^{29}(2^{31}-1)$, cyclic carriers require $R\le C$ (with $B_{\max}W\le R$ for salted windows, $W\le R$ for Mode~B1, and $T_{\max}\le R$ for salted private scanning), while finite linear scanning over $[0, R+T_{\max}-2]$ requires $R+T_{\max}-1\le C$ (with $T_{\max}\ge R$ for the linear specialization of \cref{def:randstart}). Let $Q_1,Q_2$ cap distinct adversarial raw-header bindings in Phase~1 and additional external bindings in Phase~2 ($Q=Q_1+Q_2$; one may always take $Q_i=Q_{\mathrm{sha},i}^{\mathrm{adv}}$). Let $n=B_{\max}W$ for windows and $n=T_{\max}$ (or $R$ for cyclic) for private scans, and set total $G$-evaluation cap
+\[
+  B \;=\; N + Q_{\mathrm{sha}}^{\mathrm{adv}} + [2(h+1)+6]\,n + [2(4h+1)+8+h+1]
+\]
+(covering KeyGen, adversary, all pre-drawn slots, P2WSH script hash $g_S=G(S)$, and target-only verification: $B=Q_{\mathrm{sha}}^{\mathrm{adv}}+24W+196$ for $h=8, N=113, B_{\max}=1$). Set $\alpha:=\min(\alpha_{\mathrm{btc}}^{\mathrm{TV}},\alpha_{\mathrm{btc}}^{\mathrm{mult}})$, use the actual mod-$q$ row law for $\bar\theta,\bar\theta_{\mathrm{c}}$, set $\kappa:=W\bar\theta_{\mathrm{c}}$, and let $e$ be $\varepsilon_{\mathrm{com}}(Q_{\mathrm{sha}}^{\mathrm{adv}}+5, Q_{\mathrm{rmd}}^{\mathrm{adv}}+1)$ (private scan) or $\varepsilon_{\mathrm{com}}^{\mathrm{split}}(Q_{\mathrm{sha}}^{\mathrm{adv}}+5, Q_{\mathrm{rmd}}^{\mathrm{adv}}+1)$ (split windows). Then
+\begin{equation}\label{eq:cl-lift}
+  \Adv_{\mathrm{real}}^{(G,H_2)}(\cA)
+  \;\le\; e + \varepsilon_{\mathrm{fs}}(B) + \ind_{\mathrm{salted}}\,Q_{\mathrm{sha},1}^{\mathrm{adv}}\,2^{-\eta_s} + \mathcal{R}_{\mathrm{mode}},
+\end{equation}
+where
+\begin{align*}
+  \mathcal{R}_{\mathrm{A,B2}} &= B_{\max}\kappa(Q+1)\alpha, \qquad
+  \mathcal{R}_{\mathrm{salted\ private}} = (Q+1)\alpha, \\
+  \mathcal{R}_{\mathrm{B1}} &= B_{\max}\kappa\!\left(Q+1+\frac{Q_1(Q+1)}{R}\right)\alpha + Q_1\bar\theta_{\mathrm{c}}\alpha, \\
+  \mathcal{R}_{\mathrm{random\ start}} &= (Q+1)\alpha + \frac{Q_1^2\alpha}{R} + \min\!\left(1,\frac{Q_1}{R}\right)\min\!\bigl(1, Q_1^2\bar\theta\alpha\bigr) + Q_1\bar\theta\alpha.
+\end{align*}
+\end{theorem}
+\begin{proof}[Proof outline]
+Couple the full transaction game to a target-only verifier that checks $G(S')=g_S$ first (a different accepting $S'\neq S$ witnesses $\mathsf{Fs}$) and virtually completes all pre-drawn honest slot digests after freezing the verdict, keeping total $G$-evaluations within $B$ and paying $\varepsilon_{\mathrm{fs}}(B)$ once. For non-variant forgeries, split $G=H_1\otimes G_-$ with $G_-$ fixed independently of $(H_1,H_2)$; freezing the first non-variant item in Script order costs at most $5$ extra $H_1$ and $1$ extra $H_2$ calls and reduces to the dummy-commitment coupling (paying $e$, while any off-domain opening collision $G(x^*)=t_e$ is charged to $\mathsf{Fs}$). For $\mathsf{SaltColl}$ in salted modes, record Phase-1 SHA inputs as KeyGen openings plus the adversary's Phase-1 queries, representing any adversarial query to $g_S$ by $S$ in this list only: since $|X_s|\neq 32$, the setup read $G(S)$ can evaluate the salted output string $X_s$ early only if $X_s=S$, in which case an adversarial read at $g_S$ is charged to that salt (and otherwise the outer read of $D(X_s)$ occurs after Phase~1 and misses all Phase-1 slices on $\neg\mathsf{Fs}$), preserving (C8) with $\Pr[\mathsf{SaltColl}]\le Q_{\mathrm{sha},1}^{\mathrm{adv}}2^{-\eta_s}$.
+
+For variant forgeries on $\mathsf{Good}:=\neg\mathsf{Fs}\land(\neg\mathsf{SaltColl}\text{ if salted})$, fix the key, commitment tables, and static non-row tables in \cref{lem:sha256-cl}, and define an enlarged row-winning event $\mathsf{RowWin}$ (also well-defined off $\mathsf{Good}$, using static slot headers and explicitly setting the target acceptance set $V_b:=\varnothing$ for every orphan, unusable snapshot, or self-referential side address $s_b=\eta_b$) over the mode-specific sources and predictable targets. Because (C6) guarantees $s_b\neq\eta_b$ on $\neg\mathsf{Fs}$, every valid variant forgery on $\mathsf{Good}$ is contained in $\mathsf{RowWin}$ (and in salted modes, in an analogous spliced-tape upper event that does not mention $\mathsf{Good}$). We discard the $\mathsf{Good}$ restriction by event inclusion \emph{before} integrating over the unconditioned fresh-row law $\mu$. Because every branch with $s_b=\eta_b$ has $V_b=\varnothing$ unconditionally, each non-empty fresh external target binding (at most $Q_2$ in Phase~2 plus at most $1$ predictable verification binding matching the frozen target's triple $(P,S',X)$ and 5 plaintext fields) necessarily satisfies $s_b\neq\eta_b$ and can be replayed with its own row withheld and its distinct side row exposed, contributing unconditioned fresh-row density $\le\alpha$ per source opening.
+In salted Modes~A/B2, (C8) ensures no honest window address or Phase-1 side address overlaps before binding, so splicing an independent auxiliary tape $(\widetilde{Z}_u)$ at the window addresses preserves the exact conditional continuation law and yields $B_{\max}\kappa(Q+1)\alpha$ (and $(Q+1)\alpha$ for private first-pass).
+In unsalted Mode~B1 and random-start scanning, an ordered Phase-1 pair $(a,b)$ ($a\neq b$) is compatible ($I_{ab}=1$) if $p(z_a)=1$ and $z_b\in V_b(\out(\sk',z_a))$ (empty if $s_b=\eta_b$). For $a<b$, exposing $z_a$ and $b$'s distinct side row before drawing $z_b$ costs $\vartheta\alpha$. For $b<a$, we split into two branches: (i)~the \emph{match branch} $\eta_a=s_b$, where privately drawing the fresh $Z[s_b]$ at $b$ covers at most one later $a$ at total cost $\le\vartheta\alpha$ per $b$; and (ii)~the \emph{non-match branch} $\eta_a\neq s_b$, where reserving $s_b$ at $b$ and splicing a pre-drawn private row $J\sim\mu$ at $a$ preserves the marginal law and yields $\le\vartheta\alpha$ per pair. Summing $(b-1)+1+(Q_1-b)=Q_1$ terms per $b$ gives $\E[\sum_{a\neq b} I_{ab}\mid\sk']\le Q_1^2\vartheta\alpha$. Combining this with band splicing (for Mode~B1, reusing one $J_r$ on overlapping windows) and the arc decomposition with $s_b$ deleted from the fresh arc (for random-start scanning, losing one step from $u$ to $u-1$, giving $\sum_{u\ge 1}(1-\theta_s)^{u-1}=1/\theta_s$ and canceling $\theta_s$ pointwise) yields $\mathcal{R}_{\mathrm{B1}}$ and $\mathcal{R}_{\mathrm{random\ start}}$.
+\end{proof}
+
+\paragraph{Coupling experiments.}
+We tested the couplings and intermediate inequalities of \cref{cor:cl-lift} in five groups of experiments. Four exact rational enumerations gave the following results. Over $243$ table states, the reserve-and-splice coupling had full-state total-variation distance $\mathrm{TV}=0$. All $324$ states satisfied the random-start arc bounds. The $3{,}888$-state enumeration reproduced the exact Mode~B1 branch probabilities. For fixed replacement of coordinate~1 by $J_1$, enumeration of $576$ states gave $\mathrm{TV}=0$. This calculation fixes the coordinate independently of the window. A separate $200{,}000$-trial Monte Carlo test used adversarial side-address targeting. Boundary cases included the $16$ Boolean target predicates that accept exactly one target bit per input pair. We observed zero violations across the five groups.
+
+In the adaptive side-address enumeration ($D=5, M=3, Q_1=3, \vartheta=\alpha=1/3$), targeting $\eta_a$ at $s_b$ gave the pair $(a,b)=(1,0)$ hit probability $5/27 = 1/9 + 2/27 > 1/9 = \vartheta\alpha$, with total pair expectation $20/27 \le 1$. Charging $\vartheta\alpha$ to this pair undercounts its contribution. For this pair, the match branch contributes $1/9=\vartheta\alpha$ and the non-match branch contributes $2/27\le\vartheta\alpha$. The proof counts the match branch once per target $b$, since at most one later $a$ can satisfy $\eta_a=s_b$.
+
+Across SegWit 64--96*, the relative shift in the concrete BIP~143 bound from non-canonical sighashes and mod-$q$ reduction is $\le 2^{-20.32}$, and $\varepsilon_{\mathrm{fs}}(B)\le 2^{-140.37}$ (\cref{tab:bip143-overhead}).
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Concrete classical BIP~143 overhead for single-window SegWit (\cref{lem:fh-fs,lem:modq-sighash,cor:cl-lift}), with $W=\lceil 6/\bar\theta\rceil$, $B=Q_{\mathrm{adv}}+24W+196$, $Q_{\mathrm{adv}}=\alpha^{-1/2}$. All entries are strictly rounded upward.}
+\label{tab:bip143-overhead}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Level (\op{422}, $h{=}8$) & Nominal $\alpha$ & Non-can.\ (unif) & Non-can.\ ($c^{\ell+1}$) & Rel.\ shift (TV) & Rel.\ shift (mult) & $\varepsilon_{\mathrm{fs}}(B)$ \\
+\midrule
+SegWit-64  & $2^{-64.00}$ & $\le 2^{-87.12}$  & $\le 2^{-85.04}$  & $\le 2^{-23.12}$ & $\le 2^{-21.04}$ & $\le 2^{-178.06}$ \\
+SegWit-72  & $2^{-72.00}$ & $\le 2^{-95.02}$  & $\le 2^{-92.95}$  & $\le 2^{-23.02}$ & $\le 2^{-20.95}$ & $\le 2^{-170.06}$ \\
+SegWit-80  & $2^{-80.00}$ & $\le 2^{-102.93}$ & $\le 2^{-100.86}$ & $\le 2^{-22.93}$ & $\le 2^{-20.86}$ & $\le 2^{-161.99}$ \\
+SegWit-88  & $2^{-88.00}$ & $\le 2^{-110.62}$ & $\le 2^{-108.57}$ & $\le 2^{-22.62}$ & $\le 2^{-20.57}$ & $\le 2^{-153.12}$ \\
+SegWit-96* & $2^{-96.00}$ & $\le 2^{-118.37}$ & $\le 2^{-116.32}$ & $\le 2^{-22.35}$ & $\le 2^{-20.32}$ & $\le 2^{-140.37}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Monolithic-\texttt{SHA-256} QROM Security for Salted Mode~A and Mode~B2}\label{sec:salted-qrom}
+
+The classical proof in \cref{sec:classical-fh} records handle registrations in order, takes snapshots of preimages, and withholds one unbound row at a time. Recording query addresses in the QROM~\cite{AC:BDFLSZ11} dephases superpositions. Cloning or measuring a compressed database disturbs its state. The extraction bounds of Don et~al.~\cite{EC:DFMS22} quantify this disturbance for specified relations without producing a joint chronological handle log. The adversary's pre-signing state can also be entangled with rows the signer later visits.
+
+For unsalted one-output Mode~B1, a monolithic-\op{SHA-256} QROM reduction switches the outer 32-byte oracle to a permutation and applies branchwise BBBV resampling over the counter carrier. This gives the adaptive pre-signing amplitude surcharge $d_* = 2Q_1\sqrt{1-(1-W/R)^{B_{\max}}}$. At level~80 on Bitcoin's 60-bit carrier ($B_{\max}=1, W=2^{28}, R=2^{29}(2^{31}-1)$), $W/R = 1/(2^{32}-2)$. The term $d_*^2 = 4Q_1^2/(2^{32}-2)$ alone exceeds~$1$ for every $Q_1 \ge 2^{15}$. The Mode~B1 bound therefore saturates at~$1$ from $Q_1=2^{15}$ onward. The full uncapped sum can exceed~$1$ earlier, for example at $Q=2^{32}, Q_1=32{,}767$ under \texttt{First}. A single salt per vault removes this $d_*^2\ge 1$ term. In Mode~B2 (\op{OP\_RETURN}) and Mode~A (a hashed private change-vault script), the squared pre-signing term $d_I^2$ stays below $2^{-11}$ for $Q_1\le 2^{120}$. The full bound~\eqref{eq:salted-qrom} also includes search and cross terms.
+
+\subsection{Salted Honest Templates, Side-Digest Rules, and Experiment}
+
+Model \op{SHA-256} by one uniform QRO $G:\bit^*\to\bit^{256}$ and \op{RIPEMD-160} by an independent uniform QRO $H_2:\bit^*\to\bit^{160}$, allowing forward XOR queries in superposition over lengths (with finite register caps in any execution). The salt drives the signing addresses along the chain
+\[
+  (T \xrightarrow{G} )\; s \longrightarrow X=\Enc(m,s) \xrightarrow{G} u \xrightarrow{G|_{32}} \lambda \longrightarrow \eta(\lambda,r) \longrightarrow \bigl(G|_{32}(G(p_j(\eta)))\bigr)_{j=0}^h,
+\]
+where $\lambda$ is \op{hashOutputs}; Mode~A prepends $T\xrightarrow{G} s$ for the private change-vault witnessScript $T$, whereas Mode~B2 samples $s\getsr\bit^{256}$ directly.
+
+\paragraph{Honest single-input salted templates.}
+Fix the designated UTXO outpoint and spent amount independently of $(G,H_2)$, with version~2 and standard 60-bit counter encoding $(\op{nLockTime},\op{nSequence})=(500{,}000{,}000+i,\,2^{31}+j+1)$. An adaptive announcement $m$ specifies: (1)~a standard first recipient output: P2WPKH (31~B), P2SH (32~B), P2PKH (34~B), P2WSH (43~B), or P2TR (43~B); (2)~the amount of the second salt output (43~B: \op{00 20}$\|s$ change vault in Mode~A, or zero-value \op{6a 20}$\|s$ in a 2-output no-change Mode~B2 spend, distinct from \cref{sec:salt-win}'s 3-output regtest benchmark placing the \op{OP\_RETURN} salt as output~3 after PQSB change); and (3)~whether a fixed 13-byte P2A anchor (\op{51 02 4e 73}) is appended as an optional third output. The concatenated serialized output vector $X=\Enc(m,s)$ (no count prefix) has length in $\{74, 75, 77, 86, 87, 88, 90, 99\}$~B, disjoint from $\{4, 20, 32, 36, 59, 60, 152, 2036, 2686\}$ and all canonical preimage lengths $L_k$. Parsing recovers $(m,s)$ uniquely from $X$, so $(m,s)\mapsto \Enc(m,s)$ is jointly injective.
+
+\paragraph{Parent and Mode~A change-vault generation.}
+The parent is a one-shot standard \op{422}/\op{224} ($N=113, h=8$) or \op{424} ($N=82, h=9$) coarse-split lock (\cref{def:coarse-lock}) with maximal conditional atom $p_i$ given $(\pi,c)$ and $\gamma:=\sum_{i=1}^N \E[p_i]$; duplicate tags or commitments abort with score~0. After at most $Q_1$ raw quantum \op{SHA-256} queries, $\cA$ outputs a valid announcement $m$.
+In Mode~B2 ($I=0, N_c=0$), the device draws $s\getsr\bit^{256}$.
+In Mode~A ($I=1, N_c=N'\in\{82,113\}$), the device runs one private, independently sampled change-vault KeyGen proposal in a predeclared standard layout (\op{422}/\op{224}/\op{424}), computing $N'$ two-link chains with the same $(G,H_2)$ (aborting with score~0 on duplicate tags/commitments), assembling the full change witnessScript $T$ (2,686 or 2,036~B, from which its $N'$ ordered 20-byte commitments are decodable), and setting $s=G(T)$. We require that at least two specified change roots are independently uniform in their DER-encoded scalar cells of size $\ge 2^{240}$ given independent structural coins, and that no change coarse data, commitments, script, seed, or abort signal leaks to the Phase-1 prefix.
+
+\paragraph{Disjoint windows and predeclared side-digest rules.}
+Using the single salt $s$, the device exposes up to $B_{\max}$ disjoint windows $r=(b-1)W,\dots,bW-1$ ($n:=B_{\max}W\le R$), allowing $\cA$ to interleave window requests, free inspection of window digests, at most $Q_2$ additional raw \op{SHA-256} queries ($Q=Q_1+Q_2$), at most $Q_H$ raw $H_2$ queries across phases, and at most one coarse-plan opening (either arbitrary picker or device-prescribed first pass; extended to retry-free full-scalar first pass in level-80 fixed-payment B2 at $W=2^{28}, P=204$ via $88$-bit coupling~\cite[Thm.~16G]{PrefixTiers}). The disclosure reveals the selected position roots, group tags, and plan metadata, and we require that any auxiliary witness data can be simulated from the disclosed items, public data, and independent randomness. For any disclosure $\sigma$, its variant relation tests whether \emph{some} witness variant authorized by $\sigma$ passes (and an empty disclosure authorizes no variant, giving an empty variant relation). Forgery requires a frozen valid transaction spending the target outpoint with a fresh version, input-outpoint list, or complete output vector relative to $(m,s)$ (including changing the salt output).
+
+For non-canonical sighash flags $v\neq 1$, writing $b=v\bmod 32$ and $a=\ind_{v\& 128\neq 0}$, the masked digest fields $(P_v, L_v, O_v)$ replace prevouts by $0^{256}$ if $a=1$, sequences by $0^{256}$ if $a=1$ or $b\in\{2,3\}$, and outputs by $0^{256}$ if $b=2$ or by the selected-output digest $d$ if $b=3$ (\op{SIGHASH\_SINGLE}). Before play, fix a nonempty list of $a_0$ syntactic side-digest rules chosen from: (i)~$d=0^{256}$ (covering out-of-range \op{SINGLE} and any transaction with no evaluated \op{SINGLE}); (ii)~$d=O$ (covering unique-output in-range \op{SINGLE}); and (iii)~$d=D(o)$ for fixed public short \op{CTxOut} bytes $o$ outside $\cD_{\mathrm{ALL}}$ and outside the output/script overlay lengths (e.g., a fixed recipient, P2A anchor, or fixed-payload output). A submission qualifies if it evaluates no \op{SINGLE} check at the target input or one of the $a_0$ rules applies to all its evaluated \op{SINGLE} checks. Unrestricted multi-output in-range \op{SINGLE} with adversarially chosen selected-output bytes remains open.
+
+\subsection{Change-Script Concentration and Quantum Primitives}
+
+\begin{lemma}[Concentration for the private Mode~A change script]\label{lem:entropy}
+Given the opening-domain table $H_1$, $H_2$, and independent structural coins, let $p_T$ be the maximum over all strings $T$ of the probability that a valid Mode~A change proposal outputs $T$. Then $\E[p_T]\le 2^{-302}$ (unconditioned expectation over $(H_1,H_2)$).
+\end{lemma}
+\begin{proof}
+For a binomial variable $X$ of mean $\nu$, Markov's inequality on $2^X$ gives $\Pr[X\ge 2\nu]\le (e/4)^\nu \le 2^{-\nu/4}$ (since $\E[2^X]\le e^\nu$, $e<3$, $(3/4)^4<1/2$). In $H_2|_{\bit^{256}}$, every 20-byte commitment fiber has binomial mean $U/V = 2^{96}$, so except with probability $\le V\cdot 2^{-U/(4V)}$ every outer fiber has fraction $\le 2/V$. Conditioned on such an outer table, for a specified change cell of size $m\ge 2^{240}$, the $m$ independent uniform $H_1$-outputs hit any fixed commitment with mean $\le 2m/V$, so across two cells and all $V$ commitments, some fiber exceeds fraction $4/V$ with probability $\le 2V\cdot 2^{-2^{240}/(2V)}$. Both tails sum to $\le 3V\cdot 2^{-674} < 2^{-512}$. On the good event, fix $(H_1,H_2)$: the two independent cell draws must both land inside the candidate script's decoded list of at most $N'\le 113$ commitments, giving mass $\le (4\cdot 113/V)^2$ regardless of ordering, other cells, or duplicate rejection. Adding the tail gives $2^{-512} + (452/2^{160})^2 < 2^{-302}$.
+\end{proof}
+
+\begin{lemma}[Compressed-oracle search, collision reporting, and outer permutation switching]\label{lem:q-tools}
+Allow independent auxiliary oracles and intermediate measurements throughout:
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item \emph{One-row search with dynamic overlays:} For an independent product table and a fixed relation of maximum row density $p$, reporting a qualifying address after $l$ queries (with classical transcript-controlled overlays, tested on the underlying un-overlaid value) succeeds with probability at most $(\sqrt{6}\,l+1)^2 p$.
+\item \emph{Collision reporter:} Any $K$-query quantum algorithm reporting distinct inputs $a\neq b$ with $G(a)=G(b)$ for uniform $G:\bit^*\to[U]$ succeeds with probability at most $C(K):=8((K+2)\sqrt{K+1}+1)^2/U$.
+\item \emph{Function-to-permutation switching on $[U]\to[U]$:} Replacing a uniform function $H:[U]\to[U]$ by a uniform permutation $P_{32}:[U]\to[U]$ changes the acceptance probability of any $K$-query decision procedure by at most $\min(1, S(K))$, where $S(K):=128 K^3/U$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof sketch]
+(1)~Using Zhandry's compressed phase oracle~\cite{C:Zhandry19,EC:CFHL21} swapping $\ket{\perp}\leftrightarrow\ket{+}$ on each slot, for nonzero mask $w$ and local target projector $P$ of density $\le p$, $\|P O_c\ket{\perp}\|=\|P\ket{\widehat{w}}\|\le\sqrt{p}$, while on any non-target unit vector $\ket{z}$ with $a=\braket{+}{z}$ and $b=\braket{\widehat{w}}{z}$ ($|a|^2+|b|^2\le 1$), $PO_c\ket{z}=(a-b)P\ket{+}-aP\ket{\widehat{w}}$ has norm $\le (2|a|+|b|)\sqrt{p}\le\sqrt{5p}$. Combining orthogonal empty and non-target parts gives one-step transition norm $\sqrt{6p}$; overlaid slots contribute $0$. After $l$ queries, decompressing the reported slot preserves the ordinary component (orthogonal to $\ket{+}$) and adds $\le\sqrt{p}$ from $\ket{\perp}$, yielding $(\sqrt{6}\,l+1)^2 p$. (Compared to Zhandry's earlier $8(q+1)^2\lambda$ search bound~\cite{C:Zhandry12b}, this refines the constant from $8$ to $6$ while accommodating heterogeneous ranges and classical overlays.)
+
+(2)~In Zhandry's compressed standard oracle, entering a database collision at call $i+1$ targets at most $i$ existing values (transition norm $\le\sqrt{6i/U}\le 2\sqrt{2i/U}$). Appending two verification reads on $(a,b)$ adds two transition steps (each $\le 2\sqrt{2(K+1)/U}$) and two recompression mismatch norms (each $\le\sqrt{2/U}$); squaring gives $C(K)$.
+
+(3)~Following Zhandry's small-range polynomial method~\cite{C:Zhandry12b,ZhandryPRP}, the acceptance probability is a polynomial $p(x)$ of degree $d\le 2K$ in $x=1/r$ bounded in $[0,1]$ at all $x=1/r$ ($r\ge 1$), with $p(0)$ the permutation probability and $p(1/U)$ the function probability. The $d=0$ case is trivial ($p(1/U)=p(0)$). For $d>0$, set $A:=4d^3$. If $U\le 4A$, the distinguishing advantage is trivially at most $1\le 4A/U$; assume $U>4A$ so $x=1/U<1/A$ lies in the interpolation interval. Interpolate $p(x)-p(0)$ at nodes $0$ and $1/r_i$ with $r_i:=\lfloor A/i^2\rfloor$ ($1\le i\le d$). For $i\neq j$, $D_{ij}:=|A/i^2-A/j^2|$ satisfies $D_{ij}^{-1}\le i^2 d/A \le 1/4$, so $\prod_{j\neq i} r_i/|r_i-r_j| \le e^{2i^2 d^2/A}\frac{2(d!)^2}{(d-i)!(d+i)!}\le 2$ (using $\frac{(d!)^2}{(d-i)!(d+i)!}\le e^{-i^2/(2d)}$). Since $\sum i^{-2}\le 2$, the sum of Lagrange coefficients at $x=1/U$ is at most $4A/U = 16d^3/U \le 128 K^3/U$.
+\end{proof}
+
+\subsection{Salted Monolithic-\texttt{SHA-256} QROM Theorem and Proof}
+
+\begin{theorem}[Monolithic-\op{SHA-256} QROM security for salted Mode~B2 and hashed-script Mode~A]\label{thm:salted-qrom}
+In the one-disclosure coarse-split experiment above with $Q=Q_1+Q_2$, honest one-input salted templates, auxiliary witness data simulatable from the disclosed items, public data, and independent randomness, and $a_0$ predeclared side-digest rules (unrestricted multi-output in-range \op{SINGLE} excluded), set $I=0, N_c=0$ for Mode~B2 and $I=1, N_c=N'$ for hashed-script Mode~A (satisfying the two-cell independence and $\ge 2^{240}$ size conditions). Let $\alpha=\alpha_{\mathrm{btc}}^{\mathrm{mult}}$ from \cref{lem:modq-sighash} (with coordinate-wraparound correction in $\Delta_D$~\cite{Espresso2026PQSB}), and define
+\begin{align*}
+  t &\;:=\; Q + Q_H + h + 2N_c, \qquad
+  K \;:=\; Q + N + (2h+8)n + 9h + 13 + N_c + I, \\
+  e(t) &\;:=\; \binom{N}{2}\!\left(\frac{1}{U}+\frac{1}{V}\right) + \Bigl[(\sqrt{6}(t+1)+1)\sqrt{N/V} + (2t+1)\sqrt{\gamma}\Bigr]^2, \\
+  v &\;:=\; \bigl(\sqrt{6}(Q+3)+1\bigr)^2 a_0\alpha, \qquad
+  d_I \;:=\; \frac{4Q_1}{\sqrt{U}} + 2I(Q_1+1)\,2^{-151},
+\end{align*}
+with $k:=n\bar\theta_{\mathrm{c}}$ for arbitrary picking and $k:=\min(1, n\bar\theta_{\mathrm{c}})$ for device-prescribed first pass. Then
+\begin{equation}\label{eq:salted-qrom}
+  \Pr[\mathrm{win}]
+  \;\le\; \min\Bigl\{1,\; e(t) + C(K) + S(K) + \bigl(\sqrt{kv} + d_I\bigr)^2\Bigr\}.
+\end{equation}
+For a fixed payment template $m$ chosen from public setup and independent coins before adversarial queries, the same bound holds with $d_I = 0$ (the device still generates its private salt).
+\end{theorem}
+
+To prove \cref{thm:salted-qrom}, we isolate the private signing family from $Q_1$ pre-signing quantum queries while keeping the outer permutation $P_{32}$ fixed.
+
+\begin{lemma}[BBBV isolation of the salted signing family]\label{lem:isolate}
+In the switched external-variant decision (with outer 32-byte permutation $P_{32}$ fixed), the winning amplitude is at most $d_I$ plus the winning amplitude of an experiment with an un-overlaid base prefix and a post-announcement programmed continuation: draw independent uniform $s, u \getsr\bit^{256}$, set $\lambda:=P_{32}(u)$, draw independent uniform inner row vectors $(J_r)_{0\le r<n}$, and \emph{only after} announcement $m$ overlay $T\mapsto s$ (in Mode~A), $X(m,s)\mapsto u$, and $B[\eta(\lambda,r)]\mapsto J_r$ for all $0\le r<n$, keeping $P_{32}$ identical throughout.
+\end{lemma}
+\begin{proof}
+Work in the Hilbert direct sum over classical announcements $m$ and the $L^2$ norm over oracle/coin draws, keeping identical post-announcement oracles and accepting contractions in each comparison via BBBV query hybrids~\cite{SIAM:BBBV97}.
+
+\emph{Defer $T\mapsto s$ in Mode~A.} Draw the change proposal's coins privately in advance; its script $T$ and validity depend only on $(H_1,H_2)$ and those coins. Setting $G(T)=s$ in a uniform script-domain base table before any script-domain read matches the real product law (including if $T=S$). Compare this with deferring the overlay $T\mapsto s$ until after announcement $m$. Because the base prefix has zero information about the change coins given base tables and parent data, \cref{lem:entropy} bounds its expected squared query weight on $T$ at each of the $Q_1$ raw calls and the single parent setup read $G(S)$ by $2^{-302}$. Telescoping over $Q_1+1$ script-touching calls gives $L^2$ amplitude difference at most $2(Q_1+1)2^{-151}$ ($0$ in Mode~B2).
+
+\emph{Remove the branch-specific override $X(m,s)\mapsto u$ from the prefix.} Let $P_m$ project the measured binding register onto valid announcement $m$. For each hypothetical fixed $m$, let $X_m:=\Enc(m,s)$, set $\lambda:=P_{32}(u)$, and let $\Psi^{X_m, J}$ be the prefix state with overrides $X_m\mapsto u$ and $B|_{A_\lambda}\mapsto (J_r)$ (where $A_\lambda:=\{\eta(\lambda,r):0\le r<n\}$ is independent of $m$). For each fixed $m$, these overrides represent exact product sampling of $X_m$ and $B|_{A_\lambda}$, so summing unnormalized branch probabilities over $P_m\Psi^{X_m, J}$ followed by the overlaid continuation equals the intermediate game's exact probability. Compare $P_m\Psi^{X_m, J}$ to $P_m\Psi^{J}$ (retaining the common row override $J$ in both prefixes). Dropping $P_m$ on each difference, BBBV telescoping from base pre-states $\phi_i^J$ and Cauchy--Schwarz give
+\[
+  \sum_m \bigl\|P_m(\Psi^{X_m,J}-\Psi^J)\bigr\|^2
+  \;\le\; 4Q_1\sum_{i=1}^{Q_1}\sum_m \bigl\|\Pi_{X(m,s)}\phi_i^J\bigr\|^2.
+\]
+After deferring $T\mapsto s$, we obtain a reference state $\phi_i^J$ that may depend on $u$ (via $J$) but is \emph{independent of $s$}. Because $(m,s)\mapsto X(m,s)$ is jointly injective, each raw address parses to at most one $(m,s)$, so averaging the inner sum over uniform $s$ yields $\le 1/U$ per call, costing amplitude $2Q_1/\sqrt{U}$.
+
+\emph{Remove the common row override $B|_{A_\lambda}\mapsto J$ from the prefix.} Now both prefixes are independent of $m$, so orthogonality gives $\sum_m \|P_m(\Psi^J-\Psi)\|^2 \le \|\Psi^J-\Psi\|^2$. At fixed permutation $P_{32}$, the base prefix $\Psi$ is independent of $(u, J)$. Because every raw canonical query decodes a single 32-byte $\lambda$-field, it lies in $A_{P_{32}(u)}$ with probability at most $1/U$ \emph{regardless of $n$}, costing another $2Q_1/\sqrt{U}$.
+
+The hybrids preserve $P_{32}$ at $u$ and $\lambda$. An advance query at $u$ or $\lambda$ therefore receives the same permutation answer in both games and incurs zero additional reprogramming or switching error. Adding the three norms gives $d_I = 4Q_1/\sqrt{U} + 2I(Q_1+1)2^{-151}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:salted-qrom}]
+\emph{Step~1 (Real collision reporter):} Run on real $(G,H_2)$ and virtually complete all $n$ honest slots ($2h+8$ calls per slot: 3 double sub-digests + $h+1$ double contexts). Freeze the submission. A different accepting script $S'\neq S$ yields collision $(S,S')$; a fresh submission aliasing an honest slot header has $D(x)=D(x')$ for distinct sub-preimages $x\neq x'$, yielding either $(x,x')$ or $(G(x),G(x'))$; and an off-domain opening $x$ hashing to an authorized tag yields $(x,\Sigma_i)$. Counting $Q$ adversarial calls, $N+N_c+I$ parent/change tags and change script hash, $(2h+8)n$ slot calls, and $9h+13$ target-only checks ($2(4h+1)$ signature double hashes, $8$ sub-digest/selected-output calls, $h$ opening hashes, $2$ script hashes, $1$ stopped opening) gives budget $K$; \cref{lem:q-tools}(2) charges the union of all collisions at most $C(K)$.
+
+\emph{Step~2 (Non-variant commitment forgery):} Split $G=H_1\otimes G_-$ and fix $G_-$ independently of $(H_1,H_2)$. Using coherent 1-to-1 phase routing (routing the phase mask to the active domain and applying a dummy address with zero mask on the inactive domain, then reversibly uncomputing from intact input/mask registers), each mixed \op{SHA-256} query costs at most one $H_1$ call. The reduction runs change KeyGen locally using $N_c$ calls each to $(H_1,H_2)$, requests parent components classically according to the measured coarse plan, and derives up to $h$ tags via $H_1$, spending at most $t=Q+Q_H+h+2N_c$ queries against the parent two-link chains. Stopping at the first unauthorized item in Script order and applying the standard dummy-node BBBV hybrid plus \cref{lem:q-tools}(1) (with $p_{\mathrm{hid}}=\sum p_i$, $p_{\mathrm{pre}}=N/V$, and Jensen on the cross term over $(\pi,c)$) yields $e(t)$.
+
+\emph{Step~3 (Outer permutation switch):} Only for the remaining decision (a fresh, target-accepted variant using $S$ at an external canonical header outside all honest slots), apply \cref{lem:q-tools}(3) to $G|_{32}$ alone, paying $S(K)$ once and replacing $G|_{32}$ by a uniform permutation $P_{32}$.
+
+\emph{Step~4 (Isolation and compressed-oracle row search):} Fix parent roots, $H_1$, $H_2$, $P_{32}$, and all non-canonical, non-32-byte base entries; the remaining canonical table $B[\eta]=(G(p_j(\eta)))_{j=0}^h$ consists of i.i.d.\ uniform rows, and coordinatewise $P_{32}(B[\eta])$ preserves the uniform product law exactly. Apply \cref{lem:isolate} (amplitude surcharge $d_I$). In the deferred game, fix the base complement, $P_{32}$, change coins, $s,u$, and $(J_r)_{0\le r<n}$. This fixes the list of all passing disclosures $P_{32}(J_r)$ (size $L$; or $L\le 1$ for prescribed first pass) \emph{before sampling $B$} and identically across all announcements $m$. For each target header $\eta$, each disclosure on the list, and each of the $a_0$ predeclared side rules, all non-canonical masked digests $Y(\eta,j,v)$ ($v\neq 1$) are determined solely by the fixed complement and $P_{32}$, giving a union relation on $(\eta, B[\eta])$ of density $\le L a_0 \alpha$ at every $\eta$. Each raw \op{SHA-256} query costs at most $1$ dynamically overlaid row-vector phase query to $B$ (placing the phase mask in coordinate $k$ and $0$ elsewhere, zero extra calls), and computing the frozen target's header takes at most $3$ extra inner queries. \Cref{lem:q-tools}(1) with $l=Q+3$ bounds the deferred search probability by $L v$. Because every tape slot has uniform digest vector under $P_{32}$, $\E[L]\le k$. Combining with \cref{lem:isolate}, squaring, and adding $e(t)+C(K)+S(K)$ yields~\eqref{eq:salted-qrom}. For fixed $m$, fixing all non-canonical data and installing the slot rows as a static overlay in both phases yields $d_I=0$.
+\end{proof}
+
+\subsection{Concrete Level-80 Comparison}
+
+We evaluated \cref{thm:salted-qrom} by directed rational arithmetic for the level-80 \op{422} layout with $N=113, h=8, \mu=1, P=204$, $\gamma\le 2^{-197}$, $\alpha_{80}=F_8 2^{-80}(U/q)^8 + 2^{-100}$, and $B_{\max}=1, W=2^{28}, R=2^{29}(2^{31}-1), a_0=1, Q_H=Q$. We used the worst-case bound $\bar\theta_{\mathrm{c}}\le 1$. At $Q_1=Q/2$, both budgets in \cref{tab:salted-qrom} exceed the $Q_1=2^{15}$ threshold where $d_*^2$ exceeds~$1$ and the unsalted Mode~B1 bound saturates at~$1$. For Mode~B2 and hashed-script Mode~A, device-prescribed first pass (\texttt{First}) gives $\sci{5.457009}{-12}$ at $Q=2^{20}$ and $\sci{9.155283}{-5}$ at $Q=2^{32}$. Arbitrary picking (\texttt{Any}) with $\bar\theta_{\mathrm{c}}\le 1$ gives $\sci{1.464855}{-3}$ at $Q=2^{20}$ and $1$ at $Q=2^{32}$.
+
+The squared pre-signing term $d_I^2$ depends only on the mode $I$ and the pre-signing query budget $Q_1$. At $Q_1=2^{48}$, Mode~B2 gives $d_0^2=2^{-156}$ and hashed-script Mode~A gives $d_1^2<2^{-150}$. Both satisfy $d_I^2<2^{-11}$ throughout $0\le Q_1\le 2^{120}$. The full bound~\eqref{eq:salted-qrom} includes search and cross terms. At level~80 the search term $v$ alone exceeds $1$ for $Q\ge 2^{48}$ (splitting $Q_1=2^{48}$ pre-salt whole-string from $Q_2\le 2^{20}$ online queries in fixed-payment B2 at $W=2^{28}$ gives \texttt{First} win $<2^{-21}$ for $\le 31$ filter bits with completeness-checked private-$52$ conservative selection and no feedback~\cite[Thm.~17D, Cor.~18]{PrefixTiers}, while $52$ public bits exceed $2^{-21}$ at $Q_2=0$ for full-scalar and public-$52$ conservative-interior signers~\cite[Thm.~15]{PrefixTiers}; $52$-bit bounds/budgets in~\cite[Sec.~7]{PrefixTiers}). For \texttt{Any} with $\bar\theta_{\mathrm{c}}\le 1$, allowing all $2^{28}$ slots to pass caps the bound at $1$ by $Q=2^{32}$ ($|S_{\mathrm{valid}}|$~\cite[Sec.~3.1, Thm.~8]{PrefixTiers} gives $W\bar\theta_{\mathrm{c}}<2$ and $Q=2^{32}$ B2/A \texttt{Any} $<\sci{2}{-4}$).
+
+Relative to fixed-payment B1 at $Q_1=16$ (\texttt{First}), the uncapped overhead increment $\Delta_I$ is at most $\sci{8.787147}{-43}$ (B2) and $\sci{4.397696}{-37}$ (A) at $Q=2^{20}$ ($K_{\mathrm{B2}}=6{,}443{,}499{,}718$, $K_{\mathrm{A}}=K_{\mathrm{B2}}+114$). At $Q=2^{32}$ it is at most $\sci{3.599204}{-39}$ (B2) and $\sci{1.801191}{-33}$ (A) with $K_{\mathrm{B2}}=10{,}737{,}418{,}438$, $K_{\mathrm{A}}=K_{\mathrm{B2}}+114$.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\caption{Level-80 monolithic-\op{SHA-256} QROM bounds for \op{422} with $B_{\max}=1, W=2^{28}, a_0=1, \bar\theta_{\mathrm{c}}\le 1$, rounded strictly upward to seven significant digits. At $B_{\max}=1, W=2^{28}$, the unsalted pre-signing term $d_*^2$ exceeds~$1$ from $Q_1=2^{15}$ onward, so the Mode~B1 bound is~$1$ for every $Q_1\ge 2^{15}$. The full uncapped sum can exceed~$1$ earlier, for example at $Q=2^{32}, Q_1=32{,}767$. Mode~B2 and hashed-script Mode~A retain their \texttt{First} bounds at $Q_1=Q/2$. Under \texttt{Any} with $\bar\theta_{\mathrm{c}}\le 1$, all three bounds reach $1$ at $Q=2^{32}$.}
+\label{tab:salted-qrom}
+\begin{tabular}{@{}rrlrrr@{}}
+\toprule
+$\log_2 Q$ & $Q_1$ & Picker & B1, adaptive & B2, adaptive & A, adaptive \\
+\midrule
+20 & $16$     & First & $\sci{2.407054}{-7}$ & $\sci{5.457009}{-12}$ & $\sci{5.457009}{-12}$ \\
+20 & $16$     & Any   & $\sci{1.502470}{-3}$ & $\sci{1.464855}{-3}$  & $\sci{1.464855}{-3}$  \\
+20 & $2^{19}$ & First & $1$                  & $\sci{5.457009}{-12}$ & $\sci{5.457009}{-12}$ \\
+20 & $2^{19}$ & Any   & $1$                  & $\sci{1.464855}{-3}$  & $\sci{1.464855}{-3}$  \\
+32 & $16$     & First & $\sci{1.011354}{-4}$ & $\sci{9.155283}{-5}$  & $\sci{9.155283}{-5}$  \\
+32 & $16$     & Any   & $1$                  & $1$                   & $1$                   \\
+32 & $2^{31}$ & First & $1$                  & $\sci{9.155283}{-5}$  & $\sci{9.155283}{-5}$  \\
+32 & $2^{31}$ & Any   & $1$                  & $1$                   & $1$                   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Deployment Guidance}
+Wallets spending \textsc{PQSB-segwit} with change should use Mode~A with a fresh standalone PQSB P2WSH change vault as the salt ($+0$~vB over quantum-safe change) and device-enforced first-pass windows ($B_{\max}=1$). For classical pre-signing security or total-query QROM budgets in \cref{thm:salted-qrom} (e.g., $Q\le 2^{32}$), $52$-bit public coarse-prefix windows ($P=204$; $\kappa\approx 6$ in \cref{thm:salt-win,cor:cl-lift} or $W=2^{28}$ in \cref{tab:salted-qrom}) apply directly. At $Q_1=2^{48}$ pre-salt whole-string \op{SHA-256} and $Q_2\le 2^{20}$ online queries,~\cite{PrefixTiers} covers fixed-payment Mode~B2 at $W=2^{\beta-52}$ ($\beta\in\{80,88,96\}$; Mode~A and adaptive announcements remain open): at level~80 ($W=2^{28}$), $52$ public bits exceed $2^{-21}$ win at $Q_2=0$ for full-scalar and public-$52$ conservative-interior signers~\cite[Thm.~15]{PrefixTiers} (certified $\le 2^{-21}$ at $Q_2\le 2^{20}$ through $Q_1=\sci{1.917}{14}$ for both~\cite[Sec.~7]{PrefixTiers}), whereas $\le 31$ filter bits with full candidate return, completeness check, ordered private-$52$ conservative first pass, one disclosure, and no test feedback give win $<2^{-21}$~\cite[Thm.~17D, Cor.~18]{PrefixTiers}; levels~88 ($W=2^{36}$) and~96* ($W=2^{44}$, $25.10\%$ trim loss in \cref{prop:buckets}) keep coarse-policy win $<2^{-21}$ up to $52$ public bits~\cite[Thm.~1]{PrefixTiers}. Under level-80 fixed-payment B2 compression or $8$-word modular-feed-forward bidirectional ideal-cipher calls ($W=2^{28}$, $\le 2^{20}$ setup, $2^{48}$ calls, free coherent storage/compute), whole-row full-scalar coverage is $<2^{-21}$ through $27$ bits, while both $27$-bit slotwise upper bounds and $6\cdot 2^{48}$-call chain reuse exceed $2^{-21}$ and end-to-end win is open~\cite[Thms.~19K, 19L]{PrefixTiers}. Before exporting window~1, persist payment binding, salt, change-vault secret state, and window budget; before releasing any signature or opening, mark the parent vault durably as spent. After a reorg, rebroadcast the identical signed transaction.
+
+For single-input signing templates with predeclared \op{SIGHASH\_SINGLE} target rules, \cref{thm:salted-qrom} shows that salting removes the Mode~B1 pre-signing term $d_*^2$. At level~80 with $B_{\max}=1, W=2^{28}$, that term alone exceeds~$1$ and saturates the B1 bound from $Q_1=2^{15}$ onward. The target rules exclude unrestricted adversary-chosen multi-output \op{SIGHASH\_SINGLE}. For a no-change spend requiring adaptive quantum pre-signing security under these conditions, use Mode~B2 with a $+43$~vB \op{OP\_RETURN} salt in output~2, before the optional fixed P2A anchor. When that Mode~B2 payment is fixed before adversarial queries and targets $Q_1=2^{48}, Q_2\le 2^{20}$, apply the $W=2^{\beta-52}$ prefix, completeness-check, and budget rules above~\cite[Secs.~3 and~6--8]{PrefixTiers} (adaptive split-budget bounds remain open). Use Mode~B1 ($+0$~vB) when zero extra bytes are mandatory and either the payment template is fixed before adversarial queries or classical pre-signing security suffices.
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=1.5em,nosep]
+\item For unrestricted multi-output in-range \op{SIGHASH\_SINGLE} in the QROM, the adversary can choose the bytes of the selected output $o_i$ outside the 152-byte header, so the side array in \cref{thm:salted-qrom} would need to index those bytes. The theorem covers multi-output submissions with no evaluated \op{SINGLE} check or with all such checks covered by one of the $a_0$ predeclared rules.
+\item Extending \cref{cor:cl-lift,thm:salted-qrom} from a whole-string \op{SHA-256} oracle to Merkle--Damg\aa rd compression must account for shared prefix blocks across the $h+1$ \op{OP\_CODESEPARATOR} preimages and for obstructions to post-quantum public indifferentiability~\cite{ePrint:Hosoyamada26,ePrint:GuoGuo26}; level-80 fixed-payment B2 pre-salt coverage in the random compression and bidirectional ideal-cipher models is bounded in~\cite[Thms.~19K, 19L]{PrefixTiers}, leaving end-to-end forgery open.
+\item A machine-checked refinement to Bitcoin Core's \op{EvalScript} (and Legacy \op{FindAndDelete}) would establish the implication the concrete theorems assume from witness acceptance to the indexed commitment checks and ECDSA elimination predicates of~\cite[Appendices~A--B]{Espresso2026PQSB}.
+\item \Cref{thm:salted-qrom} assumes one independent change KeyGen proposal, with no shared seed, fixed-oracle retries, or reused or correlated change scripts or descriptors. HD single-seed derivation~\cite{FavillaSplit2026} and adaptive multi-input signing templates remain open.
+\item Tight pre-signing QROM bounds for unsalted 60-bit Mode~B1 and for private full-scalar cyclic scans remain open. Multi-nonce fixed-start strategies for Legacy also remain open.
+\item Adaptive signing disclosures for 256-bit commitments and a general selection-advantage ceiling for arbitrary P2WSH scripts or relaxed authentication and cleanup costs remain open (\cref{app:companion}).
+\end{enumerate}
+
+\appendix
+\section{Companion Results}\label{app:companion}
+
+\subsection{256-Bit \texorpdfstring{\op{OP\_HASH256}}{OP\_HASH256} Commitment Soundness in the Monolithic QROM}
+Upgrading outer commitments from 20-byte \op{OP\_HASH160} to 32-byte \op{OP\_HASH256} causes commitment checks $C_j=G(G(\Sigma_j))$ to share the 32-byte domain of $G$ with BIP~143 outer hashes. In a non-adaptive commitment game where $N<L$ honest openings $\Sigma_j\getsr\mathcal{S}$ ($L=(q-1)/2-2^{247}+1$) are drawn i.i.d.\ uniformly and disjoint disclosure sets $D_{\mathrm{open}}, D_{\mathrm{tag}}\subseteq[N]$ are fixed \emph{before} sampling the lock and monolithic QRO $G$, splitting $G=(F,H)$ into $(G_{\neg 32}, G_{32})$ and applying a BBBV hybrid plus single-oracle compressed search bounds the probability of forging any unauthorized tag $t^*$ ($G(t^*)=C_j$) or arbitrary-length opening $x^*$ ($G(G(x^*))=C_j$) after $Q$ quantum queries by
+\[
+  \Pr[\mathsf{Break}_{\mathrm{com256}}]
+  \;\le\; \frac{\binom{N}{2}}{L} + \frac{2N^2-N}{U}
+  + \left(2Q\sqrt{a}+2(Q+1)\sqrt{b}+\sqrt{a+b+2p_2+p_3}\right)^2,
+\]
+where $a=N/(L-N)$, $b=N/(U-N)$, $p_2=\frac{2}{U}(2(Q+1)\sqrt{N}+1)^2$, and $p_3=\frac{2}{U}(2(Q+2)\sqrt{2N}+1)^2$. Because the public commitments fix the target set $C$, reading $y=F^0(x^*)$ once reduces non-32-byte openings directly to single-oracle outer search on $H^0$ (avoiding any $Q^3/U$ depth-2 search term). For $N\le L/2$, this gives $O((N^2+(Q+1)^2 N)/2^{256})$; at $N=113$, the bound is $<8.51\times 10^{-45}<2^{-146.39}$ at $Q=2^{48}$ and $<3.66\times 10^{-35}<2^{-114.39}$ at $Q=2^{64}$. With 32-byte commitments, the 113-entry \op{422} script grows from $2{,}686$~B to $4{,}042$~B (exceeding Bitcoin Core's $3{,}600$~B standard P2WSH relay limit), whereas the 82-entry \op{424} layout grows from $2{,}036$~B to $3{,}020$~B and stays standard-relayable.
+
+\subsection{Script-Family Selection-Advantage Bounds}
+In a fixed-setup, one-disclosure fresh-trial game with an unrestricted discrete-log oracle, let $\theta$ be the honest single-trial pass probability and $\alpha=\E_Y[\alpha_Y]$ the optimal target success probability after observing one release $Y$, defining the selection advantage $G:=\log_2(\theta/\alpha)$. Partitioning honest releases by replayable certificate names $t$ (probabilities $q_t$) with diagonal coverage $R_{tt}=1$ gives $\alpha_y\ge \theta b_t$ ($b_t=\sum_u R_{tu} q_u$) and, by Cauchy--Schwarz,
+\[
+  G \;\le\; -\log_2\Bigl(\sum_t q_t b_t\Bigr) \;\le\; -\log_2\Bigl(\sum_t q_t^2\Bigr) \;\le\; \log_2 M.
+\]
+Combining ordered-opening names $(N)_h$ and role-labelled disclosure sets $\binom{N}{h}\binom{N-h}{c}$ under Bitcoin's 201-opcode and 3,600-byte standard P2WSH caps yields:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $G\le \log_2(113)_8 \approx 54.20$~bits ($\approx 54.195769$~b) for Espresso's published \op{422} join-macro family. The \op{422} layout attains the join grammar's maximum certificate-name count, $20{,}632{,}508{,}204{,}394{,}240$. Its logarithm bounds $G$ from above. (For the specific \op{422} join equations, $|\mathcal V|=10{,}518{,}987{,}769{,}612{,}830$ gives $G\le \log_2|\mathcal V|<53.23$~bits~\cite[Thm.~4]{PrefixTiers}, and the cap-$1$ count certificate of~\cite[Thm.~8]{PrefixTiers} lowers $G$ below $53$~bits.)
+\item $G\le \log_2(77)_9 \approx 55.70$~bits ($\approx 55.700290$~b, attained at $(N,h,c)=(77,9,4)$) within a broader separate-11-op-gate arithmetic-pin opcode grammar ($16h+6c+1+\lceil(N-h-c)/2\rceil\le 201$, $21N\le 3600$).
+\end{itemize}
+This appendix gives quantitative bounds for the two grammars above. Extensions to conditional-separator variants and shared-short-check rectangles fall outside its scope, as does mechanization of the Cauchy--Schwarz and weighted-sum inequalities and the integer bounds.
+
+\subsection{Vault Reuse after a Chain Reorganization}
+Signing a second spend ($r=2$) after a chain reorganization or wallet rollback reduces variant unforgeability. In the abstract aggregated-label QROM, the number of valid two-spend witness tuples is at most $M_{\mathrm{leg}}(2)=3{,}027{,}024{,}000$ ($31.50$~bits loss) for \textsc{PQSB-legacy} $(4,4,4)$ and $1{,}960{,}358{,}400$ ($30.87$~bits loss) for $(3,4,5)$. For \textsc{PQSB-segwit} \op{422}, an exact simulation of 1,000 pairs gave $18.67\pm 0.03$~bits mean loss ($20.55$~bits for the worst pair), reducing 80-bit SegWit to roughly $61$~classical and $29$~QROM bits. The wallet must persist the payment binding, salt, and window budget before exporting window~1 and write a monotonic spent marker for the parent vault before releasing any usable signature or opening. After a reorganization it can rebroadcast the identical signed transaction. It must never sign a different transaction with the same vault.
+
+\section*{Acknowledgments}
+The author used AI tools to develop the proofs and prepare this paper.
+
+{\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{PrefixTiers}
+aster2024.
+\newblock Quantum search coverage with public scalar prefixes in the 422 signing window.
+\newblock Companion paper, December 2026. \url{https://github.com/aster2024/pqsb-security-analysis}.
+
+\bibitem{EC:BDG20}
+M.~Bellare, H.~Davis, and F.~G{\"u}nther.
+\newblock Separate your domains: {NIST} {PQC} {KEM}s, oracle cloning and read-only indifferentiability.
+\newblock In {\em EUROCRYPT 2020}, LNCS 12106, pages 3--32. Springer, 2020. (Cryptology ePrint Archive, Paper 2020/241.)
+
+\bibitem{SIAM:BBBV97}
+C.~H. Bennett, E.~Bernstein, G.~Brassard, and U.~Vazirani.
+\newblock Strengths and weaknesses of quantum computing.
+\newblock {\em SIAM Journal on Computing}, 26(5):1510--1523, 1997.
+
+\bibitem{AC:BDFLSZ11}
+D.~Boneh, {\"O}.~Dagdelen, M.~Fischlin, A.~Lehmann, C.~Schaffner, and M.~Zhandry.
+\newblock Random oracles in a quantum world.
+\newblock In {\em ASIACRYPT 2011}, LNCS 7073, pages 41--69. Springer, 2011.
+
+\bibitem{FavillaSplit2026}
+A.~Bouchaud-Roche.
+\newblock The {F}avilla split.
+\newblock Technical note, December 2026. \url{https://github.com/AxelBcr/PQSB/blob/88ec65111caee7426c2f2a368142f4f3a18c01c5/notes/favilla-split.pdf}.
+
+\bibitem{EC:CFHL21}
+K.-M. Chung, S.~Fehr, Y.-H. Huang, and T.-N. Liao.
+\newblock On the compressed-oracle technique, and post-quantum security of proofs of sequential work.
+\newblock In {\em EUROCRYPT 2021}, LNCS 12697, pages 598--629. Springer, 2021.
+
+\bibitem{C:DRST12}
+Y.~Dodis, T.~Ristenpart, J.~Steinberger, and S.~Tessaro.
+\newblock To hash or not to hash again? ({I}n)differentiability results for ${H}^2$ and {HMAC}.
+\newblock In {\em CRYPTO 2012}, LNCS 7417, pages 348--366. Springer, 2012. (Cryptology ePrint Archive, Paper 2013/382.)
+
+\bibitem{EC:DFMS22}
+J.~Don, S.~Fehr, C.~Majenz, and C.~Schaffner.
+\newblock Online-extractability in the quantum random-oracle model.
+\newblock In {\em EUROCRYPT 2022}, LNCS 13277, pages 677--706. Springer, 2022.
+
+\bibitem{Espresso2026PQSB}
+Espresso Systems.
+\newblock Practical {Q}uantum {S}afe {B}itcoin: {I}ntrospection {S}ignatures (Hash-based one-time signatures for {B}itcoin {S}cript).
+\newblock Manuscript and reference implementation, December 2026. \url{https://github.com/EspressoSystems/PQSB}.
+
+\bibitem{ePrint:GuoGuo26}
+X.~Guo and C.~Guo.
+\newblock Revisiting the quantum indifferentiability of {M}erkle--{D}amg{\aa}rd: Proof limitations and optimal consistency.
+\newblock Cryptology ePrint Archive, Paper 2026/1347, July 2026.
+
+\bibitem{ePrint:Hosoyamada26}
+A.~Hosoyamada.
+\newblock The impossibility of post-quantum public indifferentiability for {M}erkle--{D}amg{\aa}rd.
+\newblock Cryptology ePrint Archive, Paper 2026/128, 2026.
+
+\bibitem{PKC:HRS16}
+A.~H{\"u}lsing, J.~Rijneveld, and F.~Song.
+\newblock Mitigating multi-target attacks in hash-based signatures.
+\newblock In {\em PKC 2016}, LNCS 9614, pages 387--416. Springer, 2016.
+
+\bibitem{BIP143}
+J.~Lau and P.~Wuille.
+\newblock {BIP} 143: Transaction signature verification for version 0 witness program.
+\newblock Bitcoin Improvement Proposal, January 2016 (activated August 2017). \url{https://bips.dev/143/}.
+
+\bibitem{Levy2026QSB}
+A.~M. Levy.
+\newblock Quantum-safe {B}itcoin transactions without softforks.
+\newblock StarkWare, Manuscript, April 2026. \url{https://github.com/avihu28/Quantum-Safe-Bitcoin-Transactions}.
+
+\bibitem{ePrint:Ruffing25}
+T.~Ruffing.
+\newblock The post-quantum security of {B}itcoin's {T}aproot as a commitment scheme.
+\newblock Cryptology ePrint Archive, Paper 2025/1307, 2025.
+
+\bibitem{Yomtov2026PQB}
+O.~Yomtov.
+\newblock {PQB}: Efficient post-quantum {B}itcoin transactions without softforks.
+\newblock Fireblocks, Technical report, December 2026. \url{https://github.com/fireblocks-labs/pqb}.
+
+\bibitem{C:Zhandry12b}
+M.~Zhandry.
+\newblock Secure identity-based encryption in the quantum random oracle model.
+\newblock In {\em CRYPTO 2012}, LNCS 7417, pages 758--775. Springer, 2012.
+
+\bibitem{ZhandryPRP}
+M.~Zhandry.
+\newblock A note on quantum-secure {PRP}s.
+\newblock Cryptology ePrint Archive, Paper 2016/1076, 2016. (Published in {\em Quantum}, 9:1696, 2025, \texttt{doi:10.22331/q-2025-04-08-1696}.)
+
+\bibitem{C:Zhandry19}
+M.~Zhandry.
+\newblock How to record quantum queries, and applications to quantum indifferentiability.
+\newblock In {\em CRYPTO 2019}, LNCS 11693, pages 239--268. Springer, 2019.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,url}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 0.5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\prb}{\mathbb P}
+\newcommand{\sci}[2]{#1{\times}10^{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\heading}[1]{\vspace{3pt}\textbf{#1}\par}
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Counting passing nonces in a salted signing window}\\[6pt]
+{\normalsize aster2024 \quad {\small\url{https://github.com/aster2024}}}
+\end{center}
+For the level-80 SegWit layout \code{AllBlCllllf}/422, a wallet can let the
+searcher choose any passing nonce. With $Q=2^{32}$, $Q_1=2^{31}$ and a single
+window of $2^{28}$ counters, the salted QROM unconditional forgery bound~\cite{SaltedQROM} for both salted
+modes falls from $1$ to $0.0004194344$. Charging the exact DER length and the
+public planner's interval trim improves it to \textbf{0.0004065041}. These are
+upper bounds under the oracle, Script and disclosure hypotheses of~\cite{SaltedQROM}. The reduction
+counts every nonce the device could open, including those the searcher skips.
+
+\section*{Which candidates can the signer open?}
+The level table specifies $N=113$, eight positions, $D=(56,59,59,59,59,59,59,59)$
+and cutoff one. Let $S_0$ denote the ordered distinct index tuples for which
+\code{solve_tags} returns a first plan and \code{arrangements} counts exactly
+one permitted arrangement for its tags. The count stops once it exceeds the
+cutoff. A successful plan supplies its own arrangement.
+
+\heading{Full-scalar signer.}
+\code{TagLock.try_tx} obtains a match list for each of the eight adjacent
+digest pairs. \code{assign} enforces distinct indices and checks
+\code{plan} at the leaf. Local \code{mode_a.open_candidate} rebuilds the
+bound two-output transaction and rechecks \code{try_tx} and \code{items_ok}.
+Witness construction checks the cap again. Script enforces the exact
+\code{OP_SIZE} of each short signature. Model, relay, fee and applicable
+consensus checks precede release. The arrangement cap is signer policy.
+An arbitrary consensus-accepted witness has a different target predicate in~\cite{SaltedQROM}.
+
+\heading{Coarse-split device.}
+Write $s_j=\hat s_j+b$, $\hat s_j=c_j2^{204}$, $0\le b\le\Delta=2^{204}-1$.
+For sign $e=\pm1$ set $d=(Z_{i+1}-Z_i)K^{-1}\bmod q$ and
+$t_0=d+e\hat s_j\bmod q$. The two signed DER slabs are $[a_i,L_i]$ and
+$[q-L_i,q-a_i]$. For a slab $[l,h]$, \code{coarse_matches} accepts
+$[l,h-\Delta]$ if $e=+1$, and $[l+\Delta,h]$ if $e=-1$.
+Consequently $t_0+eb$ belongs to the original slab for every compatible tail.
+The zero-key test drops the entire bucket if it contains either forbidden
+representative $2eZ_i$ or $-2eZ_{i+1}$ modulo $q$.
+\code{coarse_try_tx} calls \code{assign_tags} on all eight lists, requiring
+distinct indices and $1\le\mathrm{left}\le1$. On an intact matching descriptor,
+public Phase A acceptance therefore implies the eight honest distances and
+membership in $S_0$. Phase B checks the secret prefixes, exact items, witness
+and final transaction. A proposed solution, if supplied, must equal the
+recomputed plan. The ordinary signature has a bounded deterministic retry on
+zero $r$ or $s$; exhaustion raises an error. This path never chooses another
+row. The device can open any issued counter that meets the checks.
+
+\heading{Worker prefix lookup.}
+\code{search_coarse_job} first tests only a bucket of $(Z_0-Z_1)\bmod q$,
+where $Z_i$ is the digest at script suffix $i$.
+It calls the planner before returning a hit. The verifier for this note
+exercises the actual planner on two nine-word rows with the same first two words.
+One admits indices $(12,62,3,106,49,55,77,97)$ and tags $(19,45,56)$ with
+one arrangement. The other has no second-position match. Any complete first-pair
+screen admitting the former also admits the latter.
+
+The standalone verifier tests the pure gate and tag algorithms on synthetic rows
+using the specified fixed-$r$, minimal-DER and digest contracts.
+Full wallet execution and a consensus interpreter refinement are outside this verification.
+
+\newpage
+\section*{The exact first moment}
+Put $U=2^{256}$, let $q$ be the secp256k1 group order, and set $r=U-q$.
+For a uniform word, residue $x$ has multiplicity $1+\mathbf1_{x<r}$.
+Fix all $h$ adjacent scaled differences. Invertibility of $K^{-1}$ leaves
+a free common translation $z\in\mathbb Z_q$ of the $h+1$ residues.
+In the expansion of the product of their multiplicities, each nonempty
+intersection of translates of $[0,r)$ contains at most $r$ points. One
+difference tuple thus has mass at most
+\[
+ M_h=\frac{q+(2^{h+1}-1)r}{U^{h+1}}.
+\]
+This accounts for the shared middle digest at neighboring positions. Under
+uniform residues the mass would be $q^{-h}$.
+
+The authentic $r_{\rm sig}$ has 21 DER payload bytes. Six TLV bytes and one
+sighash byte leave $b_i=D_i-28$ bytes for the positive low magnitude.
+Exact length means $a_i=2^{8(b_i-1)-1}$ through $L_i=2^{8b_i-1}-1$,
+endpoints included. Let $A=(113)_8=20632508204394240$ and define
+\[
+ u(w)=A M_8\prod_{i=0}^{7}4w_i,\qquad k(w)=W u(w).
+\]
+At each index and position there are two choices of $e$ and two signed slabs,
+each of cardinality $w_i$. Summing over all ordered injections bounds the
+union even when those events overlap. Dropping $S_0$ and the zero-key veto
+enlarges it (replacing $A$ by $|\mathcal V|=10{,}518{,}987{,}769{,}612{,}830$~\cite[Thm.~4]{PrefixTiers} lowers the trimmed $k(w)$ at $W=2^{28}$ to $2.263680163$ and the $Q=2^{32}$ B2/A \texttt{Any} bound to $0.0002072464$, and the certified $|S_0|$ upper bound of~\cite[Thm.~8]{PrefixTiers} lowers them below $2$ and $0.0002$). Conditional on any fixed honest key, summing the one-row bound
+over the window gives $\E |P_W|\le k(w)$. Independence between slots is
+unnecessary for this step. The factored expressions below are exact rational
+upper bounds. Decimal entries are rounded upward.
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Gate or envelope & $w_i$ & $k(w)$ at $2^{28}$\\
+\midrule
+Salted QROM relaxed length & $L_i+1$ & 4.581337133\\
+Full honest DER & $L_i-a_i+1$ & 4.440112489\\
+Public device planner / coarse release & $L_i-a_i+1-\Delta$ & 4.440103987\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the relaxed expression is
+$W A\,2^{-80}(q+511r)/U<4.582$. The full-DER expression is exactly
+$(255/256)^8$ times this. An exact first-position coarse match alone has
+expected count at most $W\,113\,4w_0 M_1<14.069797278$ using the trimmed $w_0$.
+
+\heading{Counting raw prefix hits.}
+For a supplied bucket set and shift let $B\subseteq[0,q)$ be the union of
+their residue intervals, clipped to $q$. With $(y)_+=\max(y,0)$ the precise
+expected count in the ideal tape is
+\[
+ \frac W{U^2}\sum_{x\in B}
+  \left[q+2r+(r-x)_++(r-q+x)_+\right].
+\]
+The last two terms count the circular overlap of the two excess-multiplicity
+intervals. A prefix can cover more residues than an exact first-position match.
+No job-specific prefixes or implementation of \code{pr.near_keys} are supplied.
+The universal raw-screen bound here is $W=268435456$. The companion evaluates
+the exact formula for any specified prefix set and shift. For its separated
+fixture, the exact first-position gate already has expected count above
+$14.06979727$; a screen covering those first-position hits does at least that
+much work. Raw hits never enter the disclosure list directly.
+
+\newpage
+\section*{Substitution in the salted QROM reduction}
+\heading{Corollary.}
+In the one-disclosure salted QROM experiment~\cite{SaltedQROM} with an honest coarse planner, use
+$k=Wu(w)$ for Any and $\min(1,Wu(w))$ for First, with the trimmed widths on
+page 2. In the isolated game fix the parent key, structural and change coins,
+base complement, outer permutation $P_{32}$, salt variables and independent
+signing vectors $J_r$. The canonical base table outside overlays is still an
+independent product table. The tape defines the same list of length $L$ for
+every announcement: use all passing occurrences in the preassigned window,
+including unissued counters. No picker transcript has been conditioned on.
+At any external address the union of permitted variants has density at most
+$L a_0\alpha$, even for a picker using the base table and quantum side
+information. The one-row lemma of~\cite{SaltedQROM} gives the conditional \emph{probability}
+$Lv$, where $v=(\sqrt6(Q+3)+1)^2a_0\alpha$.
+
+At fixed key and permutation each $P_{32}(J_r)$ is a uniform word vector.
+Thus $\E L\le k$ over the original proposal measure, with aborts scoring
+zero. There is no division by issuance, a successful signature, or a
+particular chosen slot. In the direct sum over tapes and announcements the
+success norm is at most $\sqrt{v\E L}$. Restoring the isolation cost $d$
+by the triangle inequality gives $kv+2d\sqrt{kv}+d^2$. Equivalently,
+$\E\sqrt L\le\sqrt{\E L}$ suffices for a cross term with constant $d$.
+The ledger charges all $W$ slots; it does not use their expected pass count.
+
+\begin{align*}
+ t&=Q+Q_H+h+2N_c,\qquad K=Q+N+(2h+8)W+9h+13+N_c+I,\\
+ C(K)&=8((K+2)\sqrt{K+1}+1)^2/U,\qquad S(K)=128K^3/U,\\[-2pt]
+ e(t)&=\binom N2(1/U+1/V)
+ +\big[(\sqrt6(t+1)+1)\sqrt{N/V}+(2t+1)\sqrt\gamma\big]^2.
+\end{align*}
+The unconditional bound is $\min\{1,e(t)+C(K)+S(K)+(\sqrt{kv}+d)^2\}$.
+Here $Q_H=Q$, $Q_2=Q-Q_1$, $h=8$, $V=2^{160}$, $\gamma\le2^{-197}$ and
+$a_0=1$. Use the pointwise $\alpha=M_8q^8\,2^{-80}(U/q)^8+2^{-100}$ from~\cite{SaltedQROM}.
+Its exception term belongs to the target forgery relation. In B2,
+$(N_c,I)=(0,0)$, and in A it is $(113,1)$.
+Their adaptive $d=4Q_1/\sqrt U+2I(Q_1+1)2^{-151}$. For the unsalted B1 comparison~\cite{UnsaltedQROM,SaltedQROM}
+use $N_c=I=0$, the prescribed random cyclic start and
+$d=2Q_1\sqrt{W/R}$, $R=2^{29}(2^{31}-1)$. Fixed-payment $d=0$ in each mode.
+
+\heading{Hypotheses at the implementation boundary.}
+The salted QROM reduction~\cite{SaltedQROM} uses independent whole-string SHA and 160-bit commitment oracles,
+an independent outpoint and amount, no oracle-dependent advice, one
+bound standard payment, an injective counter, $B_{\max}=1$, one salt and at
+most one disclosure. The reference builds a version-two, one-input,
+two-output transaction. Both issuance APIs default to two windows, so this
+table requires explicit configuration. First requires device enforcement of
+the earliest pass; the worker's stopping rule alone implements no such policy.
+
+The proof retains the separated byte domains, independent conditional
+parent cells, duplicate aborts, coarse-only planning, simulatable remaining
+witness and single frozen fresh target of~\cite{SaltedQROM} under the Script implication of~\cite{MainPaper}.
+Take the predeclared $d_{\rm SINGLE}=O$ rule (or no evaluated SINGLE).
+B2 draws a uniform salt. A requires one private, independent 422 change
+proposal with two independent cells of size at least $2^{240}$, no disclosure
+of its correlated descriptors to the adversary, and no secret-tail retries.
+The reference also writes a change descriptor containing its script and uses
+wallet metadata hashes. Access, oracle costs, KeyGen and witness simulation
+require their own implementation justification. The reference full-scalar route
+only supports a trusted searcher (retry-free level-80 fixed-payment B2 whole-string-SHA-256 outsourcing at $W=2^{28}$ is bounded for full-scalar/public-$52$ selection in~\cite[Sec.~7]{PrefixTiers} and private-$52$ filtering below). This corollary instantiates the model of~\cite{SaltedQROM}.
+
+\newpage
+\section*{Security and honest window completion}
+All security entries below are unconditional probability bounds rounded upward
+to seven significant digits. The first table uses the exact coarse widths at
+$W=2^{28}$. B1 is the unsalted comparison~\cite{UnsaltedQROM} as parameterized in~\cite{SaltedQROM}. (In level-80 fixed-payment B2 at $W=2^{28}$ with $2^{48}$ pre-salt whole-string SHA-256 queries, $52$-bit public-prefix outsourced win exceeds $2^{-21}$ at $Q_2=0$ for full-scalar and public-$52$ conservative-interior signers~\cite[Thm.~15]{PrefixTiers}, while $\le 31$ filter bits with completeness-checked private-$52$ conservative first-pass selection and no test feedback give win $<2^{-21}$ at $Q_2\le 2^{20}$~\cite[Thm.~17D, Cor.~18]{PrefixTiers}.)
+\begin{center}\small
+\begin{tabular}{r>{$}r<{$}l>{$}r<{$}>{$}r<{$}>{$}r<{$}}
+\toprule
+$\log_2 Q$ & Q_1 & Picker & \text{B1, adaptive} & \text{B2, adaptive} & \text{A, adaptive}\\
+\midrule
+20 & 16 & First & \sci{2.407054}{-7} & \sci{5.457009}{-12} & \sci{5.457009}{-12}\\
+20 & 16 & Any & \sci{2.432499}{-7} & \sci{2.422969}{-11} & \sci{2.422969}{-11}\\
+20 & 2^{19} & First & 1 & \sci{5.457009}{-12} & \sci{5.457009}{-12}\\
+20 & 2^{19} & Any & 1 & \sci{2.422969}{-11} & \sci{2.422969}{-11}\\
+32 & 16 & First & \sci{1.011354}{-4} & \sci{9.155283}{-5} & \sci{9.155283}{-5}\\
+32 & 16 & Any & \sci{4.264319}{-4} & \sci{4.065041}{-4} & \sci{4.065041}{-4}\\
+32 & 2^{31} & First & 1 & \sci{9.155283}{-5} & \sci{9.155283}{-5}\\
+32 & 2^{31} & Any & 1 & \sci{4.065041}{-4} & \sci{4.065041}{-4}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For an honestly issued, fully scanned window, let
+$\theta(c)=U^{-9}\sum_{Z\in[0,U)^9}\mathbf1\{\mathrm{pass}_c(c,Z)\}$.
+In the switched experiment the exact chance of finding a plan is
+$\ell(c,W)=1-(1-\theta(c))^W$: the nine-word rows are independent
+conditional on the public key data and fixed permutation. Across keys take
+$\E_c\ell(c,W)$, retaining any setup-abort indicator for an unconditional
+payment. With an honest fixed template in the original random-function model,
+one may instead fix the outer map and noncanonical setup; replace each
+uniform word weight by its outer fiber size divided by $U$, then average.
+The classical switching coupling for at most $K_h=K|_{Q=0}$ honest queries
+changes the ideal scan probability by at most $\binom{K_h}{2}/U<10^{-57}$
+for the displayed widths. This concerns availability of a plan given valid
+public prerequisites; fee, state, witness and relay failures also affect payment.
+
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$\log_2 W$ & Planning estimate (\%) & Tape liveness upper (\%) &
+Any, B2/A\\
+\midrule
+26 & 30.4707 & 67.0450 & \(\sci{1.016261}{-4}\)\\
+27 & 51.6568 & 89.1397 & \(\sci{2.032521}{-4}\)\\
+28 & 76.6294 & 98.8206 & \(\sci{4.065041}{-4}\)\\
+29 & 94.5381 & 99.9861 & \(\sci{8.130081}{-4}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column takes $Q=2^{32}$ and $Q_1=Q/2$. The liveness upper bound is
+$1-(1-u(w))^W$. For the planning column
+use $\hat\theta=(19644/60000)A\prod_i(4w_i/q)$ with trimmed widths in
+$1-(1-\hat\theta)^W$. The numerator counts cap-one tuples in the source's
+stored histogram of uniform ordered draws. It measures tag feasibility.
+The estimate treats the signed assignment windows as disjoint, uses uniform
+residues, and neglects the two zero-key bucket vetoes per position.
+The material supplies the histogram, with no individual draw records,
+exhaustive $|S_0|$, deployed prefix vector or payment trials.
+
+For disjoint signed index windows the unknown fraction has a precise role.
+Write $D_*=\prod_i4w_i$. Then
+$|S_0|D_*(q-16\cdot2^{204})/U^9\le\theta(c)\le |S_0|D_*M_8$.
+At fixed differences each of the 16 bucket exclusions removes at most $2^{204}$
+translations. Even without disjointness the verified tuple on page 1 gives a
+positive lower bound by fixing $e=+1$ throughout: replace $|S_0|D_*$ in the
+lower bound by $\prod_i2w_i$. The exact per-key identity and these bounds
+explain why the supplied material determines no exact numerical wallet success
+rate. At $2^{28}$, the empirical planning figure is about $76.63\%$; signed-cell separation and the certified integer interval for $|S_0|=|S_{\rm valid}|$ in~\cite[Sec.~3.1 and Thm.~8]{PrefixTiers} subsequently place $\ell(c,2^{28})$ unconditionally in a certified sub-interval of $(60\%,\,86\%)$.
+
+{\small\emph{Reproduction.} Run \code{python3 -I code/any_pass_window_bounds.py} from the repository root.
+It prints the exact count bounds, both complete tables and the four window comparisons.}
+
+\section*{Acknowledgments}
+The author used AI tools to develop the proofs and prepare this paper.
+
+{\small
+\begin{thebibliography}{4}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{MainPaper} aster2024. \emph{Quantum Security, On-Chain Nonce Scanning, Bounded Outsourced Search, and Concrete BIP~143 Reductions for Introspection Signatures in Bitcoin Script}. Companion manuscript, 2026.
+\bibitem{UnsaltedQROM} aster2024. \emph{Quantum queries before and after one BIP~143 window disclosure}. Companion manuscript, 2026.
+\bibitem{SaltedQROM} aster2024. \emph{One salt for a BIP~143 signing window under quantum queries}. Companion manuscript, 2026.
+\bibitem{PrefixTiers} aster2024. \emph{Quantum Search Coverage with Public Scalar Prefixes in the 422 Signing Window}. Companion manuscript, 2026.
+\end{thebibliography}}
+\end{document}
