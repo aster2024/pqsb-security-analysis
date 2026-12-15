@@ -1,0 +1,225 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.82in,top=0.78in,bottom=0.80in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+\hypersetup{
+  pdfauthor={aster2024},
+  pdftitle={Security Analysis of Practical Quantum Safe Bitcoin: Summary of Results}
+}
+
+\setlength{\emergencystretch}{2em}
+\newcommand{\sci}[2]{#1\mathbin{\times}10^{#2}}
+\newcommand{\src}[2]{[\nolinkurl{papers/#1.pdf}, #2]}
+\newcommand{\rcell}[1]{\parbox[t]{\linewidth}{\raggedright #1}}
+
+\title{Security Analysis of Practical Quantum Safe Bitcoin: Summary of Results}
+\author{aster2024}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note summarizes the concrete security bounds, hardware-wallet outsourcing limits, witness-v0 Script bounds, fault-tolerant attack costs, and deployment rules established across the nine companion papers in this repository for Practical Quantum Safe Bitcoin (PQSB). For Bitcoin protocol developers and wallet implementers, we collect the quantum random oracle model (QROM) and classical random oracle model (ROM) guarantees for single-use SegWit and Legacy locks, quantify security loss under vault reuse and 60-bit on-chain counter scanning, state concrete single-\texttt{SHA-256} BIP~143 reductions for salted signing windows under first-pass and arbitrary-pass selection, give public scalar-prefix bit limits and post-salt prefix-export protocols against $2^{48}$ pre-salt quantum queries, state witness-v0 selection-advantage ceilings, and compare pre-salt quantum attack costs against Shor's algorithm on \texttt{secp256k1}, with pointers to each full proof and reproduction script.
+\end{abstract}
+
+\section{PQSB and the Security Model}
+
+Practical Quantum Safe Bitcoin (PQSB; Espresso Systems, \url{https://github.com/EspressoSystems/PQSB}, discussion at \url{https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228}) builds post-quantum one-time signatures inside unmodified Bitcoin Script by committing to DER-encoded ECDSA openings $\Sigma_j = \mathrm{DER}(r_{\mathrm{sig}}, s_j)\|\texttt{0x01}$ through two-link $\mathsf{RIPEMD160}(\mathsf{SHA256}(\Sigma_j))$ chains (\texttt{OP\_HASH160}/\texttt{OP\_RIPEMD160}) in SegWit, or through single-link \texttt{OP\_SHA1} scalar chains (paired with three-link $\mathsf{RIPEMD160}(\mathsf{SHA256}^2(x_e))$ chains committing to uniform 32-byte auxiliary roots $x_e$) in Legacy, and using \texttt{OP\_CHECKSIG} across \texttt{OP\_CODESEPARATOR} suffixes to enforce bounded signed modular distances between transaction digests, while the signer grinds Bitcoin's 60-bit \texttt{nLockTime}/\texttt{nSequence} counter carrier ($R = 2^{29}(2^{31}-1)$ values) or an explicit salt until every gate passes (SegWit layout \texttt{422} uses $N=113$ commitments, $h=8$ distance gates, $3$ tag groups, arrangement cap $\mu=1$, and a $2{,}686$-byte \texttt{witnessScript}; layout \texttt{424} uses $N=82$, $h=9$, and $2{,}036$ bytes; and four-slot Legacy layouts target nominal levels of $124$, $132$, and $140$~bits). Across the repository, security proofs move from an independent aggregated-label QROM and full-label classical ROM to concrete single-input BIP~143 verification with one whole-string \texttt{SHA-256} oracle $G:\{0,1\}^*\to\{0,1\}^{256}$ and an independent \texttt{RIPEMD-160} oracle $H_2:\{0,1\}^*\to\{0,1\}^{160}$ (charging shared 32-byte outer double-hash calls, all $256$ sighash flag bytes under predeclared syntactic \texttt{SIGHASH\_SINGLE} rules, and reduction modulo the \texttt{secp256k1} order $q$), to the Search--Pick--Publish (SSP) split-budget QROM separating pre-salt quantum preprocessing ($P$ or $Q_0$, benchmarked at $2^{48}$ queries) from post-salt online quantum queries ($Q_{\mathrm{on}}$, benchmarked at $2^{20}$ or $2^{32}$ queries and in $D_{\mathrm{on}}$ parallel rounds of width $M_{\mathrm{on}}$), and to random compression-function, bidirectional ideal-cipher, and discrete-log-oracle fresh-trial witness-v0 Script models.
+
+\section{Main Results}
+
+\subsection{QROM Security of Single-Use Signing (SegWit and Legacy)}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Single-use ($r=1$) in-flight QROM security.} Compressed-oracle search with dynamic classical overlays has single-step transition norm $\sqrt{6p}$, and adaptive retrying signers with 256-bit nonces decouple from $Q$ quantum queries without $1/\theta$ rejection amplification ($\delta_{\mathrm{dec}}\le 2^{-36.61}$). At $Q_c = Q$, the $1/2$-advantage quantum query thresholds $\log_2 Q_{1/2}^{\mathrm{full}}$ are $38.20$~bits for SegWit-80, $42.20$~bits for SegWit-88, $46.20$~bits for SegWit-96*, $60.20$~bits for Legacy-124 (strict-DER and global \texttt{0x30} filters), $64.20$~bits for Legacy-132, and $68.20$~bits for Legacy-140 (Table~\ref{tab:qrom-thresholds}) \src{pqsb_hardening}{Lemma~1, Theorems~1 and~4, Table~1}.
+
+\item \textbf{Multi-user composition and at-rest ($r=0$) commitment thresholds.} Across $U$ disjoint locks sharing the commitment oracle under chain-local KeyGen rejection (including Legacy's \texttt{0x30} filter with acceptance rate $p_{\mathrm{acc}}\ge 0.248$), variant search incurs zero $U$-loss and signed $r$-EUF-CMA avoids $\Gamma^{rU}$ and $p_{\mathrm{acc}}^{-U}$ blowup. At rest ($r=0$), 160-bit commitments give $\log_2 Q_c = 74.79$~bits ($U_{\mathrm{exp}}=1$) and $64.83$~bits ($U_{\mathrm{exp}}=10^6$) for SegWit ($N=113$), and $73.96$ / $72.96$~bits ($U_{\mathrm{exp}}=1$, DER / \texttt{0x30}) down to $64.00$ / $62.99$~bits ($U_{\mathrm{exp}}=10^6$) for Legacy-124 (Table~\ref{tab:qrom-thresholds}) \src{pqsb_hardening}{Theorems~2--3, Corollaries~2--3, Table~2}.
+
+\item \textbf{256-bit \texttt{OP\_HASH256} outer commitments.} Upgrading outer commitments to 32-byte \texttt{OP\_HASH256} raises at-rest thresholds to $118.19$~bits ($U_{\mathrm{exp}}=1$) and $108.22$~bits ($U_{\mathrm{exp}}=10^6$) for SegWit ($N=99$, or $121.53$ and $111.56$~bits with a 256-bit per-root salt), and under one monolithic \texttt{SHA-256} QRO with pre-fixed disclosures ($N=113$) bounds commitment break probability below $\sci{8.51}{-45}$ at $Q=2^{48}$ and $\sci{3.66}{-35}$ at $Q=2^{64}$. With 32-byte commitments, layout \texttt{422} grows from $2{,}686$~B to $4{,}042$~B (above the $3{,}600$~B standard P2WSH relay cap), whereas layout \texttt{424} grows from $2{,}036$~B to $3{,}020$~B \src{pqsb_hardening}{Remark~4, Corollary~5, Table~2}.
+
+\item \textbf{Fixed-payment unsalted BIP~143 QROM security.} For a single-input, single-output unsalted BIP~143 window (Mode~B1, $B_{\max}=1, W=2^{28}$, level-80 \texttt{422}) under one whole-string \texttt{SHA-256} QRO and independent \texttt{RIPEMD-160}, switching the 32-byte outer slice to a uniform permutation bounds fixed-payment device-first-pass forgery probability by $\sci{5.45702}{-12}$ at $Q=2^{20}$ and $\sci{9.15529}{-5}$ at $Q=2^{32}$ \src{qrom_forward_header}{Theorem~1, Section~5}.
+
+\item \textbf{Hidden-prefix split-budget QROM security.} Separating $Q_0=2^{48}$ pre-salt queries from $Q_{\mathrm{on}}\le 2^{20}$ online queries via the SSP proof template when scalar prefixes are hidden keeps level-80 \texttt{422} pre-salt coverage at $\beta < \sci{3.00725}{-8}$ ($\beta_{\mathrm{raw}}\le \sci{1.8628943}{-9}$ for full-scalar selection) and fixed-payment Mode~B2 forgery below $\sci{3.08882}{-8}$ (certified below $2^{-21}$ up to $P_{\max} = 4{,}424{,}266{,}169{,}959{,}788$). Across $T$ hidden-prefix vaults under equal $(2^{48}, 2^{20})$ budgets, the network probability of at least one forgery is $\le \sci{3.0889}{-4}$ at $T=10^4$ (level~80), $\le \sci{1.2066}{-2}$ at $T=10^8$ (level~88), and $\le \sci{4.7226}{-5}$ at $T=10^8$ (level~96) \src{ssp_qrom_application_note}{Theorem~1}, \src{ssp_beta_422_coverage}{Section~3, Tables~1--2}, \src{prefix_tiers_422}{Theorem~17, Tables~1 and~8}.
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{In-flight ($r=1$, $r=2$ at $\eta=256, Q_c=Q$) ROM security levels ($\beta$, bits) and in-flight and at-rest ($r=0$) QROM $1/2$-advantage query thresholds ($\log_2 Q$, rounded downward) in the independent aggregated-label model ($^\dagger$1,000-pair SegWit reuse simulation: mean, with SegWit-80 worst pair in parentheses; Legacy $r=2$ thresholds are analytic lower bounds from Proposition~1's $M_{\mathrm{leg}}(2)$ variant-count upper bound) \src{pqsb_hardening}{Proposition~1, Tables~1--2}.}
+\label{tab:qrom-thresholds}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Configuration & $r{=}1$ ROM & $r{=}1$ QROM & $r{=}2$ ROM & $r{=}2$ QROM & $r{=}0$ ($U_{\mathrm{exp}}{=}1$) & $r{=}0$ ($U_{\mathrm{exp}}{=}10^6$) \\
+\midrule
+SegWit-80 (\texttt{422}, 160b) & $80.00$ & $38.20$ & $61.33^\dagger$ ($59.45^\dagger$) & $28.87^\dagger$ ($27.93^\dagger$) & $74.79$ & $64.83$ \\
+SegWit-88 (\texttt{422}, 160b) & $88.00$ & $42.20$ & $69.33^\dagger$ & $32.87^\dagger$ & $74.79$ & $64.83$ \\
+SegWit-96* (\texttt{422}, 160b) & $96.00$ & $46.20$ & $77.33^\dagger$ & $36.87^\dagger$ & $74.79$ & $64.83$ \\
+Legacy-124 $(4,4,4)$ DER / \texttt{0x30} & $124.00$ & $60.20$ & $92.50$ & $44.45$ & $73.96$ / $72.96$ & $64.00$ / $62.99$ \\
+Legacy-132 $(4,4,4)$ DER / \texttt{0x30} & $132.00$ & $64.20$ & -- & -- & $73.98$ / $72.99$ & $64.01$ / $63.03$ \\
+Legacy-140 $(3,4,5)$ DER / \texttt{0x30} & $140.00$ & $68.20$ & $109.13$ & $52.77$ & $73.99$ / $73.01$ & $64.02$ / $63.05$ \\
+SegWit \texttt{HASH256} ($N{=}99$, bkt / salt) & -- & -- & -- & -- & $118.19$ / $121.53$ & $108.22$ / $111.56$ \\
+Legacy-140 ($b{=}256$, bkt / salt) & -- & -- & -- & -- & $119.51$ / $120.41$ & $109.55$ / $110.45$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Loss of Security Under Key Reuse and Nonce-Window Exposure}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Vault reuse ($r=2$ second spend).} Signing two distinct transactions with one Legacy vault allows up to $M_{\mathrm{leg}}(2) = 3{,}027{,}024{,}000$ valid witness tuples ($31.4953$~bits loss) for $(4,4,4)$ layouts and $1{,}960{,}358{,}400$ tuples ($30.8685$~bits loss) for $(3,4,5)$, lowering Legacy-124 to $92.50$~ROM / $44.45$~QROM bits and Legacy-140 to $109.13$~ROM / $52.77$~QROM bits. In SegWit \texttt{422}, a $1{,}000$-pair exact simulation gives $18.6700 \pm 0.0276$~bits mean loss ($20.550$~bits worst pair), reducing SegWit-80 to $61.33$~ROM / $28.87$~QROM bits on average and $59.45$~ROM / $27.93$~QROM bits on the worst pair \src{pqsb_hardening}{Proposition~1, Table~1}, \src{pqsb_deployment_hardening}{Appendix~A.3}.
+
+\item \textbf{60-bit on-chain counter scanning in the classical ROM.} Scanning Bitcoin's 60-bit \texttt{nLockTime}/\allowbreak\texttt{nSequence} carrier makes the naive per-retry collision term $Q\mathbb{E}[T_\rho]/2^{60}$ exceed $1$ for 80--96-bit SegWit ($2^{+7.46}$ to $2^{+31.46}$ at birthday budgets) and all Legacy levels, while fixed-start scanning enables pre-signing near-collision attacks on 64--88-bit SegWit (whereas Legacy's single-nonce fixed-start log-ratio upper bound $\log_2 R_{\mathrm{model}}$ across $56$ level-and-subset pairs is $\le -8.63$~bits, peaking at $\approx -8.6379$~bits). Drawing one uniform 60-bit starting offset removes the $\mathbb{E}[T_\rho]$ factor in the classical ROM and caps the birthday-budget scan penalty below $0.0086$~bits across 64--96-bit SegWit ($+0.00817$ to $+0.00852$~bits at $p_{\mathrm{tot}}=0.3274$, and $+0.008614$~bits at $0.3312$) \src{pqsb_deployment_hardening}{Theorem~1, Table~2}, \src{pqsb_hardening}{Proposition~2, Theorem~5, Table~3}.
+
+\item \textbf{Failed-nonce gap leakage.} The run of failed counters immediately preceding a winning cyclic-scan counter has likelihood ratio dominated in convex order by $\mathrm{Exp}(1)$, bounding KL divergence by $1-\gamma \approx 0.422784$~nats ($\approx 0.609949$~bits) and capping post-signing QROM joint sign-and-forge probability (without pre-signing on-row correlation) by $u(1+\ln(1/u))$, where $u = \epsilon_{\mathrm{QROM}}$ is the ideal winning-label-overlay QROM forgery probability \src{pqsb_deployment_hardening}{Theorem~2, Corollary~1}.
+
+\item \textbf{Quantum pre-signing saturation of unsalted windows and multi-salt exposure.} Adaptive payment selection after $Q_1$ quantum queries against an unsalted Mode~B1 window ($B_{\max}=1, W=2^{28}$ on $R=2^{29}(2^{31}-1)$) incurs amplitude surcharge $d_* = 2Q_1\sqrt{W/R}$, whose square $d_*^2 = 4Q_1^2/(2^{32}-2)$ exceeds $1$ and saturates the Mode~B1 QROM bound at $1$ for all $Q_1 \ge 2^{15}$ \src{qrom_salted_forward_header}{Part~C}, \src{pqsb_deployment_hardening}{Table~5}. In classical outsourced search, capping candidates to one salted window ($B_{\max}=1$, mean passes $\kappa_0=6$, $+2.585$~bits picker loss) improves on an unwindowed $T$-round picker bound $T\alpha$ by $+27.46$~bits at SegWit-80 and $+35.46$~bits at SegWit-88, whereas drawing a fresh salt per window on the same vault creates a zero-query cross-window forgery ($141{,}859{,}999/1{,}073{,}741{,}824 \approx 0.132117 > 6/64 = 0.09375$ on a 64-class toy lock with $B_{\max}=2, W=3$) \src{pqsb_deployment_hardening}{Theorem~3, Table~3, Section~3}.
+\end{itemize}
+
+\subsection{Salted Signing Windows and the \texorpdfstring{$\mathsf{Any}$}{Any}-Pass Bounds}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Classical monolithic-\texttt{SHA-256} BIP~143 lift and coarse-bucket audit.} Lifting full-label classical ROM bounds to concrete BIP~143 adds slice-collision error $\varepsilon_{\mathrm{fs}}(B) = 31{,}251 B(B+1)/2^{257}$ ($\le 2^{-140.37}$ across SegWit 64--96*), while non-canonical sighashes and mod-$q$ reduction shift $\alpha$ by at most a relative $2^{-20.32}$ ($\le 2^{-20.86}$ at SegWit-80, where non-canonical terms are $\le 2^{-100.86}$). Exact enumeration across the $113$ cells at $P=204$ hidden bits ($52$ coarse bits) gives $\sum_{j=1}^{113} B_j = 246{,}290{,}604{,}621{,}936$ buckets with atom sum $\sum_{j=1}^{113}\mu_j \approx 2^{-197.17982104} < 2^{-197}$, and symmetric $2^{204}$ margin trimming ensures zero hidden-tail rejections with acceptance loss $\sci{3.83}{-6}$ at SegWit-80, $\sci{9.80}{-4}$ at SegWit-88, and $25.10\%$ at SegWit-96* \src{pqsb_deployment_hardening}{Proposition~1, Lemmas~3--4, Theorem~4, Table~4}.
+
+\item \textbf{Monolithic-\texttt{SHA-256} QROM security for salted Mode~B2 and Mode~A.} Under single-input templates and $a_0$ predeclared \texttt{SIGHASH\_SINGLE} rules, binding one salt per vault replaces Mode~B1's $Q_1=2^{15}$ barrier with pre-signing amplitude $d_0 = 4Q_1/2^{128}$ in Mode~B2 ($+43$~vB 32-byte \texttt{OP\_RETURN} salt; $168$~B / $1{,}266$~vB in the 3-output regtest benchmark) and $d_1 = d_0 + 2(Q_1+1)2^{-151}$ in Mode~A ($+0$~vB fresh PQSB P2WSH change vault at $125$~B / $1{,}223$~vB, mined on \texttt{bitcoind~28.1.0} regtest, with change-script concentration $\mathbb{E}[p_T]\le 2^{-302}$), keeping $d_I^2 < 2^{-150}$ at $Q_1=2^{48}$ and $d_I^2 < 2^{-11}$ for $Q_1\le 2^{120}$. At level~80 (\texttt{422}, $B_{\max}=1, W=2^{28}, a_0=1, Q_1=Q/2$), device-prescribed \texttt{First}-pass selection bounds unconditional forgery in both salted modes by $\sci{5.457009}{-12}$ at $Q=2^{20}$ and $\sci{9.155283}{-5}$ at $Q=2^{32}$ \src{qrom_salted_forward_header}{Lemma~1, Theorem~1, Part~C}, \src{pqsb_deployment_hardening}{Section~3, Lemma~5, Theorem~5, Table~5}.
+
+\item \textbf{Exact first-moment $\mathsf{Any}$-pass bounds.} Allowing an untrusted searcher to pick any passing counter in a $W=2^{28}$ level-80 \texttt{422} window under the worst-case bound $\bar\theta_{\mathrm{c}}\le 1$ gives $\sci{1.464855}{-3}$ at $Q=2^{20}$ and $1$ at $Q=2^{32}$ \src{pqsb_deployment_hardening}{Table~5}. Charging exact mod-$q$ DER widths and coarse planner trimming across $(113)_8 = 20{,}632{,}508{,}204{,}394{,}240$ ordered tuples bounds the expected pass count by $k(w) = 4.440103987$ ($4.581337133$ relaxed, $4.440112489$ full honest DER), tightening the adaptive Mode~B2 and Mode~A \texttt{Any}-pass QROM bound to $\sci{2.422969}{-11}$ at $Q=2^{20}$ ($Q_1=2^{19}$) and from $1$ to $0.0004065041$ ($\sci{4.065041}{-4}$) at $Q=2^{32}$ ($Q_1=2^{31}$), or $0.0002072464$ via $|\mathcal{V}|$ and $<0.0002$ with the cap-1 count certificate \src{any_pass_window_bounds}{Corollary}.
+\end{itemize}
+
+\subsection{Outsourced Signing with Public Prefixes and Post-Salt Release}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Unique-arrangement count and level-80 52-bit crossing.} In layout \texttt{422} ($N=113$, cap~$1$), an integer certificate places the valid-tuple count $|S_{\mathrm{valid}}|$ in $[5{,}147{,}241{,}831{,}340{,}797,\allowbreak\, 7{,}907{,}044{,}076{,}170{,}321]$, and public 52-bit prefixes defeat singleton density tests \src{prefix_tiers_422}{Theorem~8}, \src{ssp_beta_422_coverage}{Section~4}. At level~80 ($W=2^{28}$) with $P=2^{48}$ pre-salt whole-string \texttt{SHA-256} queries, full-scalar pre-salt coverage lies in $[\sci{5.7706381}{-7},\, \sci{6.9547919}{-7}]$ (above $2^{-21}\approx \sci{4.7683716}{-7}$), and one outsourced nomination at $Q_{\mathrm{on}}=0$ wins with probability $\ge \sci{5.7411343}{-7}$ ($\ge \sci{5.7706381}{-7}$ under device disclosure), while win upper bounds at $Q_{\mathrm{on}}=0$ / $Q_{\mathrm{on}}\le 2^{20}$ are $\sci{6.9547920}{-7}$ / $\sci{6.9932023}{-7}$ for full-scalar and private 88-bit conservative signers ($P_{\max} = 191{,}703{,}030{,}128{,}000$ and $191{,}703{,}030{,}166{,}251$ at $2^{-21}$) and $\sci{6.9547783}{-7}$ / $\sci{6.9931885}{-7}$ for public $\mathrm{Int}_*$ ($P_{\max} = 191{,}703{,}407{,}412{,}347$; win walk crossing at $233{,}785{,}577{,}089{,}938$; full-scalar coverage $P_{\max} = 192{,}986{,}317{,}785{,}641$ vs.\ coverage walk crossing at $233{,}784{,}681{,}837{,}570$) \src{prefix_tiers_422}{Theorems~15, 16, 16C, 16G, 19H, Corollary~16D, Tables~2 and~9}.
+
+\item \textbf{Level-80 bit limit with completeness check ($b\le 31$).} At $P=2^{48}$ whole-string queries, level-80 full-scalar pre-salt coverage is $\le \sci{4.5953729}{-7} < 2^{-21}$ through $31$ public bits, lies in $[\sci{4.7058461}{-7},\, \sci{5.7522796}{-7}]$ at $32$ bits (where the 32-sector acoustic bipartite walk exceeds $2^{-21}$ whenever $|S_{\mathrm{valid}}|\le 6{,}837{,}107{,}444{,}720{,}385$, or $6{,}828{,}846{,}504{,}023{,}367$ without retuning preparation), and is $\ge \sci{5.2608103}{-7} > 2^{-21}$ at $33$ bits. Publishing $b\le 31$ filter bits while the device checks candidate completeness across all $2^{28}$ slots and selects the ordered first pass using private 52-bit prefixes (one disclosure, no per-test feedback) bounds outsourced win by $\sci{4.5953818}{-7}$ at $Q_{\mathrm{on}}=0$ and $\sci{4.6266140}{-7} < 2^{-21}$ at $Q_{\mathrm{on}}\le 2^{20}$ \src{prefix_tiers_422}{Theorems~17D and~19H, Corollary~18, Tables~8 and~11}.
+
+\item \textbf{Level-80 static prefixes without completeness check ($b\le 28$ or $b=26$).} With persistent resting prefixes and no completeness check, single-batch $\mathsf{Any}$-pass outsourcing across fixed/adaptive Mode~B2 and adaptive Mode~A keeps level-80 win at $P=2^{48}, Q_{\mathrm{on}}\le 2^{20}$ below $2^{-21}$ through $b\le 28$ at $W=2^{28}$ ($\le \sci{4.307928}{-7}$ private-52 and $\le \sci{4.307945}{-7}$ full scalar; $\le \sci{3.132092}{-7}$ and $\le \sci{3.132104}{-7}$ at $b=27$) and at $b=26, W=2^{29}$ ($\le \sci{4.639869}{-7}$ and $\le \sci{4.639887}{-7}$, liveness $\ge 89.08\%$, full-window $4W$ searcher scan), exceeds $2^{-21}$ from $b=37$ ($\ge \sci{5.2103838}{-7}$ at $Q_{\mathrm{on}}=0$), and remains open for $29\le b\le 36$ (Table~\ref{tab:prefix-routes}) \src{prefix_tiers_422}{Theorem~19P, Table~12}.
+
+\item \textbf{Level-80 compression-function and ideal-cipher coverage ($b\le 27$).} Counting each random-compression call or eight-word modular feed-forward bidirectional ideal-cipher call ($S\le 2^{20}$ setup and $2^{48}$ further calls, whole-row readout), level-80 full-scalar coverage lies in $[\sci{9.27886}{-8},\, \sci{1.471}{-7}]$ at $27$ public bits ($<2^{-21}$, whereas chaining-value reuse crosses $2^{-21}$ at $6\cdot 2^{48}$ calls with $\ge \sci{5.55665}{-7}$) and in $[\sci{5.49493}{-7},\, \sci{7.024}{-7}]$ at $52$ bits. Under slotwise readouts for nine inner paths and a complete physical witness, the $2^{48}$-call upper bounds are $\sci{6.309}{-7}$ and $\sci{9.052}{-7}$ at $27$ bits, and $\sci{2.856}{-6}$ and $\sci{3.130}{-6}$ at $52$ bits \src{prefix_tiers_422}{Theorems~19K and~19L}.
+
+\item \textbf{Post-salt 52-bit prefix release at level~80.} Delaying 52-bit prefix export ($b_{\mathrm{rest}}=0$, optional 800-byte salted commitment $C_{\mathrm{pre}}$) until the device durably commits one payment approval and one-time salt (adaptive Mode~A or Mode~B2, no fresh-salt retries after private-bit refusal) eliminates completeness checks ($82$-compression single-slot check) and bounds $\mathsf{Any}$-pass win at $P=2^{48}, Q_{\mathrm{on}}\le 2^{20}$ by $\sci{4.1045938}{-9}$ at $W=2^{28}$ ($P_{\max} = 29{,}989{,}105{,}743{,}537{,}932$ in Mode~A and $29{,}989{,}105{,}743{,}535{,}659$ with $\gamma_{\mathrm{cap}}=2^{-197}$; $\mathsf{First}$-pass $\le \sci{2.0667055}{-9}$), $\sci{1.6418375}{-8}$ at $W=2^{30}$ (liveness $\ge 98.80\%$), $\sci{1.6938121}{-8}$ at $W=1{,}107{,}732{,}586$, and $\sci{6.5673498}{-8}$ at $W=2^{32}$. Two-stage late leakage after $P_0=2^{48}$ hidden-prefix queries stays $\le 2^{-21}$ up to $P_1 = 27{,}369{,}241{,}804{,}713$ queries, and exporting $b_{\mathrm{rel}}=28$ bits post-salt at $W=2^{28}$ keeps private-52 win $\le \sci{4.307928}{-7} < 2^{-21}$ after an exogenous pre-test cancellation without free aborted-window issuance ($\le \sci{4.308002}{-7}$ with free aborted-window issuance) \src{prefix_tiers_422}{Theorems~19M and~19N, Proposition~19O, Table~12}.
+
+\item \textbf{Levels~88 and~96 (52 resting public bits certified below $2^{-21}$).} Level~88 ($D_1=55$, $+0$ on-chain bytes, $82$-compression single-slot check, $261{,}119/1{,}019\approx 256.2502\times$ searcher work) certifies 52 resting public bits at $P=2^{48}, Q_{\mathrm{on}}\le 2^{20}$ with shared-table $\mathsf{First}$-pass win $\le \sci{4.323967}{-8}$ ($\mathrm{Int}_*$) and $\le \sci{4.326146}{-8}$ (full scalar, $P_{\max} = 3{,}105{,}431{,}567{,}774{,}160$ vs.\ walk crossing $3{,}914{,}303{,}709{,}813{,}618$) at $W=2^{36}$, completeness-free $\mathsf{Any}$-pass win $\le \sci{3.5182}{-7}$ (conservative) and $\le \sci{3.5216}{-7}$ (full scalar) at $W=2^{38}$ (liveness $\ge 98.80\%$), and post-salt $Q_{\mathrm{on}}=2^{32}$ $\mathsf{First}$-pass win $\le \sci{3.5097}{-7}$ at $W=2^{38}$ ($\mathsf{Any}$-pass $\le 2^{-21}$ up to $W_{\max} = 55{,}011{,}606{,}358$) \src{prefix_tiers_422}{Theorem~19Q, Tables~9 and~12}. At level~96 ($D_1=54, W=2^{44}$), 52 public bits at $P=2^{48}, Q_{\mathrm{on}}\le 2^{20}$ give raw coverage $\le \sci{9.2163964}{-9}$ and coarse outsourced win $\le \sci{9.2181214}{-9}$ ($P_{\max} = 14{,}562{,}470{,}718{,}190{,}785$) \src{prefix_tiers_422}{Theorem~1, Proposition~3, Tables~1 and~3}.
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Selected outsourced-signing routes in layout \texttt{422} at $P=2^{48}$ pre-salt whole-string \texttt{SHA-256} queries ($a_0=1$, target $2^{-21}\approx \sci{4.7683716}{-7}$; $Q_{\mathrm{on}}\le 2^{20}$ except the $Q_{\mathrm{on}}=2^{32}$ row; $1\text{st}^*$ marks $\mathsf{First}$-pass routes assuming honest earliest-slot ordering or an external completeness check) \src{prefix_tiers_422}{Theorems~19N and~19P, Tables~1, 3, 9, and~12}.}
+\label{tab:prefix-routes}
+\begin{tabular}{@{}llccrrrr@{}}
+\toprule
+Route (level, picker) & $b_{\mathrm{rest}}{\to}b_{\mathrm{rel}}$ & Check & $W$ & Liveness (floor / est.) & Dev.\ compr. & Win bound & Certified $P_{\max}$ \\
+\midrule
+L80 pre-salt ($\mathsf{First}$, full) & $52{\to}52$ & $1\text{st}^*$ & $2^{28}$ & $66.96\%$ / $76.47\%$ & $82$ & $\sci{6.9932023}{-7}$ & $191{,}703{,}030{,}128{,}000$ \\
+L80 post-salt ($\mathsf{Any}$) & $0{\to}52$ & $1$ slot & $2^{28}$ & $66.96\%$ / $76.47\%$ & $82$ & $\sci{4.1045938}{-9}$ & $29{,}989{,}105{,}743{,}537{,}932$ \\
+L80 post-salt ($\mathsf{Any}$) & $0{\to}52$ & $1$ slot & $2^{30}$ & $98.80\%$ / $99.69\%$ & $82$ & $\sci{1.6418375}{-8}$ & $8{,}405{,}915{,}421{,}422{,}550$ \\
+L80 post-salt ($\mathsf{Any}$) & $0{\to}52$ & $1$ slot & $2^{32}$ & $>99.99999\%$ & $82$ & $\sci{6.5673498}{-8}$ & $2{,}146{,}374{,}405{,}065{,}220$ \\
+L80 filter ($\mathsf{First}$, priv-52) & $31{\to}31$ & All $W$ & $2^{28}$ & $66.96\%$ / $76.47\%$ & full $W$ & $\sci{4.6266140}{-7}$ & $\ge 2^{48}$ \\
+L80 batch ($\mathsf{Any}$, full) & $28{\to}28$ & $\le 128$ & $2^{28}$ & $66.96\%$ / $76.47\%$ & $\le 2{,}622$ & $\sci{4.307945}{-7}$ & $311{,}699{,}759{,}675{,}083$ \\
+L80 batch ($\mathsf{Any}$, full) & $26{\to}26$ & $\le 384$ & $2^{29}$ & $89.08\%$ / $94.47\%$ & $\le 7{,}742$ & $\sci{4.639887}{-7}$ & $\ge 2^{48}$ \\
+L88 public ($\mathsf{First}$, full) & $52{\to}52$ & $1\text{st}^*$ & $2^{36}$ & $66.93\%$ / $76.44\%$ & $82$ & $\sci{4.326146}{-8}$ & $3{,}105{,}431{,}567{,}774{,}160$ \\
+L88 public ($\mathsf{Any}$, $\mathrm{Int}$) & $52{\to}52$ & $1$ slot & $2^{38}$ & $98.80\%$ / $99.69\%$ & $82$ & $\sci{3.5182}{-7}$ & $\ge 2^{48}$ \\
+L88 post-salt, $Q_{\mathrm{on}}{=}2^{32}$ ($\mathsf{First}$) & $0{\to}52$ & $1\text{st}^*$ & $2^{38}$ & $98.80\%$ / $99.69\%$ & $82$ & $\sci{3.5097}{-7}$ & $\ge 2^{48}$ \\
+L96 public ($\mathsf{First}$, coarse) & $52{\to}52$ & $1\text{st}^*$ & $2^{44}$ & -- & -- & $\sci{9.2181214}{-9}$ & $14{,}562{,}470{,}718{,}190{,}785$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Selection-Advantage Bounds for Witness-v0 Scripts}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Join-macro and arithmetic-pin ceilings.} In the fixed-setup, single-disclosure fresh-trial game with an unrestricted discrete-log oracle under standard P2WSH limits ($201$ counted opcodes and $3{,}600$ script bytes), selection advantage $G = \log_2(\theta/\alpha)$ satisfies $2^G\le (113)_8 = 20{,}632{,}508{,}204{,}394{,}240$ ($G\le 54.195768732\ldots$~bits, $54.195769$ rounded) across the published join-macro family (and for the specific \texttt{422} script, tightened below $53.223846$~bits by $|\mathcal{V}| = 10{,}518{,}987{,}769{,}612{,}830$ and into $(51.9,\, 53)$~bits for $\log_2|S_{\mathrm{valid}}|$ under cap~$1$), and $2^G\le (77)_9 = 58{,}540{,}730{,}382{,}288{,}000$ ($G\le 55.700290264$~bits, $55.700290$ rounded, or $56.051666$~bits without a cosignature) for separate 11-operation distance gates with arithmetic pins. The accompanying Lean~4 development ($51$ theorems, standard axioms only) checks the $\lceil(R-e)/2\rceil$ stack-cleanup bound, dataflow-taint copy bounds $\lceil(c+A)/3\rceil$, and additive cost combination \src{selection_advantage_bounds}{Theorem~4, Corollary~6, Theorem~7, Section~5, Tables~1--2}, \src{prefix_tiers_422}{Theorems~4 and~8}.
+
+\item \textbf{Impossibility of super-linear shared-opening gates and extended Script ceilings.} Reflection invariance under negation-invariant free-key guards rules out the 12-operation single translated sum window ($57.0173$ and $71.0001$~bits in finite-field enumeration), and sharing a committed opening check at a vertex with common $r$ and lifts $\pm\kappa$ forces $s_j = \pm s_i$, collapsing three-edge trees and triangles ($59.3946$ and $61.6061$~bits) to at most two distinct canonical openings. Jointly feasible public conditional \texttt{OP\_CODESEPARATOR} selections add no history factor ($55.339128$, $54.967618$, and $54.585148$~bits for $+1, +2, +3$ opcodes), untagged rectangles sharing each physical short check across $\le j$ edges satisfy $G\le 72.669145$, $74.952094$, and $79.069321$~bits ($j=2, 3, \infty$), and unary-hash branch-replay forests satisfy $2^G\le 8\cdot 3^{27} = 61{,}004{,}779{,}879{,}896$ ($45.793987519$~bits) with altstack isolation and $G\le 67$~bits with fixed wiring \src{selection_advantage_bounds}{Lemma~A, Theorems~7, 8, and~10, Table~1, Theorem~A.3, Corollary~A.4}.
+\end{itemize}
+
+\subsection{Fault-Tolerant Resource Estimates}
+
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+\item \textbf{Pre-salt attack cost vs.\ Shor's algorithm on \texttt{secp256k1}.} The level-80 $P=2^{48}$ pre-salt walks at $52$ public bits require $\sci{6.39}{18}$ to $\sci{4.17}{20}$ \texttt{SHA-256} Toffoli gates ($\sci{7.1}{10}$ to $\sci{6.0}{12}$ times Shor's $\sci{7.0}{7}$--$\sci{9.0}{7}$ Toffoli gates, $<\sci{5.0}{5}$ physical qubits, and $18$--$23$~minutes full or $9$--$12$~minutes primed online on \texttt{secp256k1} under matched 2D superconducting surface-code assumptions of $p_{\mathrm{phys}}=10^{-3}$, $1\,\mu\mathrm{s}$ cycle, $10\,\mu\mathrm{s}$ reaction time) for a single-vault win probability in $[\sci{5.74}{-7},\, \sci{6.99}{-7}]$. Un-trimmed chunking into $K_{\mathrm{rep}}\in\{10^5, 3\cdot 10^5\}$ sub-walks reduces per-core memory to $\sci{1.78}{9}$--$\sci{5.56}{9}$ logical qubits ($\sci{1.9}{6}$ heuristic), while finishing in one year requires $\sci{9.8}{4}$ to $\sci{3.7}{7}$ parallel \texttt{SHA-256} cores and $\sci{1.0}{12}$ to $\sci{2.2}{15}$ physical qubits ($13.9\times$ more gates to cross $2^{-21}$ at level~88) \src{prefix_tiers_422}{Sections~11.1--11.2, Proposition~19R, Tables~12A--12C}.
+
+\item \textbf{Depth-bounded parallel online forgery.} In $D_{\mathrm{on}}$ sequential rounds of parallel width $\le M_{\mathrm{on}}$, the SSP--QROM online search term scales as $M_{\mathrm{on}} D_{\mathrm{on}}^2 \alpha$ (tighter by $M_{\mathrm{on}}$ at $Q_{\mathrm{on}} = M_{\mathrm{on}} D_{\mathrm{on}}$), capping level-80 pure-online $\mathsf{First}$-pass forgery in a 10-minute baseline superconducting window ($D_{\mathrm{on}}=13{,}580$) at $\sci{9.16}{-10}$ for $10^6$ parallel cores and $\sci{9.16}{-8} < 2^{-21}$ for $10^8$ cores ($\sci{4.07}{-9}$ and $\sci{4.07}{-7}$ under $\mathsf{Any}$; crossing $2^{-21}$ requires $M_{\max} = \sci{5.21}{8}$ cores under $\mathsf{First}$ or $\sci{1.17}{8}$ under $\mathsf{Any}$) \src{prefix_tiers_422}{Sections~11.3--11.4, Lemma~19S, Theorem~19T, Table~12D}.
+\end{itemize}
+
+\section{Deployment Recommendations}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Enforce strict single-spend vault state and rebroadcast identical bytes after reorganizations.} Persist the payment binding, salt, change-vault secret state, and window budget atomically before exporting window~1, and write a durable monotonic spent marker for the parent vault before releasing any signature or opening; after a chain reorganization, rebroadcast the identical signed transaction to avoid the $r=2$ drop to $28.87$~QROM bits in SegWit-80 and $44.45$~QROM bits in Legacy-124 \src{pqsb_deployment_hardening}{Section~3, Appendix~A.3}, \src{pqsb_hardening}{Proposition~1, Table~1}.
+
+\item \textbf{Bind one salt per vault using Mode~A for spends with change and Mode~B2 for sweeps.} Use one fresh PQSB P2WSH change vault as the Mode~A salt for single-input spends with change ($125$~B without witness, $1{,}223$~vB, $+0$~vB overhead) and a 32-byte Mode~B2 \texttt{OP\_RETURN} salt ($+43$~vB) in output~2 ahead of any fixed 13-byte P2A anchor for adaptive sweeps; never draw a fresh salt per window on one vault, restrict unsalted Mode~B1 ($+0$~vB) to pre-fixed payment templates or classical pre-signing threat models, and draw a uniform 60-bit \texttt{nLockTime}/\texttt{nSequence} starting offset in private local scans \src{pqsb_deployment_hardening}{Theorems~1, 3, and~5, Section~3, Deployment Guidance}.
+
+\item \textbf{Use post-salt 52-bit prefix export as the primary level-80 hardware-wallet route.} At level~80 (\texttt{422}, $Q_{\mathrm{on}}\le 2^{20}$), publish $b_{\mathrm{rest}}=0$ prefix bits at key generation (or an 800-byte domain-separated salted commitment $C_{\mathrm{pre}}$), commit the payment approval and one-time Mode~A or Mode~B2 salt on-device first, and export $c^{(52)}$ under a single-salt cap $W\in [2^{30}, 2^{32}]$ (or $b_{\mathrm{rel}}=28$ at $W=2^{28}$ if frequent pre-test user cancellations without an on-chain sweep are expected), refusing fresh-salt retries after prefix export or private-bit test refusal \src{prefix_tiers_422}{Theorems~19M and~19N, Proposition~19O, Table~12}.
+
+\item \textbf{Cap static resting prefixes at $b\le 28$ (completeness-free) or $b\le 31$ (completeness-checked) at level~80.} Do not publish 52-bit static resting prefixes at level~80 against $P=2^{48}$ pre-salt queries \src{prefix_tiers_422}{Theorem~15}. Without a device completeness check, publish $b\in\{27,28\}$ resting bits at $W=2^{28}$ (single retry-free batch cap $B_{\mathrm{cand}}=128$) or $b=26$ bits at $W=2^{29}$ ($B_{\mathrm{cand}}=384$, liveness $\ge 89.08\%$, full-window $4W$ searcher scan); publish up to $b=31$ filter bits at $W=2^{28}$ ($b\le 27$ for $2^{48}$-call whole-row compression or ideal-cipher coverage) only when the device holds private 52-bit prefixes, checks completeness across all $2^{28}$ slots for ordered $\mathsf{First}$-pass selection, makes at most one disclosure, and suppresses per-test feedback \src{prefix_tiers_422}{Theorems~17D, 19K, and~19P, Corollary~18, Table~12}.
+
+\item \textbf{Select level~88 (or level~96) for static 52-bit resting prefixes, $Q_{\mathrm{on}}=2^{32}$ budgets, or $10^8$-vault fleets.} Use level~88 ($D_1=55$, $+0$ on-chain bytes, $82$-compression single-slot check, $261{,}119/1{,}019\approx 256.25\times$ searcher work) at $W=2^{38}$ with first-hit early stopping ($\ge 98.80\%$ liveness, win $\le \sci{3.5182}{-7}$ conservative / $\le \sci{3.5216}{-7}$ full scalar) for static 52-bit resting prefixes without completeness checks, or with post-salt prefix release at $Q_{\mathrm{on}}=2^{32}$ ($W=2^{38}$ under $\mathsf{First}$ or $W\le 55{,}011{,}606{,}358$ under $\mathsf{Any}$); for $T=10^8$ hidden-prefix vaults under equal $(2^{48}, 2^{20})$ budgets (independent oracle instances or transaction-local continuations), use level~96 (or level~88 with network bound $\le \sci{1.2066}{-2}$; widening coarse-trimmed level-96 windows by $1.335\times$ or setting hidden low bits $P\le 196$) \src{prefix_tiers_422}{Theorem~19Q, Table~12}, \src{ssp_beta_422_coverage}{Table~2}, \src{pqsb_deployment_hardening}{Proposition~1}.
+
+\item \textbf{Apply coarse-margin trimming, zero-pubkey bucket vetoes, and layout \texttt{424} for 256-bit commitments.} Trim $2^{204}$ from both ends of each signed DER slab and drop the two zero-pubkey edge buckets per position in coarse-split devices ($P=204$) to guarantee zero hidden-tail rejections, and choose the 82-entry \texttt{424} layout ($3{,}020$~B $\le 3{,}600$~B) when upgrading outer commitments to 256-bit \texttt{OP\_HASH256} \src{pqsb_deployment_hardening}{Definition~3, Proposition~1}, \src{any_pass_window_bounds}{Section ``Which candidates can the signer open?''}, \src{pqsb_hardening}{Remark~4, Corollary~5}.
+\end{enumerate}
+
+\section{Open Questions}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Extending the monolithic-\texttt{SHA-256} QROM signing bounds beyond single-input templates and predeclared syntactic \texttt{SIGHASH\_SINGLE} rules to multi-input transactions, adaptive changes in other honest header fields, and unrestricted adversary-chosen multi-output in-range \texttt{SIGHASH\_SINGLE} checks remains open \src{pqsb_deployment_hardening}{Section~6}, \src{qrom_salted_forward_header}{Open problems}, \src{prefix_tiers_422}{Section~12}.
+
+\item Bounding end-to-end outsourced win probabilities in the random compression-function and bidirectional ideal-cipher models with shared Merkle--Damg{\aa}rd prefix midstates, comparing database readouts beyond Kim's per-key isometry, and deciding whether 27-bit slotwise coverage stays below $2^{-21}$ at $2^{48}$ calls remain open \src{prefix_tiers_422}{Section~12}, \src{pqsb_deployment_hardening}{Section~6}.
+
+\item Extending Mode~A change-script concentration and the split-budget QROM reductions to single-seed hierarchical deterministic key derivation, public descriptors correlated with secret change coins, reused change scripts, and multi-session retries after private-bit test refusals remains open \src{pqsb_deployment_hardening}{Section~6}, \src{qrom_salted_forward_header}{Open problems}, \src{prefix_tiers_422}{Section~12}.
+
+\item Establishing a machine-checked byte-level refinement from Bitcoin Core's \texttt{EvalScript} (and Legacy \texttt{FindAndDelete}) to the indexed commitment checks, ECDSA elimination predicates, and the Lean~4 witness-v0 stack model remains open \src{pqsb_deployment_hardening}{Section~6}, \src{selection_advantage_bounds}{Section~5}, \src{pqsb_hardening}{Section~11}.
+
+\item Pinpointing $|S_{\mathrm{valid}}|$ inside $[5{,}147{,}241{,}831{,}340{,}797,\allowbreak\, 7{,}907{,}044{,}076{,}170{,}321]$, deciding whether level-80 full-scalar pre-salt coverage at $32$ public bits unconditionally exceeds $2^{-21}$ at $2^{48}$ whole-string queries, deciding whether level-80 completeness-free $\mathsf{Any}$-pass win exceeds $2^{-21}$ for persistent prefixes of $29\le b\le 36$ bits, and determining the exact 52-bit coverage/win suprema and minimum crossing budgets at levels~80 and~88 remain open \src{prefix_tiers_422}{Section~12}, \src{selection_advantage_bounds}{Section~8}.
+
+\item Proving general space-bounded QROM pre-salt coverage upper bounds over arbitrary low-qubit algorithms at level~80, tightening the parallel collision and permutation-switching terms in the depth-bounded SSP--QROM from $K^3/U$ to $O(M^2 D^3/U)$ for $Q_{\mathrm{tot}}>2^{75}$, and reducing general adaptive disclosures to base-table-independent lists remain open \src{prefix_tiers_422}{Section~12}, \src{ssp_qrom_application_note}{Section~5}.
+
+\item Establishing sharp QROM bounds with unrestricted pre-signing superposition queries for unsalted 60-bit Mode~B1 windows and private cyclic scanning, bounding multi-nonce fixed-start strategies in Legacy, and extending 256-bit \texttt{OP\_HASH256} monolithic-QROM commitment bounds to adaptive signing disclosures remain open \src{pqsb_hardening}{Section~11}, \src{pqsb_deployment_hardening}{Section~6}, \src{qrom_forward_header}{Open problems}.
+
+\item Determining whether the $55.70$-bit selection-advantage ceiling holds for 11-operation gates with unrestricted authentication or cleanup, whether a sub-$75$-bit ceiling holds for shared short checks with $j>3$, secret-dependent conditional programs, or arbitrary P2WSH scripts (and whether any gate attains $G\ge 58.7$~bits under $201$ opcodes and $3{,}600$ bytes), and bounding concrete BIP~143 sampler transfer errors remain open \src{selection_advantage_bounds}{Section~8}.
+\end{enumerate}
+
+\newpage
+\section{Repository Map}
+
+Every numerical bound and certificate in the repository can be reproduced on a CPU with the scripts in \texttt{code/} and \nolinkurl{quantum_search_query_memory/code/}, and the Lean~4 development in \texttt{lean/} checks the witness-v0 stack cleanup and dataflow-taint copy theorems (Table~\ref{tab:repo-map}).
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Map of the nine PQSB papers and notes in \texttt{papers/} and the general quantum query manuscript.}
+\label{tab:repo-map}
+\begin{tabular}{@{}p{0.26\linewidth}p{0.42\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Paper & One-line content & Main reproduction script(s) \\
+\midrule
+\rcell{\nolinkurl{papers/pqsb_hardening.pdf}} & \rcell{Full manuscript on aggregated-label QROM security for SegWit and Legacy, multi-use loss, 60-bit random-start scanning, salted windows, classical BIP~143 lift, and 256-bit \texttt{OP\_HASH256} QROM soundness.} & \rcell{\nolinkurl{code/qrom_main_bounds.py}, \nolinkurl{code/legacy_0x30_multiuser.py}, \nolinkurl{code/nonce_window_analysis.py}, \nolinkurl{code/salted_window_buckets.py}, \nolinkurl{code/bip143_classical_loss.py}, \nolinkurl{code/classical_coupling_toy.py}, \nolinkurl{code/segwit_reuse_upper_bound.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/pqsb_deployment_hardening.pdf}} & \rcell{Deployment-focused analysis of reuse loss, 60-bit scanning, salted windows (Modes~A and~B2), monolithic-\texttt{SHA-256} classical and QROM bounds, and Bitcoin Core 28.1 regtest checks.} & \rcell{\nolinkurl{code/nonce_window_analysis.py}, \nolinkurl{code/salted_window_buckets.py}, \nolinkurl{code/bip143_classical_loss.py}, \nolinkurl{code/classical_coupling_toy.py}, \nolinkurl{code/qrom_salted_bounds.py}, \nolinkurl{code/segwit_reuse_upper_bound.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/selection_advantage_bounds.pdf}} & \rcell{Guarded linear normal form, shared-check impossibility, and single-disclosure replay bounds for witness-v0 Script, conditional separators, and unary-hash forests.} & \rcell{\nolinkurl{code/selection_bounds_check.py}, \nolinkurl{code/unary_forest_bounds.py}, \nolinkurl{code/gate_family_enum.py}, \nolinkurl{lean/} (\texttt{lake build})} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/qrom_forward_header.pdf}} & \rcell{Classical-to-quantum forward-header comparison and monolithic-\texttt{SHA-256} QROM bound for single-output unsalted Mode~B1 BIP~143 windows.} & \rcell{\nolinkurl{code/qrom_unsalted_bounds.py}, \nolinkurl{code/quantum_lemmas_toy.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/qrom_salted_forward_header.pdf}} & \rcell{Monolithic-\texttt{SHA-256} QROM theorem for salted single-input BIP~143 signing windows under Mode~B2 (\texttt{OP\_RETURN}) and Mode~A (change-vault script hash).} & \rcell{\nolinkurl{code/qrom_salted_bounds.py}, \nolinkurl{code/quantum_lemmas_toy.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/any_pass_window_bounds.pdf}} & \rcell{Exact first-moment passing-nonce bounds for a $2^{28}$ salted \texttt{422} window under arbitrary-slot ($\mathsf{Any}$) selection and honest window-liveness bounds.} & \rcell{\nolinkurl{code/any_pass_window_bounds.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/ssp_qrom_application_note.pdf}} & \rcell{Reusable Search--Pick--Publish QROM proof template separating pre-salt and online quantum query budgets for one signing disclosure.} & \rcell{\nolinkurl{code/ssp_application_bounds.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/ssp_beta_422_coverage.pdf}} & \rcell{Hidden-prefix pre-salt coverage bound for \texttt{422} vaults, public-prefix singleton-test counterexample, 72-entry sensitivity table, and multi-target network bounds.} & \rcell{\nolinkurl{code/ssp_beta_422_bounds.py}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{papers/prefix_tiers_422.pdf}} & \rcell{Pre-salt coverage and outsourced win bounds across public prefix lengths, unique-arrangement count certificate, compression/ideal-cipher bounds, post-salt and completeness-free routes, level-88 bounds, fault-tolerant resource estimates, and parallel-depth online bounds.} & \rcell{\nolinkurl{code/prefix_tradeoff.py}, \nolinkurl{code/prefix_spectrum.py}, \nolinkurl{code/prefix_walk.py}, \nolinkurl{code/prefix_fullwin.py}, \nolinkurl{code/prefix_b32_upper.py}, \nolinkurl{code/prefix_acoustic_walk.py}, \nolinkurl{code/prefix_compression.py}, \nolinkurl{code/prefix_ideal_cipher.py}, \nolinkurl{code/prefix_postsalt.py}, \nolinkurl{code/prefix_resources.py}, \nolinkurl{code/prefix_count/replay.sh}} \\
+\addlinespace[2.5pt]
+\rcell{\nolinkurl{quantum_search_query_memory/main.pdf}} & \rcell{Four-part general theory manuscript on quantum search under query and memory constraints, hash-graph constants, symmetry-free time-space tradeoffs, and relation enumeration.} & \rcell{Scripts in \nolinkurl{quantum_search_query_memory/code/}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments}
+The author used AI~tools to develop the proofs and prepare this paper.
+
+\end{document}

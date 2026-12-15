@@ -12,6 +12,10 @@ bounds developed along the way.
 
 ## Papers and Notes
 
+- [papers/pqsb_summary.pdf](papers/pqsb_summary.pdf) ([TeX](papers/pqsb_summary.tex)):
+  8-page summary of the main results, deployment recommendations and open
+  questions, with pointers to the theorem or table that proves each number and
+  a map of the papers and reproduction scripts. Start here.
 - [papers/pqsb_hardening.pdf](papers/pqsb_hardening.pdf) ([TeX](papers/pqsb_hardening.tex)):
   Full manuscript covering QROM security for PQSB-segwit and PQSB-legacy,
   multi-use security collapse, concrete BIP 143 forward-header reductions,
@@ -319,6 +323,10 @@ lake build
 - Discussion: https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228
 
 Questions and comments are welcome via GitHub issues.
+
+## Citation
+
+Citation metadata is in [CITATION.cff](CITATION.cff).
 
 ## License
 

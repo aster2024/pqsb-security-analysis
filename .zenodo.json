@@ -1,0 +1,28 @@
+{
+  "title": "Quantum Security, Deployment Hardening, and Script Limits for PQSB",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "aster2024"
+    }
+  ],
+  "description": "<p>Practical Quantum Safe Bitcoin (PQSB) constructs post-quantum one-time signatures inside existing Bitcoin Script by using ECDSA verification as an introspection bridge over hash commitments. This repository collects papers, technical notes, numerical scripts, and a Lean 4 formalization that establish concrete quantum random-oracle (QROM) bounds for PQSB, quantify multi-use security loss and nonce-scanning risks, specify salted and coarse-split outsourced-signing hardenings, and prove upper bounds on selection advantage in witness-v0 Script. It also contains a manuscript with the general quantum query bounds developed along the way.</p><p>Papers and the theory manuscript are licensed CC BY 4.0; code and the Lean development are licensed MIT.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Bitcoin",
+    "post-quantum cryptography",
+    "quantum random oracle model",
+    "Bitcoin Script",
+    "one-time signatures",
+    "Lean 4"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/EspressoSystems/PQSB",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}
