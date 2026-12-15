@@ -1,5 +1,7 @@
 # Quantum Security, Deployment Hardening, and Script Limits for PQSB
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25234453.svg)](https://doi.org/10.5281/zenodo.25234453)
+
 [**Start with the eight-page summary**](papers/pqsb_summary.pdf) · [TeX source](papers/pqsb_summary.tex)
 
 Practical Quantum Safe Bitcoin (PQSB) implements post-quantum one-time
@@ -263,7 +265,11 @@ Questions and comments are welcome via GitHub issues.
 
 ## Citation
 
-Citation metadata is in [CITATION.cff](CITATION.cff).
+aster2024. (2026). *Quantum Security, Deployment Hardening, and Script Limits for PQSB* (v1.0.0). Zenodo. [https://doi.org/10.5281/zenodo.25234454](https://doi.org/10.5281/zenodo.25234454)
+
+Use the [version DOI](https://doi.org/10.5281/zenodo.25234454) for the papers
+and results in v1.0.0. The [project DOI](https://doi.org/10.5281/zenodo.25234453)
+points to the latest release. Citation metadata is in [CITATION.cff](CITATION.cff).
 
 ## License
 

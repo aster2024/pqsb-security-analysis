@@ -5,6 +5,7 @@ title: "Quantum Security, Deployment Hardening, and Script Limits for PQSB"
 authors:
   - alias: aster2024
 version: 1.0.0
+doi: 10.5281/zenodo.25234454
 date-released: 2026-12-15
 repository-code: "https://github.com/aster2024/pqsb-security-analysis"
 license:
@@ -26,3 +27,14 @@ keywords:
   - Bitcoin Script
   - one-time signatures
   - Lean 4
+preferred-citation:
+  type: generic
+  authors:
+    - alias: aster2024
+  title: "Quantum Security, Deployment Hardening, and Script Limits for PQSB"
+  year: 2026
+  version: "v1.0.0"
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25234454
+  url: "https://zenodo.org/records/25234454"
