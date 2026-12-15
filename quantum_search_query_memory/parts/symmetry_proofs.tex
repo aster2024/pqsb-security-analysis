@@ -1,0 +1,233 @@
+\section{Permutation averages and their rank}\label{perm:proof}
+
+\begin{proof}[Proof of Proposition~\ref{perm:order}]
+Expand an amplitude along computational paths. Each query matrix
+entry depends on one row, so each summand after $t$ calls depends
+on at most $t$ permuted labels. Each term in an inner product
+therefore depends on at most $2t$. This proves sufficiency.
+
+Conversely, query $T$ fixed rows in a superposition of two arms.
+One arm is unchanged and the other acquires a factor $z_{i,y}$
+of modulus one on reading label $y$ at row $i$. Choose tables $f,g$
+whose $2T$ labels on these rows are distinct. The averaged overlap is
+\[
+ \tfrac12\left(1+\E_\mu\prod_{i=1}^T
+        z_{i,\pi(f(i))}\overline{z_{i,\pi(g(i))}}\right).
+\]
+For distinct prescribed images $u_1,v_1,\ldots,u_T,v_T$, the
+coefficient of $\prod_i z_{i,u_i}\overline{z_{i,v_i}}$ is half
+their joint probability. Equality for all phases forces equality
+of Fourier coefficients with the uniform law. The input labels
+were arbitrary.
+
+For the counterexample identify labels with $\Z_N$ and put
+$\chi(y)=(-1)^y$, $d=2T$. Fix distinct $a_1,\ldots,a_d$ and
+draw distinct $b_1,\ldots,b_d$ uniformly in order from their
+complement. With $U$ the uniform permutation law, let
+\[
+ H=\prod_i\chi(\pi a_i),\qquad
+ F=\E_b\prod_i\big(\chi(\pi a_i)-\chi(\pi b_i)\big).
+\]
+Under $U$, conditioning on at most $d-1$ images leaves a whole
+pair free for each fixed $b$. Swapping its images negates the
+product. Thus every such conditional mean of $F$ vanishes.
+If $j$ of the $\chi(\pi a_i)$ are positive, counting the choices
+of opposite signs gives
+\[
+ F=Hc_j,\qquad
+ c_j=\frac{2^d(N/2-d+j)_j(N/2-j)_{d-j}}{(N-d)_d}.
+\]
+All $c_j$ are positive for $2d\le N$. With $C=\max_j c_j$ the
+density $1+F/C$ defines a $(d-1)$-wise uniform law $\mu$, and
+$\E_\mu H-\E_U H=\E_U c_j/C>0$. For $d\le N/8$, bounding each
+factor gives $(1-2d/N)^d\le c_j\le(1-2d/N)^{-d}$.
+Use the two arms above with frequencies $0,N/2$ in an addition
+port, so $z_{i,y}=\chi(y)$. Take the two lists of queried labels
+to partition the $a_i$. Averaging simultaneous relabelings gives
+the uniform overlap, so some relabeling changes the overlap by at
+least $\E_U c_j/(2C)$. This is at least
+$(1-2d/N)^{2d}/2$ for $d\le N/8$, uniformly positive for large
+$N$ and $T\le\sqrt N$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{perm:space}]
+First run the circuit on $\pi\circ f$ in a uniform superposition
+of orthogonal permutation states. The permutation register carries
+the $L^2(\mathfrak S_N)$ inner product under the uniform law. Define
+\[
+ \mathcal L_j=\operatorname{span}
+ \{\ind_{\pi|_I=\alpha}: |I|\le j,\ \alpha:I\hookrightarrow[N]\}.
+\]
+Summing over extensions expresses lower orders at order $j$,
+so $\dim\mathcal L_j\le\binom Nj(N)_j$. The initial function is
+constant. At query $j$ the simulated response to $y=f(x)$ depends
+on $\pi$ only through $\pi(y)$, so multiplication by each entry
+maps $\mathcal L_{j-1}$ into $\mathcal L_j$.
+Other gates preserve these spaces.
+
+Encode $\mathcal L_T$ once by an isometry. For fixed $j,x,y$ the
+ideal response restricts to an isometry from $\mathcal L_{j-1}$
+tensored with the workspace into $\mathcal L_j$ tensored with
+that space. Complete orthonormal bases to extend it to a unitary
+on the encoded registers. Control this gate by $x,y$ between a
+clean read and its inverse, which uses modular negation around a
+forward call. Idle branches may read and erase a fixed row.
+This preserves every logical inner product and the distribution
+of address outcomes after averaging.
+
+Immediately after a clean read the overlap is
+\[
+ \sum_x \ind_{f(x)=g(x)}
+ \E_\pi\langle\psi_{j-1,x}^{\pi\circ g},\psi_{j-1,x}^{\pi\circ f}\rangle ,
+\]
+where $x$ indexes the address components just before the read.
+Each summand is invariant under simultaneous relabeling.
+Local unitaries preserve the overlap and the inverse read restores
+the logical average. One final read may append the true label to
+the ordered address pair with the same symmetry. The extra ports
+cost $O(\log N)$ qubits. For $T\le\sqrt N$,
+$\log_2 (N)_T=T\log_2 N-O(T^2/N)$ and
+$\log_2(T!)=T\log_2 T-O(T)$ give the asserted upper bound.
+
+\paragraph{A circuit of logarithmic space.}
+Write $t=T\ge2$, $2t\le N$, $m=\lfloor(N-1)/t\rfloor$.
+Choose $t$ disjoint blocks of $m$ addresses $(j,a)$ with
+$a\in\Z_m$, and $tm$ distinct nonzero frequencies $p_{j,k}$
+in $\Z_N$. For $\omega_n=e^{2\pi\ii/n}$ put
+\[
+ h_{j,d}(y)=m^{-1/2}\sum_{k\in\Z_m}
+       \omega_m^{kd}\omega_N^{p_{j,k}y},\qquad
+ U_j(y)_{b,a}=m^{-1/2}h_{j,b-a}(y).
+\]
+Here we identify labels with $\Z_N$. The matrices $U_j(y)$ are
+Fourier conjugates of diagonal unitaries.
+The vectors with coordinates $h_{j,d}(y)/\sqrt N$, denoted
+$\ket{h_{j,d}}$, are orthonormal and orthogonal to constants.
+Their spans $E_j$ for fixed $j$ are mutually orthogonal, with
+projector diagonals $m/N$ by the Fourier basis.
+
+Start with $a_0=a_1=0$. At step $j$ apply
+\[
+ \ket{a_{j-1},a_j}\longmapsto
+ \sum_{a_{j+1}} U_j(f(j,a_j))_{a_{j+1},a_{j-1}}
+                   \ket{a_j,a_{j+1}} .
+\]
+Keep $a_j$ fixed as the address. Transform the first register to
+frequency $k$, prepare the addition eigenstate for $p_{j,k}$,
+query once and undo the port preparation. The inverse transform
+and a swap complete the step.
+
+In the purified table separate each row into constants and their
+orthogonal complement $W$. Each path occupies exactly one row in
+each block because its factor there has mean zero. In this sector
+write the state on a reference register $R$ and $t$ label factors as
+\[
+ v=m^{-t/2}\sum_{a_2,\ldots,a_{t+1}}
+ \ket{r(a)}\otimes\bigotimes_{j=1}^t\ket{h_{j,a_{j+1}-a_{j-1}}}.
+\]
+The occupied addresses $a_1,\ldots,a_t$ in the table and the work
+registers $a_t,a_{t+1}$ together give orthogonal $r(a)$.
+The differences determine the path recursively. Hence the label
+marginal is $m^{-t}P_E$ for $E=\bigotimes_j E_j$, with diagonal
+$N^{-t}$, and the reference marginal has norm $m^{-t}$.
+
+Let $P$ project onto the intersection of $W^{\otimes t}$ with the
+span of injective tuples. We suppress the identity on $R$.
+The squared mass on injective tuples is $(N)_t/N^t$.
+By~\cite[Lemma~4.11, (25)]{MZ} the loss on projecting further
+to $P$ is at most $(2t-2)/N$. Thus
+$\|Pv\|^2\ge\gamma=(N)_t/N^t-(2t-2)/N$.
+Here and below the group acts simultaneously on the labels and
+fixes $R$.
+
+\paragraph{Norm of the projected average.}
+For a unit vector $u$ in the range of $P$ set
+$X=\T(\ket u\bra u)$. With $R_\tau$ now denoting a permutation
+of the $t$ positions, we have
+\[
+ X=\sum_{\tau\in\mathfrak S_t} B_\tau\otimes PR_\tau P .
+\]
+Indeed, on two injective tuples a matrix entry depends only on
+the partial matching of equal coordinates between them. Inclusion
+and exclusion express exact matchings by kernels requiring the
+listed equalities. Extend these kernels to all tuples, since $P$
+absorbs the injectivity restrictions at either end. A partial
+matching with an unmatched input coordinate sums over that
+coordinate and annihilates $W^{\otimes t}$. Full matchings give
+the stated permutations.
+
+Reserve $t$ labels $b_1,\ldots,b_t$. For each $t$-subset
+$A=\{a_1<\cdots<a_t\}$ of the remaining labels take
+$\xi_A=\bigotimes_j(\ket{a_j}-\ket{b_j})$.
+Its factors have disjoint supports and zero sums, so $P\xi_A=\xi_A$.
+Projecting each coordinate off the reserved labels sends all
+$R_\tau\xi_A$ to distinct basis vectors. Their span therefore
+contains $\binom{N-t}t$ copies of the regular representation.
+The injection $J$ from these abstract copies becomes an isometric
+intertwiner via $J(J^\dagger J)^{-1/2}$ since the Gram operator
+commutes with the action. Each of the $(N-t)_t$ orthonormal
+regular basis vectors gives diagonal block $B_e$. Positivity
+and unit trace imply $B_e\succeq0$ and $\tr B_e\le1/(N-t)_t$.
+
+In particular $\sum_\tau B_\tau\otimes L_\tau\succeq0$ for the
+left regular action $L$. The map
+$w\mapsto(t!)^{-1/2}\sum_g\ket g\otimes R_{g^{-1}}w$
+intertwines $R_\tau$ with $L_\tau\otimes I$ isometrically.
+Thus $Z=\sum_\tau B_\tau\otimes R_\tau\succeq0$ on the full space.
+Since $P$ commutes with position permutations, $X=PZP\preceq Z$.
+Every nonidentity position permutation sends $E$ into $E^\perp$.
+Self-adjointness of the group average now gives
+\[
+ \langle u,\T(\ket v\bra v)u\rangle
+ =\langle v,Xv\rangle\le\langle v,Zv\rangle
+ =\langle v,(B_e\otimes I)v\rangle
+ \le\frac1{m^t(N-t)_t}.
+\]
+
+\paragraph{From rank to space.}
+Trace out the two work registers and keep the occupied row in
+every block, including $a_t$. The norm of a positive operator
+increases by at most the dimension $m^2$ traced out, by summing
+its diagonal blocks. Extend $P$ by zero outside this sector.
+For $K_t=m^{t-2}(N-t)_t$ the averaged input state satisfies
+\[
+ \tr(P\T G_t)\ge\gamma,\qquad \|P(\T G_t)P\|\le1/K_t .
+\]
+For any state $J'$ of rank $r$, let $Q$ be the support projector
+of $PJ'P$. The test $P-Q$ accepts $J'$ with probability zero
+and $\T G_t$ with probability at least $\gamma-r/K_t$.
+For $t\le\sqrt N$ the union bound gives
+$\gamma\ge1/2-O(N^{-1/2})$. Trace distance at most $1/4$ thus
+forces $r=\Omega(K_t)$. A pure simulation needs at least
+$\log_2 r$ qubits by Schmidt rank. Since
+$\log_2 K_t=t\log_2(N^2/t)-O(\log N+t^2/N)$ and the original
+work uses $O(\log N)$ qubits, this proves the lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{perm:gates}]
+For a fixed permutation keep the state $R_\pi^\dagger\psi^{\pi\circ f}$.
+The initial state and commuting gates are unchanged, and queries
+use $f$. In $R_\pi^\dagger U_j R_\pi$ the untouched label factors
+cancel. Each matrix entry depends on at most $2b_j$ images from
+its input and output indices. After exceptional gates of total cost $c$,
+the amplitudes as functions of $\pi$ belong to
+$\mathcal L_{\min(2c,N)}$ of the preceding proof. Compress the
+uniform superposition into $\mathcal L_{\min(2b,N)}$ by the same
+isometric extension at each exceptional gate. This costs $O(b\log N)$
+qubits, zero when $b=0$.
+
+In overlaps the two copies of $R_\pi^\dagger$ cancel, also within
+each ordinary address component. Thus logical cuts give the full
+Gram average. Implement a transposition query by a clean read,
+the controlled transposition and an inverse read. The clean-read
+formula in the preceding proof proves symmetry at the intervening
+cut as well. The address measurement commutes with $R_\pi$, and
+$\pi\circ f$ is uniform for each fixed $\pi$. Order the two output
+addresses reversibly and append the real label with one more read.
+This preserves average success, with a failure flag for invalid
+answers. The resulting circuit has $T'=2T+1$ queries and space
+$S'=S+O((b+1)\log N)$ with $S\ge\log_2 N$. For $N\ge9$,
+Magniez and Zur~\cite[Corollary~4.18]{MZ} give
+$p_0\le36(T')^2\min\{T',2S'/\log_2 N\}/N$.
+Substitution proves the theorem.
+\end{proof}

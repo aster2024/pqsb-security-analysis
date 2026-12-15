@@ -1,0 +1,1043 @@
+\chapter{Introduction}\label{ch:1}
+
+A table $H$ contains independent random bit strings. Suppose, for
+example, that a searcher may query the table before learning which
+prefix to look for and which addresses are eligible. A saved record
+$(x,H(x))$ answers a search for any prefix of $H(x)$ whenever $x$
+is eligible. A quantum searcher can also keep a superposition and
+choose a measurement after learning the prefix and the eligible
+addresses. How much does this option help?
+
+Suppose the verifier reads only the entry at the proposed address.
+For a uniform table and a single announcement independent of the table
+and preprocessing, the gain is at most a constant factor, even if each
+address has its own set of acceptable values. The list generator can be fixed
+before the distribution of announcements is known
+(Corollary~\ref{p1:cor:point}). Now let the searcher learn something
+before each query. Take \(r^2\) addresses and an alphabet of size divisible by
+every \(i^2\) for \(1\le i\le r\). Before query \(i\), retain a
+uniform subset of the surviving letters of size \(1/i^2\) times the
+original alphabet size. Accept the letters left at round \(r\).
+Quantum memory gives constant success, while the best classical
+transcript gives \(\Theta(1/r)\). This ratio is optimal up to constants
+over \(r\) positive rounds of serial queries on independent signal trees
+with positive classical success (Corollary~\ref{p3:cor:linear}).
+
+\section{The cost of a query}
+
+The distinction comes from the cost of adding to a record. Suppose an
+allocation raises the weight of one address and value from \(a\) to
+\(b\). When the algorithm measures between rounds, the increment in
+the row maximum budget is based on \(b-a\). With quantum memory it
+is based on \((\sqrt b-\sqrt a)^2\). The costs agree at \(a=0\).
+To reach weight \(b\) from zero in \(r\) equal steps of
+amplitude, the coherent program charges this entry \(b/r\) in total
+under that constraint. The classical program charges \(b\). Both
+programs also charge for the root mean squares of the weight increments.
+
+The independence of the announcement matters. Suppose the sender
+searches the same table for a qualifying row and discloses it.
+Writing a qualifying value at a fresh random address can reproduce
+the law of a successful record. Queries made before the write can
+still reveal the change. Even a searcher who starts afterwards can
+test the number of qualifying rows. Chapter~\ref{ch:4}
+separates these effects and gives a condition for passing to an
+independent search problem.
+
+A second choice concerns the cost of reading one row. Consider a
+row obtained by evaluating \(g\) hash functions along a chain.
+Computing and erasing all labels takes \(2g\) queries per search
+iteration. For a sparse affine target the sharp effective cost is
+\(2(g-1)+\sqrt 2\) in the regime of Chapter~\ref{ch:5}. If memory
+is charged each time the circuit retains a label, the paths through
+the graph matter as well. Chapter~\ref{ch:6} uses the number of vertices
+needed to meet all long paths to bound the cost of retaining even an
+encoded state.
+
+The verification rule changes the question again. In collision search
+neither address alone certifies success. A sample of earlier values
+gives the searcher a target set, but keeping that sample costs space.
+Chapters~\ref{ch:7} and~\ref{ch:8} bound success even when labels
+control future addresses. For enumeration, the cost of finding
+the next mark rises as marks are removed. With a known number \(u=o(N)\) of marks left,
+the leading price per mark in a growing batch of size \(o(u)\) is
+\(\tfrac12\sqrt{N/u}\) bit queries. Integrating this price gives the
+curve in Chapter~\ref{ch:9}.
+
+\section{How the results fit together}
+
+\paragraph{From one disclosure to many.}
+Chapter~\ref{ch:2} uses a walk on list lengths.
+When only \(S\) bits or qubits pass between phases,
+Theorem~\ref{adv:main} prices a message by the block of addresses
+it selects for the online search. On four rows, one qubit gives
+strictly higher success than one bit (Theorem~\ref{adv:qubit}).
+When tasks share a row, one record can serve several decoders.
+Theorems~\ref{share:rows} and~\ref{share:mass} quantify this
+saving for two families with unbounded overlap. On any incidence
+graph, a common coverage condition limits the quantum advantage to
+a logarithmic factor (Theorem~\ref{share:lengths}).
+The row registers of Chapter~\ref{ch:3} recover both budget terms up to
+constants in two serial rounds (Corollary~\ref{p3:cor:two}).
+For serial queries on a finite signal tree independent of the table
+and private coins, the coherent program value $\Vc$ and the optimal
+quantum success probability $Q$ satisfy $\Vc/98\le Q\le3\Vc$. A single final disclosure already
+attains ratios arbitrarily close to three (Proposition~\ref{p3:ratios}).
+Under the online condition of Corollary~\ref{p4:cor:bridge}, evaluate
+the independent task on a finite signal tree with serial queries,
+then apply \eqref{p4:eq:bridge} to the square roots of the success
+probabilities. The independent verifier uses the disclosed value
+at each disclosed address.
+
+\paragraph{From queries to cumulative cost.}
+Chapters~\ref{ch:5} and~\ref{ch:6} both allow queries at incorrect
+parent tuples. Chapter~\ref{ch:5} compares the laws of a row conditional on
+a hit and a miss. Chapter~\ref{ch:6} bounds polynomial degree in whole output
+symbols. Its disclosure bounds use the constraints of
+\eqref{p1:eq:feas} with budgets divided by \(wLm\), and account
+separately for storing the resulting lists. The graph schedule of
+Chapter~\ref{ch:3} measures depth and width and imposes no such
+storage charge.
+
+\paragraph{From a pair to several rows.}
+Chapter~\ref{ch:7} bounds a second moment by running two copies of
+a block on a common resampled table. A checksum of earlier answers
+can make large commutator terms cancel exactly
+(Proposition~\ref{rev:checksums}). Theorems~\ref{rev:partition}
+and~\ref{rev:interval} bound the full vector difference for
+prescribed partitions and account for repeated addresses across
+intervals. Section~\ref{spec:sec} gives a signed identity for
+unrestricted algorithms. For blocks whose nonzero row frequencies
+are sum-free and disjoint from their negatives, it bounds collision
+success by \(O(mT^2/N)\) for \(m\) blocks.
+
+For general circuits, Theorem~\ref{spec:address} bounds the moments
+of an address measurement. Corollary~\ref{addr:space} gives peak
+space \(\Omega(N^{2/9}/\ln^{8/3}(2N))\) at constant success with
+\(T=O(N^{1/3})\). A checksum construction shows that the exponent
+\(\delta=1/2\) in the address bound is sharp
+(Proposition~\ref{addr:sharp}).
+With predetermined serial capacities and reserved ports, the
+same argument uses the cost per query \(B/T\) in place of \(S\)
+(Corollaries~\ref{cap:square}--\ref{cap:promise}). At the same
+query budget this gives \(B=\Omega(N^{5/9}/\ln^{8/3}(2N))\)
+for square-table search.
+Applying the address bound inside the two-copy test gives a
+tradeoff with infinitely many pieces (Theorem~\ref{curve:main}
+and Corollary~\ref{curve:break}). Proposition~\ref{curve:limit} identifies the limit of this
+calculation. If we keep only block lengths and moment orders
+and add the outer amplitudes, the scalar inequalities still
+allow the power \(T^{4-\sqrt2}\) at logarithmic space.
+
+For a block \(U\) with entrance parameter \(s(U)\) and moment
+order \(q\ge s(U)\), Theorem~\ref{av:mean} replaces the factor
+\(q\) in the bound on the label-averaged response by
+\(\sqrt{\lambda q}\).
+To control the second moment across labels, we bound each response
+by a matrix that may depend on the table
+(Lemma~\ref{av:matrix} and Corollary~\ref{av:close}).
+For the class of Section~\ref{av:section}, Theorem~\ref{av:time}
+bounds both the success probability \(\win\) and the squared
+final collision amplitude \(\C(F_*)^2\). On each tape,
+\[
+ N\max\{\win,\C(F_*)^2\}\lesssim_{C_0}\min\{T^3,\lambda^4T^{18/7}S\},
+ \qquad \lambda=\ln(2N).
+\]
+At logarithmic peak space, constant success therefore requires
+\(T\ge N^{7/18-o(1)}\).
+In Proposition~\ref{av:control} an auxiliary isometry computes
+which pool to search and permits degree-zero weights.
+For the dictionary search of Proposition~\ref{av:dictionary},
+a constant-factor comparison on typical tables requires
+exponentially many fixed weights. At \(N=B^2\) a set of density
+\(1/B\) can carry address mass \(\Omega(B)\) throughout the last
+half of the queries (Proposition~\ref{av:rare}).
+
+If every path on every fixed table visits each row at most \(r\)
+times, the first query that completes a pair gives a bound
+\(O(rT^2/N)\) on success (Theorem~\ref{path:visits}).
+Proposition~\ref{path:signed} relates interference at that query to
+the signed support sum. Both terms in the sum can have magnitude
+\(\Theta(rT^2)\) simultaneously (Proposition~\ref{path:tight}).
+A direct-sum circuit attains interference \(\Theta(T^2S/\log N)\)
+at constant success (Proposition~\ref{curve:example}).
+Proposition~\ref{path:back} replaces the visit count by a bound on
+the mass at each address under backward propagation. For the circuits
+of Corollary~\ref{path:phases}, with probability at least \(1-N^{-10}\)
+over the phases, constant success requires \(T^2S=\Omega(N\log N)\).
+
+For \(T\ge1\) with \(2T\le N\), \(2T\)-wise uniformity of the permutation
+law is necessary and sufficient to reproduce the full Gram average
+at every query time for all pure direct-sum circuits on a square table
+(Proposition~\ref{perm:order}). For even \(N\) with \(4T\le N\),
+order \(2T-1\) can fail even for modular addition queries.
+Proposition~\ref{perm:space} gives a pure simulation with at most
+\(2T+1\) modular addition queries for \(1\le T\le N\).
+For \(T\to\infty\) and \(T\le\sqrt N\), the worst-case cost is
+\(T\log_2(N^2/T)+O(T+\log N)\) extra qubits. The lower bound holds
+for an \(O(\log N)\)-space circuit even if we require only that
+the normalized input marginal at one prescribed cut be within
+trace distance \(1/4\) of the full average.
+For the pure circuits of
+Section~\ref{perm:sec}, count \(b\) label registers over the
+exceptional gates, with repetitions. At constant success
+Theorem~\ref{perm:gates} gives \(T^2(S+b\log N)=\Omega(N\log N)\).
+
+Marking repeated pairs before summing returns bounds the acceptance
+gap between types of bounded multiplicity (Theorem~\ref{ret:types}).
+For the two-to-one decision problem this yields the fixed point
+exponents of \eqref{p6:eq:main} (Corollary~\ref{p6:cor:promise}).
+Corollary~\ref{curve:transfer} gives the full curve for the
+forward-query gap and for element distinctness.
+Chapter~\ref{ch:8} derives the two-copy block estimates for arbitrary
+domain size and projected prefixes in Appendices~\ref{p7:common}
+and~\ref{p7:recapp} and uses them for sums and triples. Both chapters allow sampling and search to interleave.
+
+Fixing all but two summands reduces the address estimate for a
+prescribed sum to a pair estimate. For fixed \(d\ge2\) and
+\(O(N^{1/(d+1)})\) queries, constant search success requires
+\(\widetilde\Omega(N^{2/(3(d+1))})\) space, including claws for
+\(d=2\) (Theorem~\ref{ext:sum}). For 3-SUM modulo \(n^3\),
+a constant gap between zero and one solution at \(O(n^{3/4})\)
+queries requires \(\widetilde\Omega(n^{1/2})\) space
+(Corollary~\ref{ext:decision}).
+
+For \(K\) disjoint pairs, Theorem~\ref{pb:many} gives bounds
+without label symmetry on every finite domain for both write-only
+conventions. On square tables, take separate records or compact
+output with \(\log(B_{\rm out}+1)=O(h)\) in the notation of \eqref{p7:tape}.
+Constant success in \(O(K^{2/3}N^{1/3})\) queries requires
+\(\widetilde\Omega(N^{2/9}K^{-14/9})\) peak space
+(Theorem~\ref{ext:many}) and also
+\(\widetilde\Omega(N^{8/45}K^{-44/45})\) (Corollary~\ref{pb:square}).
+For any budget, write \(\tau=T/K\).
+At constant success, depth five gives \(\tau^{8/3}S=\Omega_\delta(N)\) for
+\(\min(K,S)\le\tau^{656/11469-\delta}\) and fixed \(\delta>0\).
+
+For triples on \(O(N)\) rows, a moment estimate on two rows
+gives \(\widetilde\Omega(N^{1/14})\) space at constant success
+with \(O(N^{3/7})\) queries (Theorem~\ref{ext:triple} and
+Corollary~\ref{ext:cost}). Theorems~\ref{ext:visits}
+and~\ref{ext:visits3} bound visits per address along nonzero paths
+on fixed tables. Proposition~\ref{ext:alg} gives matching algorithms
+for sums and for pairs and triples on square tables in the stated
+query ranges.
+
+For triples on any finite domain, Theorem~\ref{mc:visits} gives
+both visit bounds. At constant success with \(T=O(N^{3/7})\),
+Theorem~\ref{mc:end} gives lower bounds of
+\(\Omega(N^{1/14}/\sqrt\lambda)\) on peak space and
+\(\Omega(N^{1/2}/\sqrt\lambda)\) on predetermined serial cost.
+For every \(T\) at constant success, Theorem~\ref{pb:triple} gives
+both bounds
+\[
+ T^{30}x^2\lambda^3\gtrsim N^{13},\qquad
+ T^{7+2\alpha}x^{3\alpha}\lambda^{2+2\alpha}\gtrsim N^{3+\alpha},
+ \qquad \alpha=\sqrt2/4.
+\]
+Here \(x\) denotes the peak entrance parameter \(s\) or the mean
+\(\bar s\) of Section~\ref{ext:space}. Under the uniform serial
+budget of that section we may also take \(x=B/T\).
+For \(x=N^{o(1)}\), Corollary~\ref{pb:small} gives
+\(T\ge N^{\rho-o(1)}\) with \(\rho=(3+\sqrt2/4)/(7+\sqrt2/2)\).
+Under uniform capacity the additional bound
+\(T^{92}s^{11}\lambda^{32}\gtrsim N^{40}\) gives
+\(T\ge N^{1589/3680-o(1)}\) at \(s=N^{1/40+o(1)}\).
+
+Under label symmetry, Theorem~\ref{mc:sym} bounds space at
+constant success on every finite domain for one triple or \(K\)
+disjoint pairs in separate records. On square tables the peak
+space bound for pairs includes the factor \(1+\log(N/K)\) for
+every feasible \(K\) with \(T\le A\sqrt{KN}\) for fixed \(A>0\).
+With charged ports, Corollary~\ref{mc:match} gives matching
+peak space bounds for both tasks in its stated square-table ranges.
+For explicit lists and conditionally fresh batches on square tables,
+Theorem~\ref{mc:batch} gives the storage cost at constant success
+as a function of the visit cap. At the minimum visit orders both
+tasks cost \(\Theta(T)\) words (Corollary~\ref{mc:linear}).
+In the ranges of Proposition~\ref{filter:main}, general circuits
+reread the sample and attain the minimum visit order \(r_0\)
+at constant success. For fixed \(j\ge2\) the peak space is
+\(O_j(T(\log(2r_0)+\ell_j)+D\log N)\) bits and qubits, where
+\(\ell_j\) is the iterated logarithm defined there and \(D=K\)
+for pairs or \(D=\sqrt T\) for a triple. This is \(o(T)\) words
+for \(r_0=N^{o(1)}\) and, for pairs, \(K=o(T)\).
+
+When an algorithm first queries a predetermined list of addresses
+and can then read the classical list for free,
+Theorem~\ref{p5:thm:curve} gives the asymptotic collision curve
+and the unique optimal list fraction in the regime of the table below.
+
+\paragraph{From one hit to a list.}
+Chapter~\ref{ch:9} treats enumeration on a weight slice.
+For independent rows the same affine concentration condition gives
+coefficient \(c_G\) for expected list size and \(c_G^2\) for single-hit
+probability in the respective sparse regimes
+(Theorems~\ref{p8:thm:list} and~\ref{p5:thm:concentration}).
+Chapter~\ref{ch:10} determines both coefficients for every nonempty
+proper public target in these regimes. When \(Np,Q\to\infty\) and
+\(p\to0\), the list coefficient also sets the scale of the sine curve
+for single-hit success in \eqref{target:sine}.
+
+For known \(t=o(N)\) and \(k\le t\) with \(k\to\infty\), the sparse
+enumeration curve holds even at certain success. Finding all marks
+with certainty costs asymptotically \(\sqrt{t(N-t)}\) queries when
+\(\min(t,N-t)\to\infty\). On the central slice the exact cost is
+\(k\) for every \(1\le k\le t\). At fixed success in \((0,1)\),
+Theorem~\ref{exact:dense} gives an exponential threshold for growing
+\(k\) whenever \(t/N\) stays bounded away from one.
+For \(t/N\to a,\ k/N\to c,\ 0<c<a<1/2\), exact answers must
+reach levels of exponentially small mass. This raises the leading
+cost above the fixed-success threshold. Under \eqref{dense:condition}
+the exact coefficient is \(\mathcal T(a,c)\)
+(Theorem~\ref{dense:main}).
+Throughout the open triangle, the coefficient is the limit of
+finite graph calculations. At some densities the last queries
+force a strictly larger cost than \(\mathcal T\)
+(Theorems~\ref{all:limit} and~\ref{all:gap}).
+
+\paragraph{Choosing the blocks.}
+A list of marks in one word and a list of answers on separate words
+can have different costs. In Chapter~\ref{ch:11} each word carries
+its own instance of a fixed relation. The algorithm may query the
+block address in superposition and choose the blocks after querying.
+For fixed global error \(0<\varepsilon<1\) and \(k\to\infty\),
+choosing \(k\) of \(n\ge k\) blocks costs as much per answer in the
+limit as solving \(k\) prescribed blocks. With classical stopping,
+the limiting worst-input expected number of calls per answer is
+\(1-\varepsilon\) times the hard-budget rate. When all blocks must
+be answered and error is averaged under a fixed product law
+\(\mu^{\otimes k}\), the hard-budget rate equals the Alberti
+adversary at success one.
+At zero error, single-block bounds determine the expected rate
+for identifying chosen words under the symmetries of
+Theorems~\ref{zero:matrix} and~\ref{zero:choose}. On a fixed
+weight slice we can also request part of a word's marked set.
+For one mark in five positions the limiting expected cost lies
+strictly between the limit as positive error vanishes and the
+expected cost of a single exact answer (Proposition~\ref{zero:five}).
+With a choice of slice tasks, a fixed mixture can cost less than
+repeating any one feasible target (Theorem~\ref{zero:mix} and
+Proposition~\ref{zero:counter}). For translation relations on
+affine binary spaces and for threshold and exact-weight functions,
+the two exact costs agree for every \(n\ge k\)
+(Theorem~\ref{zero:affine} and Corollary~\ref{zero:boolean}).
+
+\paragraph{Finite calculations.}
+The scripts for Chapters~2 through~11 are grouped by chapter in
+the \texttt{code/} directory of
+\url{https://github.com/aster2024/pqsb-security-analysis}.
+The calculations use Python 3.10.19 or 3.12.3 with NumPy 1.26.4
+and SciPy 1.15.2.
+The high-precision calculations in Chapters~\ref{ch:10}
+and~\ref{ch:11} also use mpmath 1.3.0.
+
+\clearpage
+\section{Main results}
+
+The theorem numbers link to the full statements. Each group uses its
+chapter's notation. Search success averages over the specified input
+law unless a worst-input guarantee is indicated.
+
+\paragraph{Reading the bounds.}
+For one disclosure, \(\Phi\) measures expected list coverage and
+\(\Psi\) the value of a fresh search. On signal trees \(V,\Vc\) are
+the program values in \eqref{p3:eq:lin}--\eqref{p3:eq:obj} and
+\(L,C,Q\) denote success with lists, transcripts and coherent storage,
+respectively. The largest absolute difference between \(e\)th powers
+of acceptance probabilities is \(\Delta_e\).
+
+The parameter \(N\) counts rows in graph search and labels in collision search.
+Search success is \(\win\) in Chapter~\ref{ch:7} and \(p\) in
+Chapter~\ref{ch:8}. For independent rows in Chapters~\ref{ch:9}
+and~\ref{ch:10}, \(p\) is the hit probability per row. In the enumeration
+budgets \(Q_s\), \(s\) denotes success. In Chapter~\ref{ch:11} the
+subscript \(\varepsilon\) denotes error. Tildes suppress fixed powers of logarithms.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.04}
+\newcommand{\resultrow}[3]{\textbf{\ref{#1}} & #2 & #3\\\addlinespace[2.2pt]}
+\newcommand{\resultgroup}[2]{%
+  \multicolumn{3}{@{}p{\linewidth}@{}}{\color{ink}\bfseries
+    Chapter~\ref{ch:#1}\quad #2}\\*[4pt]}
+\begin{longtable}{@{}p{.085\linewidth}>{\raggedright\arraybackslash}p{.336\linewidth}>{\raggedright\arraybackslash}p{.53\linewidth}@{}}
+\toprule
+No. & Model and regime & Bound or characterization\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\resultgroup{2}{Precomputation on a uniform table}
+\resultrow{p1:thm:two}
+{Independent relation, single-entry verification, \(P\) queries before disclosure and \(T\) after it}
+{\(\OPT(P,T)=\Theta(\min\{1,\Phi(P)+\Psi(T)\})\).
+A list of at most \(P\) true pairs suffices. The terms are defined in
+\eqref{p1:eq:offline} and \eqref{p1:eq:online}.}
+\resultrow{p1:thm:disclosure}
+{At most \(K\) names under \eqref{p1:eq:ind}, trial success \(\theta>0\)}
+{\(\OPT(P,0)\ge(3c_1/4)\min\{1,A\theta/K\}\) for \(A=\min\{N,P^2,P/\sqrt\theta\}\), even for overlapping sets.}
+\resultrow{p1:thm:disjoint}
+{Disjoint sets with densities \(p_j\) and name probabilities \(q_j\)}
+{\(\Phi(P)=\max\sum_j q_j\min\{1,t_j\}\) over
+\(0\le t_j\le\min\{N,P^2\}p_j\) and
+\(\sum_{p_j>0} t_j^2/p_j\le P^2\).}
+\resultrow{adv:one}
+{One fixed relation, \(P\) prequeries, \(S\) bits or qubits, \(T\) online queries}
+{Both optima are of order
+\(U(\min\{(P+T+1)^2,2^S(T+1)^2\})\), where \(U\) caps the sum
+of the largest row densities at one.}
+\resultrow{adv:qubit}
+{Two disjoint groups of \(d=2^S\) rows, \(S\ge1\) integral, uniform
+disclosure, one accepted value out of \(M=d\), \(P=2d,\ T=0\)}
+{For \(d\ge16\), \(\OPT_{\rm Q}>\OPT_{\rm C}\).
+Above half the probability of any hit, the quantum gain is
+\(\Omega(1/\sqrt d)\) and the classical gain is at most \(1/(2d)\).
+At \(d=2\) the optima are \((10+\sqrt2)/16\) and \(11/16\), respectively.}
+\resultrow{adv:common}
+{Arbitrary overlap, one output address.
+\(L=\min(P,\lfloor S/\lceil\log_2(1+NM)\rceil\rfloor)\)}
+{One feasible array \(f\) gives
+\(v_s\le25u_s+9\min\{h_{R_s}(f),U_s(dk)\}\) for every task.
+Thus \(\OPT_{\rm Q}\le\min(1,25\Psi(T)+9\Gamma)\).
+Storing records gives \(\OPT_{\rm C}\ge c\min\{1,\Psi(T)+\Phi(L)\}\).}
+\resultrow{adv:main}
+{Pairwise disjoint address sets, arbitrary priors}
+{With \(V\) from \eqref{adv:lp}, both optima are
+\(\Theta(\min\{1,\Psi(T)+V\})\). A block has \((T+1)^2\) rows.}
+\resultrow{adv:values}
+{Uniform tasks on disjoint value sets of density \(p>0,\ T=0\)}
+{Both optima are \(\Theta(\min(1,p+r_*))\) with
+\(Kr_*\log_+(r_*/p)\le S\) and the caps in Theorem~\ref{adv:values}.}
+\resultrow{adv:full}
+{Disjoint address--value pairs, \(P\ge N,\ T=0\)}
+{Both optima are \(\Theta(\min(1,\Psi(0)+V_0))\), with \(V_0\)
+from \eqref{adv:lp} after dropping both query constraints.}
+\resultrow{share:rows}
+{Shared value sets and a bounded ratio of the second moment of row
+counts to the squared mean in each group}
+{For \(R\) from \eqref{share:lp}, both optima are
+\(\Theta(\min(1,\Psi+R))\). The upper bound holds for all relations.}
+\resultrow{share:mass}
+{Equal positive densities, regular usage and equal accepting prior
+mass on useful pairs (Section~\ref{share:sec})}
+{\(\OPT_{\rm Q}=O(\min(1,b+R_+))\).
+Both optima are \(\Theta(\min(1,b+R_*))\) if
+\(GkpL\log(2L)\le S\) or \(R_+\ge kpL\).}
+\resultrow{share:lengths}
+{Arbitrary incidence, a common set of maximum row density covering
+at least \(\alpha_0 m_x\) of the alphabet for each user}
+{\(\OPT_{\rm Q}\le O_{\alpha_0}(\log(2+\min(S,\log M)))\OPT_{\rm C}\)
+by the programs in \eqref{share:length}.}
+\resultgroup{3}{Independent signal trees and uniform rows}
+\multicolumn{3}{@{}p{\linewidth}@{}}{The public path, private coins and full
+oracle family are mutually independent. Free preprocessing is independent
+of the full family, including unused inputs.}\\*[4pt]
+\resultrow{p3:th:main}
+{Serial queries, at most \(r\) positive rounds per path, \(r_+=\max(1,r)\)}
+{Lists and transcripts satisfy \(cV\le L\le C\le9048V\).
+Quantum memory gives \(\Vc/98\le Q\le3\Vc\), with \(V\le\Vc\le r_+V\).
+The upper factor \(3\) is sharp. The optimal lower factor satisfies
+\(1/98\le c_*\le1/2\)
+(Proposition~\ref{p3:ratios}).}
+\resultrow{p3:th:graph}
+{Graph budgets \eqref{p3:eq:graph}, \(m\) vertices, nonsink alphabets of size at least \(M\ge m^2\)}
+{\(Q\le161\Vc\). With the public schedule \eqref{p3:eq:sched},
+\(cV\le L\le C\le9048V\).}
+\resultrow{p3:th:blocks}
+{Uniform shrinking to \(r^2 4^{r-i}\) addresses, \(2^{r-i}\) queries in round \(i\), \(r\ge2\)}
+{For a fixed zero letter among \(N=r^2 4^{r-1}\) letters,
+\(Q=\Theta(4^{1-r})\) and \(C=\Theta(\Qb)=\Theta(4^{1-r}/r)\).}
+\resultrow{p3:th:thin}
+{Graph of Theorem~\ref{p3:th:graph}, \(M\ge m^2\) at nonsinks,
+schedule \eqref{p3:eq:sched}, fixed width and \(r\ge1\) fixed positive depths.
+Nested sets with fixed positive row densities \(p_i,p\) satisfy \eqref{p3:eq:thin}.}
+{\(C=\Theta(\min\{1,Np,p(1+wJ_0)\})\).
+\(Q=\Theta(\min\{1,Np,p(1+w(H_*+F^2))\})\).
+A fixed partition attains order \(Q\) (Section~\ref{p3:sec:thin}).}
+\resultrow{p3:th:many}
+{One serial query per round, minimum component count \(k\ge2\)}
+{There are instances with \(\Vc=1\) and \(V<5/[k(k+1)^k]\).}
+\resultgroup{4}{Selection versus writing with \(0<p\le1/2\) and \(e\in\{1,1/2\}\)}
+\resultrow{p4:thm:fixed}
+{One table, \(1\le r\le N\) disclosures at fixed slots \(0\le P_1\le\cdots\le P_r\le Q\)}
+{\(\Delta_e\asymp\min\{1,a^e+A+B_e\}\), where \(A^2=\sum_i h_p(P_i)/N\),
+\(h_p(t)=\min(t^2,t/\sqrt p)\).
+See \eqref{p4:eq:params} for failure and static terms.}
+\resultrow{p4:thm:counts}
+{Private permutation, public hit positions, scan cap \(D_0\le N\)}
+{The same order holds with \(a\) replaced by \(\Pr(\Bin(D_0,p)<r)\).}
+\resultrow{p4:thm:background}
+{Adjusted background, fixed schedule, \(1\le r\le Np/8\)}
+{\(\Delta_e(R,L^\star)\asymp\min\{1,A\}\). If every \(P_i=0\),
+the views agree for all \(r,Q\).}
+\resultrow{p4:thm:deadlines}
+{Ordered adaptive requests, ties allowed. Each live branch must meet
+fixed integer deadlines \(0\le d_1\le\cdots\le d_r\le Q\).}
+{Take the supremum over observers and legal controllers acting on public history.
+In the preceding bounds and Corollary~\ref{p4:cor:clock}, keep the
+respective hypotheses and replace \(A^2\) by \(A_d^2=\sum_i h_p(d_i)/N\).}
+\resultrow{p4:thm:distinct}
+{Private scans on up to \(s\) distinct independent slices, \(q\) shared queries}
+{\(\Delta_e\asymp\min\{1,f_s^e+A(q)\}\), with
+\(f_s=1-(1-(1-p)^N)^s\) and \(A(t)=\sqrt{h_p(t)/N}\).}
+\resultrow{p4:thm:cutoff}
+{Same model, requests by \(0\le P\le q\), static term \(B_e^{[s]}\) of Section~\ref{p4:sec:distinct}}
+{\(cF_e\le\Delta_e\le C\min\{1,f_s^e+A(q),\)
+\(f_s^e+\sqrt s\,A(P)+B_e^{[s]}\}\), where
+\(F_e=\min\{1,f_s^e+A(P)+B_e^{[s]}\}\).}
+\newpage
+\resultgroup{5}{Serial XOR queries, \(c=(g-1+1/\sqrt2)^{-1}\) and \(s(x)=\sin(\min\{x,\pi/2\})\)}
+\resultrow{p5:thm:main}
+{Fixed graph of Section~\ref{p5:sec:model}, affine target,
+\(Q\to\infty\), \(Q^2p\to0\)}
+{\(\opt\sim Np\,s^2(cQ/\sqrt N)\) for every sequence of row counts.
+For vanishing Walsh bias use \(1/g\) in place of \(c\).}
+\resultrow{p5:thm:rec}
+{Recover a uniform row from its output, fixed graph or prefix length}
+{For \(Q\to\infty\) and \(Q^2/M\to0\),
+\(\plant^\star\sim s^2(cQ/\sqrt N)\), with alphabet size \(M\).}
+\resultrow{p5:thm:round}
+{Prefix length \(\ell\), \(\rho=p\) for search and \(1/N\) for recovery}
+{\(\sqrt P\le D_\ell\sqrt\rho+2Q/\sqrt M\) for success \(P\),
+where \(D_\ell=1+\lfloor2Q/(2\ell-1)\rfloor\).}
+\resultrow{p5:thm:concentration}
+{Fixed graph of Section~\ref{p5:sec:model},
+\(\varnothing\ne S\subseteq\fieldF_2^w\) public,
+\(Q\to\infty\), \(Q^2p,Q^2/N\to0\)}
+{\(\opt\sim c^2Q^2p\) exactly when an affine subspace of
+diverging codimension contains a \(1-o(1)\) fraction of the target.}
+\resultrow{p5:thm:curve}
+{Fixed classical list of Section~\ref{p5:sec:list}, \(M=2^w\), \(T\to\infty\), \(T^3/M\to0\),
+\(T/w\to\lambda\in(3,\infty)\)}
+{\(MC^\star/T^3\to K(\lambda)\) of \eqref{p5:eq:curve}.
+The unique best list fraction lies in \((1/\lambda,1/3)\).
+The limiting coefficients at \(3\) and \(\infty\) are \(8/27\) and \(4/27\).}
+\resultgroup{6}{Cumulative memory \(C\) on hash graphs with path parameter \(A=A(H)\) of \eqref{p2:eq:tau}}
+\resultrow{p2:thm:eval}
+{\(w\ge48\log(2Ng)\), success at least \(2/3\)}
+{One-bit prediction for \(N=1\) costs at least \(wA/24\).
+Planted recovery for \(N\ge2\) costs at least \(wA\sqrt N/288\).}
+\resultrow{p2:thm:explicit}
+{Explicit family of maximum indegree two, \(n\) a sufficiently large power of two,
+\(g=\Theta(n\log n)\), \(w\ge48\log(2Ng)\)}
+{Classical and quantum evaluation cost \(\Theta(wg^2/\log g)\) at success \(2/3\).
+Quantum planted search at constant success costs a factor \(\Theta(\sqrt N)\) more as \(N\to\infty\).}
+\resultrow{p2:thm:compose}
+{Width condition \eqref{p2:eq:width}, error at most \(1/3\) under the conditional table law for each promised word}
+{\(C\ge(wA/8)\adeg(F)\) and \(C\ge(wA/24)d_{\rm b}(F)\)
+for approximation in whole symbols.}
+\resultrow{p2:thm:collision}
+{Distinct indices with equal prefixes, \(q=N=2^d\to\infty\), \(w\ge64\log(2N^2g)\)}
+{\(C=\Omega(wAN^{1/3})\) at constant success.
+On the explicit family the cost is \(\Theta(wg^2N^{1/3}/\log g)\)
+if \(N^{1/3}\log(2N)=O(wn)\).}
+\resultrow{p2:thm:reveal}
+{Independent uniform prefixes, disclosure independent of tables and
+precomputation, \eqref{p2:eq:exit} and \eqref{p2:eq:width}, \(L\ge2\)}
+{For each precomputation there exists \(f\in\F_{P_0}\) such that
+for every fixed \(R\) and every continuation of cost at most \(C_1\),
+\(\Pr[\mathrm{success}\mid R]\le c(h_R(f)+U_R(T_0))\).
+Here \(c\) is absolute and \((P_0,T_0)=(C_0,C_1)/(wLm)\).}
+\resultrow{p2:thm:match}
+{Explicit family under \eqref{p2:eq:width}, parallel ports, \(\min(N,P_0)\le\rec^a\) for fixed \(a>0\)}
+{The optimum is \(\Theta(\min\{1,\Phi(P_0)+\Psi(T_0)\})\),
+where \(\rec=\lfloor wn/\log(2Nq)\rfloor\).
+For larger budgets see \eqref{p2:eq:allrange}.}
+\resultgroup{7}{Collisions and decision problems, \(\beta=2\sqrt2-2\), \(g=4(2-\sqrt2)\)}
+\resultrow{p6:thm:main}
+{Uniform \([N]\to[N]\), \(1\le T\le N\) queries, peak space \(S\)}
+{\(N\win=O(\min\{T^3,T^{8/3}S,\)
+\(\ln^{4(2-\sqrt2)}(2N)\,T^{4-\sqrt2}S^\beta\})\).}
+\resultrow{p6:thm:decision}
+{Uniform injection versus one colliding pair on \([n]\to[n^2]\), constant advantage}
+{\(T^3=\Omega(n^2)\), \(T^{4-\sqrt2}S^\beta=\widetilde\Omega(n^2)\)
+and \(T^{13/5}S=\Omega(n^2)\).}
+\resultrow{p6:thm:cumulative}
+{Either task, constant success or advantage, fixed serial capacities
+and reserved ports \eqref{p6:eq:cost}, \(N=n^2\) for decision}
+{\(T^3=\Omega(N)\) and
+\(\ln^{4(2-\sqrt2)}(2N)\,T^{6-3\sqrt2}B^\beta=\Omega(N)\).
+Also \(T^{3-\sqrt2}B=\widetilde\Omega(N)\) and \(T^{8/5}B=\Omega(N)\).}
+\resultrow{ret:types}
+{Uniform types on \([n]\to[m]\), \(m\ge n\), fibers of size at most
+\(K\), peak space \(S\) including ports, \(\lambda=\ln(2n)\)}
+{For \(T\ge1\) forward queries, \(\delta=O((K/n)\min\{T^3,\)
+\(\lambda^g T^{4-\sqrt2}S^\beta\})\), also with \(B/T\) in place
+of \(S\) under \eqref{p6:eq:cost}. For a uniform permutation versus
+a uniform function on \([n]\), take \(K=1\).}
+\resultrow{p6:cor:promise}
+{Injection versus exactly two-to-one, even \(n\), \(m\ge n\),
+constant advantage}
+{\(T^{4-\sqrt2}S^\beta=\widetilde\Omega(n)\).
+At \(S=n^{o(1)}\), \(T\ge n^{(4+\sqrt2)/14-o(1)}\).
+For \(T=O(n^{1/3})\) see Corollary~\ref{cap:promise}.}
+\resultrow{p6:thm:one}
+{One-way search across a fixed partition, both addresses reported, \(d\le2^S\)}
+{Constant success requires \(T^2S=\Omega(N\log N)\).
+For \(\ell\) queries in the second phase alone it requires
+\((\ln d+2)(\ell+1)^2=\Omega(N\log(\ell+2))\).}
+\resultrow{p6:thm:bad}
+{At most \(L\) queries, \(16\le L\le\sqrt N\), row degree at most \(r\), \(r\ge L\)}
+{For \(M_U\) in \eqref{p6:eq:two}, the supremum of
+\(\E_H\langle f,M_U f\rangle\) over blocks and unit tests is
+\(\Theta(L^2\min\{r,L^2\})\).}
+\resultrow{p6:thm:restricted}
+{Two copies, at most \(L\) queries, \(1\le L\le N\), degree at most \(r\ge0\)}
+{\(\E_H\langle f,M_U f\rangle\le C(1+r)L^2\log(2L)\|f\|_2^2\),
+also with a reference register.}
+\resultrow{rev:partition}
+{\(t\) unrestricted calls, then \(1\le L\le N\) calls.
+The block map, including the new environment, uses at most \(k\)
+fixed classes per row. See Section~\ref{rev:classes} for \(q,\lambda\).}
+{The block difference satisfies
+\(N\|\delta(U,F)\|_2^2\le Ck(q\lambda tL+q^2\lambda^2 L^2)\).
+Also \(\|M_U\|_{[q]}\le Cq^2\lambda^2 kL^2\).
+For controls with fixed mutually orthogonal output spaces,
+the vector bound uses \(\kappa=\max_{i,x}\sum_{C\in\mathcal P_{i,x}}\min(1,L^2p_C)\)
+in place of \(k\).}
+\resultrow{rev:empty}
+{Fixed partitions, empty prefix, at most \(k\) classes per row}
+{The collision amplitude satisfies \(N\C(f)^2\le4kT^2\) at any space
+budget. Constant success requires \(T=\Omega(\sqrt{N/k})\).}
+\resultrow{rev:interval}
+{\(m\) intervals of the prescribed kind, \(R\) returns counted
+from query supports fixed before drawing the table}
+{Returns contribute \(O((1+\log m)^2((t+L)R+R^2))\)
+to the bound on \(N\|\delta(U,F)\|_2^2\).
+Independently of \(R\), this squared norm times \(N\) is at most
+\(Ck[q\lambda m(t+L)L+q^2\lambda^2 L^2]\).}
+\resultrow{spec:blocks}
+{\(m\) blocks with sum-free nonzero row spectra disjoint from their
+negatives, including the new environment}
+{\(N\win=O(mT^2)\). An \(L\)-query block has
+\(J_2\le8\mathrm e^2 L^2\) after any true prefix.}
+\resultrow{spec:signed}
+{Unrestricted final state}
+{A signed support identity isolates the terms linking supports
+of different sizes. For infinitely many \(N\), one direct-sum
+query gives, with probability at least \(3/4\),
+\(\|M_U\|/\eta_U^2=\Theta(\sqrt N)\) (Proposition~\ref{spec:ratio}).}
+\multicolumn{3}{@{}p{\linewidth}@{}}{For the address estimates,
+\(s=\lceil S\rceil+\lceil\log_2(N+1)\rceil+1\) and
+\(h(s)=\lceil1000s\ln(2N)\rceil\).}\\*[4pt]
+\resultrow{spec:address}
+{Query budget \(1\le L\le N\), entrance dimension \(d\),
+arbitrary internal space, fixed measurement, real \(q\ge1\)}
+{\(\|R_W\|_{[q]}\le C\min\{L^2,L\sqrt{\lambda(q+\ln d+1)}\}\),
+\(\lambda=\ln(2N)\). In \(r_{h(s)}(L)=\widetilde O(Ls^{1-\delta})\)
+the largest fixed \(\delta\) is \(1/2\)
+(Proposition~\ref{addr:sharp}).}
+\resultrow{addr:space}
+{Uniform \([N]\to[N]\), \(1\le T\le N\), peak space \(S\),
+fixed public tape, final state \(F_*\)}
+{\(N\max\{\win,\C(F_*)^2\}\) is at most a constant times
+\(\min\{T^3,T^{8/3}s^{1/2}\ln^{4/3}(2N)\}\).
+At constant success, \(T=O(N^{1/3})\) requires
+\(S=\Omega(N^{2/9}/\ln^{8/3}(2N))\), and \(T=N^{1/3+o(1)}\)
+requires \(S\ge N^{2/9-o(1)}\).}
+\multicolumn{3}{@{}p{\linewidth}@{}}{The path bounds use
+\(1\le T\le N\) and a fixed public tape. Write \(f\) for the final
+state and \(Z_1,Z_2\) for the signed terms in
+Proposition~\ref{spec:signed}.}\\*[4pt]
+\resultrow{path:visits}
+{At most \(r\) visits to each address per fixed-table path}
+{\(N\win+N\C(f)^2+|Z_1+Z_2|=O(rT^2)\).
+With the visit bound for varying tables,
+\(|Z_1|+|Z_2|=O(rT^2)\), sharp by Proposition~\ref{path:tight}.}
+\resultrow{path:space}
+{Constant success, uniform visit bound on fixed tables}
+{For \(r=O(S)\) we have \(T^2S=\Omega(N)\).
+For \(r=O(S/\log N)\) we have \(T^2S=\Omega(N\log N)\).}
+\resultrow{path:signed}
+{First-completion interference \(\Xi\), scale \(B\ge T^2\)}
+{An \(O(B)\) upper bound on any of \(\Xi\), \(N\C(f)^2\)
+and \(-Z_1-Z_2\) implies the other two and \(N\win=O(B)\).}
+\resultrow{path:back}
+{Backward address mass \(R(H)\), \(\Pr_H[R(H)>R]\le N^{-10}\), \(R\ge1\)}
+{\(N\win+N\C(f)^2+|Z_1+Z_2|=O(RT^2)\) and
+\(|Z_1|+|Z_2|=O(RT^2\log(2T))\).}
+\resultrow{path:phases}
+{Fixed register, queries and other unitaries as in
+Corollary~\ref{path:phases}}
+{With probability at least \(1-N^{-10}\) over the independent phases,
+\(N\win=O(T^2S/\log N)\). Constant success then requires
+\(T^2S=\Omega(N\log N)\).}
+\multicolumn{3}{@{}p{\linewidth}@{}}{Constant success or advantage requires
+\(\ln^{4/3}(2D)T^{13/6}B^{1/2}=\Omega(D)\) under \eqref{p6:eq:cost}.
+The rows use \(T=O(D^{1/3})\).}\\*
+\textbf{\ref{cap:square}} & Square-table search, \(D=N\)
+& \(S=\Omega(N^{2/9}/\ln^{8/3}(2N))\), \(B=\Omega(N^{5/9}/\ln^{8/3}(2N))\).\\*
+\textbf{\ref{cap:ed}} & Distinctness, bit or pair, \(D=n^2\)
+& \(S=\Omega(n^{4/9}/\ln^{8/3}(2n^2))\), \(B=\Omega(n^{10/9}/\ln^{8/3}(2n^2))\).\\*
+\textbf{\ref{cap:promise}} & Two-to-one promise, \(D=n\)
+& \(S=\Omega(n^{2/9}/\ln^{8/3}(2n))\), \(B=\Omega(n^{5/9}/\ln^{8/3}(2n))\).\\\addlinespace[2.2pt]
+\multicolumn{3}{@{}p{\linewidth}@{}}{Equation~\eqref{curve:def}
+defines the curve \(\mathfrak M_D(T,z)\). The mean entrance parameter
+\(\bar s\) is defined in Section~\ref{p6:sec:cumulative}.}\\*[4pt]
+\resultrow{curve:main}
+{Square table, fixed tape, \(1\le T\le N\), peak or predetermined cuts}
+{\(|\Xi|+N\C(F_*)^2+N\win\lesssim\mathfrak M_N(T,z)\)
+with \(z=S\) or \(\bar s\). Depths two and three give
+\(\widetilde O(\min\{T^{13/5}z^{3/4},T^{44/17}z^{55/68}\})\).}
+\resultrow{curve:transfer}
+{The three sizes \(D\) above, \(z=S\) or \(B/T\)}
+{Constant success or gap requires \(\mathfrak M_D(T,z)=\Omega(D)\).
+For the types of Theorem~\ref{ret:types},
+\(\delta\lesssim K\mathfrak M_n(T,z)/n\).}
+\resultrow{curve:break}
+{\(z=D^{\sigma+o(1)}\), constant success or gap}
+{\(T\ge D^{\tau(\sigma)-o(1)}\) with a strict gain over the cubic,
+direct and limiting bounds for \(0<\sigma<2/21\).}
+\resultrow{curve:limit}
+{Scalar recurrence and block estimates summed in amplitude}
+{For subpolynomial space these inequalities admit time exponent
+\(4-\sqrt2\) even with unequal blocks and arbitrary depths.}
+\resultrow{curve:example}
+{Direct-sum queries, \(256\le k\le r\), \(N\ge4kr^2\)}
+{\(T=k+r+1\), \(S=\Theta(k\log N)\),
+\(\Xi=\Theta(T^2S/\log N)\) and \(N\win=\Theta(kr^2)\).}
+\multicolumn{3}{@{}p{\linewidth}@{}}{For a block \(U\),
+Section~\ref{p6:sec:two} defines the entrance parameter \(s(U)\)
+and two-copy moment \(\mathcal D_q(U)\). Section~\ref{av:section}
+writes \(A_y=A_y^U\) for the response in \eqref{p6:eq:two} and
+\(\eta_U\) for its scalar response. In \eqref{av:dom} the weights
+on the designated register of \(R\) have degree at most \(r\),
+norm at most \(\beta\) and scalar response \(\eta_B\).
+The register parameter is \(s_B\), the remainder is \(c\) and
+\(u(q)=h(h(q))\) with \(h(q)=\lceil1000q\lambda\rceil\).}\\*[4pt]
+\resultrow{av:mean}
+{At most \(L\) queries, \(1\le L\le N\), entrance dimension \(d\),
+arbitrary internal space, real \(q\ge1\)}
+{\(\|\E_y A_y\|_{[q]}\lesssim
+ \min\{L^2,L\sqrt{\ln(2N)(1+\ln d+q)}\}\).}
+\resultrow{av:matrix}
+{Table-dependent weights as in \eqref{av:dom}, \(q\ge\max(s(U),s_B)\) integral}
+{\(\mathcal D_q(U)\lesssim_{C_0}1+qr\lambda^4\beta+
+ qL(\|\eta_B\|_{u(q)}+\|c\|_{u(q)})\).}
+\resultrow{av:close}
+{Matrix bounds of Corollary~\ref{av:close}, any allowed \(R,r\),
+including entangled inputs}
+{\(\mathcal D_q(U)\lesssim_{C_0}\lambda^4L^2(qr+q^2)\) and
+\(\|\eta_U\|_{2q}\lesssim_{C_0}\lambda^2L(\sqrt{qr}+q)\).}
+\resultrow{av:time}
+{Class of Section~\ref{av:section}, \(1\le T\le N\), each public tape,
+peak space including ports}
+{\(N\max\{\win,\C(F_*)^2\}\lesssim_{C_0}\min\{T^3,\lambda^4T^{18/7}S\}\).
+At \(S=O(\log N)\), constant success requires \(T\ge N^{7/18-o(1)}\).}
+\resultrow{av:control}
+{A pool selected by a modular sum, large even \(m\), \(N=m^6\),
+block length \(\Theta(m)\)}
+{For \(r<m\), every bound on the original entrance has
+\(\E\eta_B+\E c=\Omega(m^2)\). An auxiliary \(R\) permits degree
+zero with \(\eta_B=4m\) and \(\|c\|_v=O(m+v)\) for \(v\ge1\).}
+\resultrow{av:dictionary}
+{Random dictionary over \([B]\), \(M=B^5\), \(N=MB\),
+\(\ln B\le k\le B\)}
+{For a family \(\mathcal W\) of fixed nonnegative weights with
+\(\|w\|_{L^2(y)}\le1\), a constant-factor comparison on typical
+tables requires \(\ln|\mathcal W|=\Omega(M\ln B)\).}
+\resultrow{av:rare}
+{A fixed set of density \(1/B\), \(N=B^2\), logarithmic space}
+{Address mass \(\Omega(B)\) for half the queries at length
+\(\Theta(B^{3/2}\ln B)\) with probability \(1-O(1/B)\).}
+\resultrow{perm:order}
+{Full Gram average at every query time for all pure direct-sum
+circuits on square tables, \(1\le T\), \(2T\le N\)}
+{\(2T\)-wise uniformity is necessary and sufficient.
+For even \(N\) with \(4T\le N\), order \(2T-1\) can fail even
+for modular addition queries.}
+\resultrow{perm:space}
+{Pure simulation of the full Gram average on square tables,
+\(1\le T\le N\)}
+{At most \(2T+1\) modular addition queries.
+For \(T\to\infty\), \(T\le\sqrt N\), the worst-case cost is
+\(T\log_2(N^2/T)+O(T+\log N)\) extra qubits. The lower bound
+holds for an \(O(\log N)\)-space circuit even with trace distance
+\(1/4\) allowed in the normalized input marginal at one prescribed cut.}
+\resultrow{perm:gates}
+{Pure circuits of Section~\ref{perm:sec} on uniform square tables,
+peak space \(S\) including ports, constant success}
+{\(T^2(S+b\log N)=\Omega(N\log N)\), counting each label register
+once per exceptional gate that touches it.}
+\resultgroup{8}{Independent labels, \(\lambda=\ln(2N)\), \(s=\lceil S\rceil+\lceil\log_2(N+1)\rceil+1\) and \(\beta=2\sqrt2-2\)}
+\resultrow{p7:pairs}
+{Collision, fixed permutation pair or claw on any finite domain}
+{\(Np\lesssim\min\{T^3,T^{8/3}s,\lambda^4T^{4-\sqrt2}s^\beta\}\).
+For claws on \(m,n\) rows also \(p\le mn/N\).}
+\resultrow{p7:many}
+{\(K\) disjoint pairs, write-only output, constant success, large \(N\),
+\(\tau=T/K,\ k_*=\min(K,H_0)\)}
+{\(N\lesssim_{p_0}\min\{\tau^3 k_*,\)
+\(\Lambda^4\tau^{4-\sqrt2}k_*^{3-\sqrt2}H_0^\beta\}\).
+Here \(\Lambda=\ln(2MN)\) and \(H_0\) depends on the tape convention \eqref{p7:tape}.}
+\resultrow{p7:sums}
+{Prescribed sum modulo \(N\), fixed \(d\ge3\), any finite domain}
+{For \(d\) distinct rows,
+\(Np\lesssim_d\min\{T^{d+1},\lambda^4T^{d+2-\sqrt2}s^\beta\}\).}
+\resultrow{p7:decision}
+{Uniform tables with zero or one solution, \(n\) rows modulo \(n^d\), fixed \(d\ge3\), peak space \(S\)}
+{Constant advantage requires \(T^{d+1}=\Omega(n^d)\) and
+\(\ln^4(2n)\,T^{d+2-\sqrt2}S^\beta=\Omega(n^d)\).
+For \(d=3\), \(O(n^{3/4})\) queries require \(\widetilde\Omega(n^{3/8})\) peak space.}
+\resultrow{p7:triple}
+{Triple collision, \(M=O(N)\) rows and constant success}
+{\(T^{30}s^5\lambda^4=\Omega(N^{13})\).
+At \(T=O(N^{3/7})\), \(S=\Omega(N^{1/35}/\lambda^{4/5})\).
+For \(S=N^{o(1)}\),
+\(T\ge N^{0.43512481\ldots-o(1)}\).}
+\multicolumn{3}{@{}p{\linewidth}@{}}{In Section~\ref{ext:space},
+\(\bar s\) averages the entrance parameters over the \(T\) queries.
+The predetermined serial budget \(B\gtrsim T\log N\) covers all
+branches and reserved ports on every public tape.
+Write \(\C_d\) for the joint amplitude of Lemma~\ref{p7:joint}.}\\*[4pt]
+\resultrow{ext:sum}
+{Fixed \(d\ge2\), prescribed sum on any domain, also pairs and claws for \(d=2\)}
+{\(Np\lesssim_d\lambda^{4/3}T^{d+2/3}x^{1/2}\)
+for \(x=s\) or \(\bar s\). For sums with \(M\le N^C\) and \(T\le N\),
+the bound also holds for \(\C_d(F_*)^2\) in place of \(p\), with
+a constant depending on \(C\) as well.
+At \(T=O(N^{1/(d+1)})\), constant success needs
+\(S=\Omega_d(N^{2/(3(d+1))}/\lambda^{8/3})\) and
+\(B=\Omega_d(N^{5/(3(d+1))}/\lambda^{8/3})\).}
+\resultrow{ext:decision}
+{Zero or one solution, \(N=n^d\), \(d\ge2\), constant gap}
+{At \(T=O(n^{d/(d+1)})\),
+\(S=\Omega_d(n^{2d/(3(d+1))}/\lambda^{8/3})\), also for \(B/T\).
+For \(d=3\) the space exponent is \(1/2\).}
+\resultrow{ext:many}
+{Complete writes as in Theorem~\ref{p7:many}, constant success}
+{\(N\lesssim\Lambda^{4/3}\tau^{8/3}k_*^{5/3}H_0^{1/2}\).
+On a square table with peak accounting and separate records,
+\(T=O(K^{2/3}N^{1/3})\) requires
+\(S\gtrsim N^{2/9}K^{-14/9}/\lambda^{8/3}\).
+This also holds for compact output if \(\log(B_{\rm out}+1)=O(h)\)
+as in \eqref{p7:tape}.}
+\resultrow{ext:triple}
+{Triple collision, \(M=O(N)\), constant success, \(x=s\) or \(\bar s\),
+\(\alpha=\sqrt2/4\)}
+{\(T^{30}x^2\lambda^{15}=\Omega(N^{13})\) and
+\(T^{7+2\alpha}x^{3\alpha}\lambda^{4+7\alpha}=\Omega(N^{3+\alpha})\).
+Uniform capacity also gives \(T^{58}s^3\lambda^{10}=\Omega(N^{25})\).}
+\resultrow{ext:cost}
+{Same hypotheses, fixed \(0<\delta<1/14\) for the last bound}
+{At \(T=O(N^{3/7})\), \(S=\Omega(N^{1/14}/\lambda^{15/2})\) and
+\(B=\Omega(N^{1/2}/\lambda^{15/2})\).
+If \(S\le N^{1/14-\delta}\), then \(T\ge N^{3/7+\delta/15-o(1)}\).}
+\resultrow{ext:visits}
+{At most \(r\) visits per address on every nonzero path for each
+fixed table and tape, even outside the promise}
+{\(N\C_d(F_*)^2+Np\lesssim_d rT^d\) for relations on \(d\) distinct
+rows with one completion for each missing label, including sums
+for fixed \(d\ge2\). For disjoint pairs, \(KNp\lesssim rT^2+K\).
+Sum decision at constant gap requires
+\(rT^d=\Omega_d(n^d)\).}
+\resultrow{ext:visits3}
+{Triple collision with the same visit bound}
+{\(p\lesssim N^{-1}+r^2T^3/N^2\).
+For \(M=O(N)\), constant success also needs \(rT^{5/2}=\Omega(N^{3/2})\).}
+\resultrow{ext:alg}
+{Fixed \(d\), sum decision on \(n\) rows, \(1\le r_0\le n^{d/(d+1)}\)}
+{\(O(n/r_0^{1/d})\) queries and \(O(r_0)\) visits per address.
+On square tables the pair and triple constructions attain the
+visit bounds in the query ranges of Proposition~\ref{ext:alg}.}
+\resultrow{mc:sym}
+{Label symmetry on finite domains, separate pair records,
+success at least \(p_0\), fixed \(A,\delta,p_0>0\).
+For pairs take \(T\le A\sqrt{KN}\).}
+{\(T^6(1+S/\log N)=\Omega(N^3)\) for a triple.
+For \(1\le K\le N^{1-\delta}\),
+\(S+\log N\gtrsim_{\delta,A,p_0}(K^2N/T^2)\log N\).
+On square tables with peak accounting,
+\(S\gtrsim_{A,p_0}(K^2N/T^2)(1+\log(N/K))\) for all feasible \(K\).}
+\resultrow{mc:batch}
+{Square tables, explicit lists of at most \(u\) targets on
+conditionally fresh batches, visit cap \(r\). Write
+\(p_K,p_3\) for pair and triple success.}
+{\(Kp_K\lesssim T\min\{\sqrt{u/N},ru/N\}\) and
+\(p_3\lesssim(rT/N)T\min\{\sqrt{u/N},ru/N\}\).
+At constant success in the ranges of Theorem~\ref{mc:batch},
+the optimal target word counts are of order
+\(\max\{K^2N/T^2,KN/(rT)\}\) for pairs and
+\(\max\{1,N^3/(r^2T^4),N^2/(r^2T^2)\}\) for triples.}
+\resultrow{mc:match}
+{Label symmetry on square tables, charged ports, separate pair
+records, constant success in the ranges of Corollary~\ref{mc:match}}
+{Optimal peak space of order \((K^2N/T^2)\log N\) for disjoint
+pairs and \((N^3/T^6)\log N\) for a triple.}
+\resultrow{mc:linear}
+{Minimum visits in Theorem~\ref{mc:batch}}
+{Optimal storage of \(\Theta(T)\) words for either task.}
+\resultrow{mc:visits}
+{Triple collision, fixed-table paths, any finite domain}
+{Constant success requires \(r^2T^3=\Omega(N^2)\) and
+\(rT^{5/2}=\Omega(N^{3/2})\).}
+\resultrow{mc:end}
+{Triple collision, any finite domain, \(T=O(N^{3/7})\), constant success}
+{\(S=\Omega(N^{1/14}/\sqrt\lambda)\) and
+\(B=\Omega(N^{1/2}/\sqrt\lambda)\).}
+\resultrow{mc:away}
+{Triple collision, any finite domain, constant success,
+\(x=s\) or \(\bar s\), also \(x=B/T\) under the uniform serial budget}
+{For \(T\le N^{9/20}\) and \(\lambda\le L\le T\),
+\(N/T^2\lesssim x\lambda^2L^2+L^3+
+\lambda^{1/8}(T^{3/2}/\sqrt N)x^{1/8}L^{-1/4}+T^{5/2}/N\).
+For all \(T\), \(T^{30}x^2\lambda^3\gtrsim N^{13}\) or
+\(T^{44}x^{3/2}\lambda^{3/2}\gtrsim N^{19}\).}
+\resultrow{mc:small}
+{Triple collision as in Theorem~\ref{mc:away}, fixed
+\(0<\delta<1/14\) for the intermediate bound}
+{\(T^{58}x^3\lambda^{10}\gtrsim N^{25}\).
+For \(x\le N^{1/14-\delta}\),
+\(T\ge N^{\min\{3/7+\delta/15,\,(19-3/28+3\delta/2)/44\}-o(1)}\).
+For subpolynomial \(x\) see Corollary~\ref{pb:small}.}
+\resultrow{pb:many}
+{Disjoint collisions as in Theorem~\ref{p7:many}, fixed \(n\ge0\)}
+{\(N\lesssim_{n,p_0}\Lambda^4\tau^{2+a_n}k_*^{1+a_n}H_0^{c_n}\)
+with exponents from Section~\ref{pb:sec}.}
+\resultrow{pb:square}
+{Square table, peak space and output as in Corollary~\ref{pb:square},
+constant success}
+{At \(T=O(K^{2/3}N^{1/3})\),
+\(S\gtrsim N^{8/45}K^{-44/45}/\lambda^{16/3}\).
+For fixed \(\delta>0\), \(\min(K,S)\le\tau^{656/11469-\delta}\)
+implies \(\tau^{8/3}S=\Omega_\delta(N)\).}
+\resultrow{pb:triple}
+{Triple on any finite domain as in Theorem~\ref{mc:away},
+\(\alpha=\sqrt2/4\)}
+{\(T^{30}x^2\lambda^3\gtrsim N^{13}\) and
+\(T^{7+2\alpha}x^{3\alpha}\lambda^{2+2\alpha}\gtrsim N^{3+\alpha}\).
+For uniform capacity, \(T^{92}s^{11}\lambda^{32}\gtrsim N^{40}\).}
+\resultrow{pb:small}
+{Triple on any finite domain at constant success
+as in Theorem~\ref{pb:triple}}
+{For \(x=N^{o(1)}\), \(T\ge N^{\rho-o(1)}\) with
+\(\rho=(3+\sqrt2/4)/(7+\sqrt2/2)=0.43512481\ldots\).
+For uniform capacity \(s=N^{1/40+o(1)}\),
+\(T\ge N^{1589/3680-o(1)}\).}
+\resultrow{filter:main}
+{General circuits on square tables, constant success, minimum visit
+order \(r_0\) and iterated logarithm \(\ell_j\) of
+Proposition~\ref{filter:main}, fixed \(j\ge2\)}
+{\(O_j(T)\) queries and \(O_j(T(\log(2r_0)+\ell_j)+D\log N)\) bits
+and qubits, \(D=K\) for pairs and \(D=\sqrt T\) for triples.
+This is \(o(T)\) words for \(r_0=N^{o(1)}\) and \(D=o(T)\).}
+\resultgroup{9}{Enumeration on a weight slice and lists on independent rows}
+\resultrow{p8:thm:curve}
+{Known \(t=o(N)\), \(k\le t\), \(k\to\infty\), serial bit queries}
+{For fixed \(0<s<1\), the hard budget at success \(s\) and the
+worst-input expected cost at zero error are both asymptotic to
+\(\sqrt N(\sqrt t-\sqrt{t-k})\).}
+\resultrow{p8:thm:adv}
+{All marks, known \(0\le t\le N\)}
+{The exact adversary value is the finite sum \eqref{p8:eq:adv}.
+For \(t\to\infty\), \(t=o(N)\), it is asymptotic to \(2\sqrt{Nt}\).}
+\resultrow{p8:thm:list}
+{Independent rows of Section~\ref{p8:sec:models}, \(p\to0\), \(K=P\sqrt p\to\infty\), \(K=o(Np)\)}
+{Optimal expected list size is asymptotic to \(2K\) for bits.
+For a fixed XOR graph, the limiting ratio to \(K\) is \(1/g\) at vanishing bias
+and \(1/(g-1+1/\sqrt2)\) exactly under \eqref{p8:eq:aff}.}
+\resultgroup{10}{Exact enumeration and general target sets}
+\resultrow{exact:one}
+{Known weight, certain success, serial bit queries}
+{For \(k\to\infty,\ k\le t=o(N)\), \(Q_1\sim F(N,t,k)\)
+of \eqref{p8:eq:curve}. For \(\min(t,N-t)\to\infty\),
+\(Q_1(N,t,t)\sim\sqrt{t(N-t)}\). For all \(1\le k\le t\),
+\(Q_1(2t,t,k)=k\).}
+\resultrow{exact:dense}
+{Known \(k\le t\le(1-\eta)N\), \(k\to\infty\), fixed \(0<\eta<1\),
+\(0<s<1\) fixed}
+{\(Q_s\sim\sqrt{N-t}(\sqrt t-\sqrt{t-k})\).
+A fixed relative surplus gives exponentially small worst-input error.
+A fixed relative deficit gives exponentially small uniform-input success.}
+\resultrow{dense:main}
+{\(t/N\to a,\ k/N\to c,\ 0<c<a<1/2\)}
+{The fixed-success limit \(D(z)\) in Theorem~\ref{exact:dense}
+satisfies \(D(z)<\mathcal T(a,c)\le\liminf Q_1/N\).
+Also \(\mathcal T(a,c)<D(c)\) and \(\limsup Q_1/N\le D(c)\).
+For every \(0<c<a\le0.432088662091185\ldots\), and more generally
+under \eqref{dense:condition}, \(Q_1=N\mathcal T(a,c)+o(N)\).}
+\resultrow{all:limit}
+{Every \(0<c<a<1/2\), exact output or coherent uniform preparation,
+\(0<\eta<1/4\), \(L\ge1/\eta\) as in Section~\ref{all:graph}}
+{\(Q_1/N\to q_*\) with \(B_\eta-1/L\le q_*\le B_\eta+40\eta/m_0\),
+where \(m_0=s((a+c)/2)\). At fixed rational densities, enclosing
+\(q_*\) to width \(1/M_0\) takes \(\operatorname{poly}(M_0)\) bit operations.}
+\resultrow{all:gap}
+{\(a=1/2-\epsilon,\ c=a-\epsilon/n\), \(\epsilon=e^{-n^2}\),
+\(N\to\infty\) before \(n\to\infty\)}
+{For large \(n\), \(\mathcal T=c\). We have \(q_*=D(c)-o(\epsilon)\)
+and \(q_*-\mathcal T=(1+o(1))\epsilon\).
+For fixed \(n=64,\ \epsilon=2^{-160}\), \(\mathcal T=c\) and
+\(q_*>c+\epsilon/100\).}
+\resultrow{all:point}
+{\((a,c)=(0.499,0.49895)\)}
+{\(q_*=\mathcal T\) lies strictly between \(0.49932986646617\)
+and \(0.499329866467\).}
+\resultrow{target:main}
+{Independent uniform XOR tables on a fixed single-sink DAG,
+nonempty proper public target \(S\),
+\(p\to0\), \(C=\Gamma_{g-1}(S)\) of \eqref{target:gamma}}
+{For \(K=P\sqrt p\to\infty,\ K=o(Np)\), \(\Opt(P)/K=C+o(1)\).
+For \(Q\to\infty,\ Q^2p,Q^2/N\to0\),
+\(\opt(Q)/(Q^2p)=C^2+o(1)\).
+For \(Np,Q\to\infty\),
+\(\opt(Q)\sim\sin^2(\min\{CQ\sqrt p,\pi/2\})\).
+The list algorithm returns at least \((C-o(1))K\) distinct verified
+hits with joint probability \(1-o(1)\).}
+\resultgroup{11}{Amortized queries with fixed global error \(0<\varepsilon<1\) and at zero error}
+\resultrow{am:main}
+{Fixed finite relation on bit strings, choose \(k\to\infty\)
+of \(n\ge k\) blocks, worst input}
+{With \(A\) from \eqref{am:value}, the hard budget per answer
+tends to \(A\), and the expected cost per answer tends to
+\((1-\varepsilon)A\). Both count actual calls.
+For fixed \(\delta>0\), \((A+\delta)k\) calls suffice for exponentially
+small worst-input error. For each fixed \(0<\delta<A\), one law
+\(\nu\) independent of \(n,k\) gives exponentially small success
+on \(\nu^{\otimes n}\) at budgets up to \((A-\delta)k\).}
+\resultrow{am:dist}
+{All \(k\) blocks, \(k\to\infty\), error and cost averaged under
+a fixed product law \(\mu^{\otimes k}\)}
+{The two limits are \(A_\mu\) and \((1-\varepsilon)A_\mu\).
+The average objective in \eqref{am:primal} gives
+\(A_\mu=\operatorname{AAdv}^{\mu}_{1}(R)\).
+A fixed surplus per block above \(A_\mu\) permits exponentially small
+average error. A fixed deficit forces exponentially small average success.}
+\resultrow{zero:matrix}
+{Zero error, transitive multiplicity-free action by coordinate
+permutations and fixed flips, \(n\ge k\)}
+{Every feasible \(q\) gives \(\limsup_{k\to\infty}\overline Q_0(n,k)/k
+\le B(q)\). For identification with \(n=k\), the limit equals
+\(B(q)\) at \(q_a=\tr\Pi_a/|D|\).}
+\resultrow{zero:choose}
+{Zero error, transitive multiplicity-free identification under
+coordinate permutations and fixed flips}
+{\(\overline Q_0(n,k)/k=R((n-k)/k)+o(1)\) using the single-block
+weights of Theorem~\ref{zero:matrix}.}
+\resultrow{zero:slice}
+{Report \(\ell\) marks at fixed weight \(t\) in each chosen word}
+{The zero-error expected rate is \(\sup_{r>0}f(r)/r\).
+For one mark in five positions it is \(1.0795926984455503\ldots\),
+with single-instance expectation \(29/24\).}
+\resultrow{zero:mix}
+{Choose a set of slice tasks from a fixed family}
+{Minimize the common-parameter supremum over distributions on
+choices. One five-position task and one two-position task together
+have rate two.}
+\resultrow{zero:counter}
+{Identify either five words of length five or six of length two,
+each with one mark}
+{A \(12:5\) mixture gives \(V\le90/17<16/3<5B_5=\inf_q B(q)\)
+over feasible single targets.}
+\resultrow{zero:affine}
+{Translation relations on an affine binary space, any \(n\ge k\)}
+{Both exact costs equal \(kb_*\) for the support degree of
+Proposition~\ref{zero:degree}.}
+\resultrow{zero:boolean}
+{Full cube of dimension \(d\), any \(n\ge k\)}
+{Both exact costs per answer equal \(\max(a,d-a+1)\) for threshold
+\(1\le a\le d\) and \(\max(a,d-a)\) for exact weight \(0\le a\le d\).}
+\end{longtable}
+\endgroup

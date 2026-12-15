@@ -1,16 +1,29 @@
-# Quantum Security, Deployment Hardening, and Script Limits for PQSB
+# Quantum Search and the Security of Practical Quantum Safe Bitcoin
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25234453.svg)](https://doi.org/10.5281/zenodo.25234453)
 
-[**Start with the eight-page summary**](papers/pqsb_summary.pdf) · [TeX source](papers/pqsb_summary.tex)
+[**Read the combined paper**](papers/PQSB-and-Quantum-Search.pdf) · [Download the PDF](https://github.com/aster2024/pqsb-security-analysis/releases/download/v1.1.0/PQSB-and-Quantum-Search.pdf) · [Source and build instructions](volume/README.md)
 
-Practical Quantum Safe Bitcoin (PQSB) implements post-quantum one-time
-signatures in existing Bitcoin Script. The papers give concrete bounds in the
-quantum random oracle model, quantify the loss of security under vault reuse,
-and examine which signing tasks a hardware wallet can delegate. They also bound
-the selection advantage of witness-v0 scripts. The collection includes
-numerical reproduction scripts and Lean 4 proofs of stack and dataflow
-properties.
+When a hardware wallet delegates a search, what can the searcher prepare
+before the wallet approves a payment? We connect quantum search under
+delayed disclosure to signing in Practical Quantum Safe Bitcoin (PQSB).
+The opening argument compares two policies with the same lower bound on
+honest completion. Only one meets the specified security target in the
+example.
+
+## Reading guide
+
+| PDF pages | Contents |
+| --- | --- |
+| 1–5 | Main argument, model assumptions and the numerical comparison on page 4 |
+| 6 | Linked contents and source references |
+| 7–14 | [Eight-page guide to the PQSB results](papers/pqsb_summary.pdf) |
+| 15–264 | Nine application studies, starting with [public prefixes and outsourced signing](papers/prefix_tiers_422.pdf) |
+| 265–673 | [Quantum Search under Query and Memory Constraints](quantum_search_query_memory/main.pdf) |
+
+The supporting studies retain their printed page numbers. Select *Contents*
+in the lower margin to return to page 6. For the link between the theory and
+the wallet example, see Chapters 2, 9 and 10 of the theory manuscript.
 
 ## Papers and Notes
 
@@ -162,6 +175,12 @@ properties.
 
 ## Reproducibility
 
+The [volume build instructions](volume/README.md) cover the main text,
+typesetting and cross-references. The [theory source](quantum_search_query_memory/main.tex)
+and [chapter calculations](quantum_search_query_memory/code/README.md)
+are in `quantum_search_query_memory/`. Run the chapter calculations from
+that directory. The instructions below cover the PQSB studies.
+
 The scripts in `code/` recompute the main numerical bounds, parameter tables,
 and toy-model cross-checks of each paper, and the Lean development in `lean/`
 proves the witness-v0 stack cleanup lower bound, working-number copy upper
@@ -265,20 +284,21 @@ Questions and comments are welcome via GitHub issues.
 
 ## Citation
 
-aster2024. (2026). *Quantum Security, Deployment Hardening, and Script Limits for PQSB* (v1.0.0). Zenodo. [https://doi.org/10.5281/zenodo.25234454](https://doi.org/10.5281/zenodo.25234454)
+aster2024. (2026). *Quantum Search and the Security of Practical Quantum Safe Bitcoin* (v1.1.0). [GitHub release](https://github.com/aster2024/pqsb-security-analysis/releases/tag/v1.1.0).
 
-Use the [version DOI](https://doi.org/10.5281/zenodo.25234454) for the papers
-and results in v1.0.0. The [project DOI](https://doi.org/10.5281/zenodo.25234453)
-points to the latest release. Citation metadata is in [CITATION.cff](CITATION.cff).
+The [project DOI](https://doi.org/10.5281/zenodo.25234453) points to the latest
+archived version. The [v1.0.0 DOI](https://doi.org/10.5281/zenodo.25234454)
+identifies the original PQSB application collection. Citation metadata is in
+[CITATION.cff](CITATION.cff).
 
 ## License
 
-- The papers and their TeX sources in `papers/` use [CC BY 4.0](LICENSE-CC-BY-4.0).
-- The code in `code/` and the Lean development in `lean/` use the
-  [MIT License](LICENSE-MIT)
-  (with MIT-licensed helper modules in `code/helpers/` adapted from Espresso
-  Systems PQSB).
+- The main text, supporting papers and their TeX sources are available under
+  [CC BY 4.0](LICENSE-CC-BY-4.0).
+- The numerical scripts, Lean development and PDF build code are available under
+  the [MIT License](LICENSE-MIT). The helper modules in `code/helpers/` include
+  MIT-licensed code adapted from Espresso Systems PQSB.
 
 ## Acknowledgments
 
-The author used AI tools to develop the proofs and prepare these papers.
+The author used AI tools to develop the proofs and prepare this paper.

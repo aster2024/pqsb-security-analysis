@@ -6,3 +6,8 @@ lean/.lake/
 *.out
 *.toc
 !code/logs/*.log
+volume/.venv/
+volume/essay.pdf
+volume/front.json
+volume/joint.pdf
+volume/traces.json

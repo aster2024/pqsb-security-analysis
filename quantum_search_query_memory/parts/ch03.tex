@@ -1,0 +1,1929 @@
+\chapter{Quantum memory under progressive revelation}\label{ch:3}
+
+\section{Successive restrictions on the search}
+After $D$ queries an algorithm learns that a uniformly chosen quarter
+of the addresses remain eligible. It has $D/2$ queries before the next
+signal removes three quarters of those addresses. At the end it must
+name a surviving address whose value is zero. The algorithm can save
+all the zeros it finds. With quantum memory it can also retain amplitude
+on the surviving addresses and add to it after each signal.
+
+For a fixed target, a long coherent search can already outperform many
+short searches. To isolate the value of receiving each signal on time,
+we let a competitor choose how long to search coherently from the
+public history and its private transcript. During that interval it
+receives no new signals. At the end of each interval it measures its
+state before receiving the deferred signals. In the shrinking address
+example this competitor loses a factor of order $r$ over $r$ rounds.
+Under the uniform thinning law of Section~\ref{p3:sec:thin}, a schedule
+fixed in advance attains the coherent value up to a constant factor.
+
+The final relation may depend on the entire signal history,
+and relations at different leaves may overlap arbitrarily. Each of
+our two programs assigns one weight to every public prefix and possible
+table entry. A single strategy realizes a feasible allocation up to
+an absolute factor on every leaf. In the classical case each round
+can collect true entries using the public prefix alone. Allowing all
+past measurement outcomes to control subsequent searches improves
+success by at most a constant factor.
+
+When the classical optimum is positive, the ratio of the two program
+values gives the gain from quantum memory up
+to absolute factors. With $r\ge1$ positive rounds the program values satisfy
+$V_{\rm coh}\le rV$, so the optimal success probabilities satisfy
+$Q/C=O(r)$ whenever $C>0$. The ratio can remain
+bounded as $r$ grows. It can also grow linearly with $r$ while the
+coherent algorithm succeeds with constant probability.
+
+\paragraph{Why two costs arise.}
+If a round permits $D$ queries, a search for a rare value can put
+weight of order $D^2$ on the set of candidate addresses. Trying to
+prepare records for many possible future targets also costs queries.
+A sum of rowwise root mean squares measures this second cost. Both memory
+models pay it on new weight. For the other cost, the classical program
+charges the weight increment itself. The coherent program charges
+the square of the amplitude increment, so successive increments at
+one entry add before squaring.
+
+For serial table queries we prove $\Vc/98\le Q\le3\Vc$.
+The factor of three is sharp even when the searcher receives a single
+signal after its last query. In the lower bound we pair successive
+queries and choose the parity of the first pair once at the root.
+Each pair rotates amplitude into registers that hold true letters.
+If the final disclosure splits a pair, the algorithm can still use
+the address of the record it has just removed. A separate construction
+returns lists with bounds on the probability of storing two specified
+rows together. We use those lists for classical transcripts.
+
+\paragraph{Related work.}
+Sun and Zheng~\cite{SZ} study classical decision trees with bounded
+quantum subroutines. Hamoudi, Liu and Sinha~\cite[full version, Sec.~5]{HLS2024}
+analyze preimage search in a random function under restrictions on quantum
+queries. Ambainis, Gily\'en and Kokainis~\cite{AGK} give tight bounds for
+hybrid search and use a progress measure on measurement transcripts.
+We adapt their triangular discrimination argument to a comparison
+measure that can lose mass at every measurement. We account for this
+loss over a full round, for each possible value of the output row.
+
+Liu~\cite{Liu} studies classical and quantum advice for random oracles.
+Here the query budgets constrain the preparation of memory, and its
+size is unrestricted. Hamann, Dunjko and W\"olk~\cite{HDW} analyze
+Grover search when the marking oracle changes, including the case of
+an increasing rewarded set. In our problem the query oracle stays
+fixed. Signals can change the posterior probability of acceptance
+separately for every address and value.
+
+For parallel queries, Zalka~\cite{Zalka} established optimality bounds
+for search and Chung et al.~\cite{CFHL} developed compressed-oracle
+bounds for finding chains. To extract an address during a computation,
+Don et al.~\cite{DFMS} used a commutator estimate. For graph evaluation
+we commute a query past an average of resampling operators. A conditional norm lets us charge
+for the entire graph when the relation tests a single rare sink value.
+The exact optimization in Appendix~\ref{p3:app:num} uses families of
+states as in the query framework of Lee et al.~\cite{LMRSS} and
+semidefinite constraints for successive queries as in
+Barnum~\cite{Barnum}. Its Gram matrices have one index per possible
+table. Our scalar programs use one weight per prefix and table entry
+plus auxiliary variables for the cone constraints.
+
+\section{The search problem and its two programs}\label{p3:sec:model}
+Let $X,Y$ be nonempty finite sets, $N=|X|$, and let $H=(Y_x)_{x\in X}$
+have independent uniform entries in $Y$. Fix an abelian group encoding
+of the letters. A query adds $Y_x$ to a response register, with the
+address $x$ possibly in superposition. We allow an idle address.
+Negating the response before and after a query implements the inverse.
+Local operations, storage and preprocessing independent of the table
+are free.
+
+A public source samples a path $s$ in a finite signal tree. The path,
+the table and the algorithm's private coins are mutually independent.
+At each node $u$ the source reveals the prefix up to $u$. The algorithm may then make at most
+$D_u$ serial queries, where $D_u$ is a nonnegative integer known at $u$.
+The signals along a path may be correlated. After the last query round
+the source discloses the full path, which specifies a relation
+$\R_s\subseteq X\times Y$. The algorithm outputs one address $x$ and
+wins if $(x,Y_x)\in\R_s$. A node with $D_u=0$ gives a signal without
+a query. We call a round positive if $D_u>0$. Let $r$ be the maximum
+number of positive rounds on a path and $r_+=\max(1,r)$. Write
+\[
+ p_s(x)=\E_y\ind_{\R_s}(x,y),\qquad p_s^*=\max_x p_s(x),
+\]
+where $y$ is uniform in $Y$. The best guess without any queries
+succeeds with probability $p_s^*$ on leaf $s$.
+
+Let $Q$ denote the supremum of the average success probability with
+unrestricted quantum memory. For $C$ the algorithm may keep an arbitrary
+classical transcript across rounds. Its next quantum circuit may depend
+on the transcript. Each round completes its measurements before the
+next signal arrives, including the final disclosure. For $L$ each round starts with fresh registers and
+uses a circuit chosen by the public prefix alone. It saves a list of
+true pairs $(x,Y_x)$. At the end it may select an address from the
+lists or guess an address. Thus $L\le C\le Q$. Each measurement
+branch contributes with its actual probability. We allow no postselection.
+
+\subsection{Prefix allocations}
+For an array $v$ on $X\times Y$, write $v_x=v(x,\cdot)$ and use
+\[
+ \norm{v}_{1,2}=\sum_x(\E_y|v_x(y)|^2)^{1/2},\quad
+ \norm{v}_{1,\infty}=\sum_x\max_y|v_x(y)|,\quad
+ \norm{v}_{2,\infty}^2=\sum_x\max_y|v_x(y)|^2.
+\]
+Assign an array $z_u$ to every prefix, starting at zero before the
+root. Write $u^-$ for the parent and $\Delta z_u=z_u-z_{u^-}$.
+Both programs require
+\begin{equation}\label{p3:eq:lin}
+ 0\le z_{u^-}\le z_u\le1,\qquad \norm{\Delta z_u}_{1,2}\le A_u.
+\end{equation}
+For serial table queries set $A_u=D_u$ and $B_u=D_u^2$.
+With $\alpha_u=\sqrt{z_u}$ entrywise, impose one of the following
+constraints at every node.
+\begin{align}
+ \norm{\Delta z_u}_{1,\infty}&\le B_u &&\text{for }V, \label{p3:eq:clas}\\
+ \norm{\Delta\alpha_u}_{2,\infty}^2&\le B_u &&\text{for }\Vc. \label{p3:eq:coh}
+\end{align}
+Let $z_s$ denote the last array on the path. Each program maximizes
+$\E_s \mathcal U_s(z)$, where we use the notation
+\begin{equation}\label{p3:eq:obj}
+ \mathcal U_s(z)=\min\left\{1,\ p_s^*+\sum_x\E_y\ind_{\R_s}(x,y)z_s(x,y)\right\}.
+\end{equation}
+A zero-depth round has $A_u=B_u=0$ and $\Delta z_u=0$ in both programs.
+The cap on $z$ prevents charging repeatedly for the same entry.
+For instance, if only one address can win and its density is $p$,
+the best success probability is $p$ for every budget. Without the cap,
+$r$ unit increments at this address would contribute $rp$.
+
+Both are second-order cone programs. Introduce a payoff variable for
+each leaf bounded above by the two arguments of the minimum. To charge
+at most $\xi_x$ for the squared root difference at an entry with old
+and new weights $a,b$, introduce $t$ satisfying
+\[
+ \norm{(b-a,t)}_2\le a+b,\qquad t\ge a+b-\xi_x .
+\]
+Eliminating $t$ gives $(\sqrt b-\sqrt a)^2\le \xi_x$. Use the same
+$\xi_x$ for all letters in the row and sum over rows. The remaining
+constraints use linear inequalities and Euclidean norms.
+
+\begin{theorem}[Value of memory]\label{p3:th:main}
+There is an absolute $c>0$ such that for every finite signal tree
+independent of the table and private coins, with serial table queries,
+\begin{align*}
+ cV&\le L\le C\le9048V,\\
+ \Vc/98&\le Q\le3\Vc,\qquad V\le\Vc\le r_+V .
+\end{align*}
+For either lower bound, each feasible allocation gives one algorithm
+whose success on every leaf $s$ is at least the stated factor times
+$\mathcal U_s(z)$. Conversely, each algorithm gives a single feasible allocation
+whose payoff on each leaf is at least the algorithm's success there
+divided by $9048$ for a classical transcript or $3$ for quantum memory.
+Success on a fixed leaf averages over the table and private randomness.
+\end{theorem}
+Consequently $Q/C=\Theta(\Vc/V)$ when $V>0$. The constants do not
+depend on how many signals the source sends.
+
+\begin{proof}[Comparison of the programs]
+For $a\le b$ in $[0,1]$, $(\sqrt b-\sqrt a)^2\le b-a$. This gives
+$V\le\Vc$. Conversely take the squared amplitude increments of a
+coherent allocation as the weight increments of a classical allocation.
+They satisfy both budgets and the entrywise cap. Cauchy--Schwarz
+on each path bounds their sum below by $z_s/r_+$. The same factor
+holds for the payoff after guessing and capping. This comparison
+applies to any common budgets $A_u,B_u$ that vanish on empty rounds.
+\end{proof}
+
+Section~\ref{p3:sec:upper} proves the upper bounds.
+Appendix~\ref{p3:serial} constructs the two-query updates that give
+the factor $1/98$. For the list bound, Section~\ref{p3:sec:rec}
+controls individual records and Section~\ref{p3:sec:lists} combines
+the lists across rounds.
+
+\subsection{Serial and parallel graph evaluation}\label{p3:sec:graph}
+A row can itself be a computation. Fix a finite directed acyclic graph
+with $m\ge1$ vertices and a unique sink $o$ reachable from every vertex.
+For each $x,v$ take a separate uniform random function $F_{x,v}$ from
+the tuple of parent alphabets to $\mathcal A_v$. All functions are
+independent. Define
+\[
+ a_{x,v}=F_{x,v}((a_{x,j})_{j\in{\rm pa}(v)}),\qquad
+ Y_x=a_{x,o},\qquad \mathcal A_o=Y .
+\]
+A source vertex takes the empty tuple. A query may specify any
+$(x,v,t)$, including tuples $t$ unrelated to the actual evaluation.
+Let $M$ be a common lower bound on the nonsink alphabet sizes, with
+$M=\infty$ for a single vertex. A single vertex gives the ordinary
+table model.
+
+Write $\mathcal F=(F_{x,v})_{x,v}$ for the full family of query tables,
+including values at unused tuples. We assume that the public path,
+$\mathcal F$ and the private coins are mutually independent. Free
+preprocessing has no access to $\mathcal F$ and is independent of it.
+Conditioning on the public path therefore preserves the product law
+of all function values.
+
+At prefix $u$ allow $D_u$ layers of at most $W_u\ge1$ simultaneous
+queries each, with arbitrary operations between layers. Widths and
+depths are integers. Partition the vertices into $b$ chains under
+reachability. Consecutive members of a chain need not share an edge.
+Set
+\begin{equation}\label{p3:eq:graph}
+ \kappa_u=\min(W_u,b),\qquad A_u=\frac{W_uD_u}{m},\qquad
+ B_u=\frac{W_u\kappa_uD_u^2}{m^2}.
+\end{equation}
+For the matching list bound assume a public topological schedule for
+one complete row at width $\kappa_u$ and depth $\tau_u$ satisfying
+\begin{equation}\label{p3:eq:sched}
+ \tau_u\le D_u,\qquad \tau_u\le4m/\kappa_u
+ \qquad (D_u>0).
+\end{equation}
+For example, a diamond with two middle vertices takes three layers at
+width two. Taking a whole chain as one part ($b=1$) gives
+$\kappa_u=1$ and $\tau_u=m$ at any width.
+
+\begin{theorem}[Graph budgets]\label{p3:th:graph}
+Suppose $M\ge m^2$. Assume mutual independence of the public path,
+$\mathcal F$ and the private coins, with free preprocessing independent
+of $\mathcal F$.
+For any reachability chain partition, \eqref{p3:eq:graph} gives
+$Q\le161\Vc\le161r_+V$. If $D_u\kappa_u\ge m$ at every positive
+round, then $C\le9048V$. Under \eqref{p3:eq:sched} we have
+$cV\le L\le C\le9048V$ for an absolute $c>0$. These bounds hold
+leaf by leaf in the sense of Theorem~\ref{p3:th:main}.
+\end{theorem}
+For serial queries the effective budgets are $D_u/m$ and $(D_u/m)^2$.
+Section~\ref{p3:sec:one} treats a single disclosure with serial budgets
+that may fall short of a full evaluation.
+
+
+\section{Upper bounds from conditional resampling}\label{p3:sec:upper}
+Fix a public path. We can sample the oracle independently of this
+choice. Draw all labels $a_{x,v}$ independently and uniformly, together
+with independent uniform background functions $\widetilde F_{x,v}$.
+Use $a_{x,v}$ at the actual parent tuple and $\widetilde F_{x,v}$
+elsewhere. In topological order, earlier functions and labels fix the
+designated tuple. All values of the new function are still independent
+uniform letters. This gives the joint law of the functions $F_{x,v}$.
+
+Let $\omega$ collect these random variables. For a vector-valued function
+$\psi(\omega)$ use $\norm{\psi}^2=\E_\omega\norm{\psi(\omega)}^2$ and
+$\norm{\psi}_{x,y}^2=\E[\norm{\psi(\omega)}^2\mid Y_x=y]$. We write
+the corresponding conditional inner product with the same subscript.
+For row $x$ let $E_v$ average the labels of $v$ and all its descendants
+in that row, fixing all other variables, including the background.
+Put
+\[
+ K_x=\frac1m\sum_v E_v .
+\]
+Each $E_v$ is an orthogonal projection. Their average is a positive
+self-adjoint contraction with a nonnegative probability kernel.
+Its output is independent of $Y_x$, since every averaged set contains
+$o$. Hence $\norm{K_x\psi}_{x,y}\le\norm{\psi}$. The operator $K_x$
+fixes constants and commutes with all table-independent gates.
+
+\begin{lemma}[Query bounds]\label{p3:lem:query}
+In a fixed address block of a parallel query $U$ with $w$ slots
+addressing row $x$,
+\begin{equation}\label{p3:eq:comm}
+ \norm{[U,K_x]\psi}_{x,y}\le
+ \left(\frac{4\min(w,b)}m+8\sqrt{w/M}\right)\norm{\psi}.
+\end{equation}
+For $M\ge m^2$, a single slot $U_j$ with row projection $\Pi_x$ and
+a whole round $U$ satisfy, respectively,
+\begin{align}
+ \norm{[U_j,K_x]\psi}_{x,y}&\le(12/m)\norm{\Pi_x\psi},\label{p3:eq:slot}\\
+ \sum_x\max_y\norm{[U,K_x]\psi}_{x,y}^2&\le160 B_u\norm{\psi}^2.
+ \label{p3:eq:round}
+\end{align}
+\end{lemma}
+Appendix~\ref{p3:app:kernel} proves the lemma. For an ordinary serial
+table $K_x$ averages one row. Each term in the commutator on that
+row has conditional norm at most $\norm{\Pi_x\psi}$, since $K_x$
+removes the letter and the query preserves norms pointwise.
+Thus the slot constant in \eqref{p3:eq:slot} is $2$ in this case.
+Summing squares over rows gives at most $4\norm\psi^2$ per query.
+Expanding the round commutator and applying the triangle inequality
+over $D_u$ queries gives \eqref{p3:eq:round} with $4$ in place of $160$.
+
+We will also use the single-slot bound
+\begin{equation}\label{p3:eq:loss}
+ \left|\norm{K_x\psi}^2-\norm{K_x U_j\psi}^2\right|
+ \le(24/m)\norm{\Pi_x\psi}^2.
+\end{equation}
+Expand $[U_j,K_x^2]=[U_j,K_x]K_x+K_x[U_j,K_x]$ and use
+\eqref{p3:eq:slot} in the unconditional norm. The commutator is supported
+on $\Pi_x$ on both sides because queries preserve addresses.
+
+\subsection{Keeping the quantum state}
+Purify all measurements along the fixed path. For the graph bound
+put $\sigma=12/m$ and $\Lambda=160$. With the current state $\psi$ define
+\[
+ g_x(y)=\norm{(I-K_x)\psi}_{x,y}^2.
+\]
+The array $g$ starts at zero and stays at most $4$, since $\psi$ has norm one
+on every table and $\norm{K_x\psi}_{x,y}\le1$. For the values $g,g'$ before and after a round,
+the reverse triangle inequality and \eqref{p3:eq:round} give
+\[
+ \sum_x\max_y(\sqrt{g'_x(y)}-\sqrt{g_x(y)})_+^2\le\Lambda B_u .
+\]
+For the linear budget expose one slot at a time. Only the $\Pi_x$
+component changes the squared norm for row $x$. Compare
+$(I-K_x)U_j\Pi_x\psi$ with $U_j(I-K_x)\Pi_x\psi$.
+Their difference has conditional norm at most $\sigma\norm{\Pi_x\psi}$.
+Each conditional norm has root mean square over $y$ at most
+$\norm{\Pi_x\psi}$ because $\norm{I-K_x}\le1$. Factoring the difference
+of squares bounds the $L^2_y$ norm of the change in $g_x$ by
+$2\sigma\norm{\Pi_x\psi}^2$. The row projections sum to at most
+the identity for each slot. Summing over all slots gives
+$\norm{g'-g}_{1,2}\le 24A_u$ for graphs.
+
+\paragraph{Serial tables.}
+Here we can take $\Lambda=2$. In the character basis of the answer
+register let $f$ be the part of the prequery state at address $x$
+with nontrivial character. On the complementary blocks the query
+$U$ commutes with $K_x$. On the nontrivial block at $x$,
+$K_x U K_x=K_x U^\dagger K_x=0$ by character orthogonality. Put
+\[
+ A=K_x f,\qquad B=K_x U f,\qquad h=f-A-U^\dagger B .
+\]
+The three summands of $f$ are orthogonal in the full table space,
+and $K_xh=K_xUh=0$. Write $a=\|A\|^2$, $b=\|B\|^2$ and $w=\|f\|^2$.
+At every letter $y$ the first two summands have conditional norms
+$\sqrt a,\sqrt b$. Undo $U$ on the postquery residual. On this
+block we compare $h+A$ with $h+U^\dagger B$, so for a single query
+\begin{align*}
+ |\sqrt{g'_x(y)}-\sqrt{g_x(y)}|&\le\sqrt a+\sqrt b\le\sqrt{2w},\\
+ g'_x(y)-g_x(y)&=a-b+2\Rea\ip{h}{A-U^\dagger B}_{x,y}.
+\end{align*}
+The last inner product averages to zero over $y$. For $t=a+b$,
+\[
+ \|g'_x-g_x\|_2^2\le(a-b)^2+4(w-t)(\sqrt a+\sqrt b)^2
+ \le w^2+8(w-t)t\le3w^2 .
+\]
+The weights $w$ sum to at most one over addresses. The triangle
+inequality over $D_u$ queries gives a bound $2D_u^2$ on the squared
+amplitude cost and $\sqrt3D_u$ on the linear cost.
+
+\paragraph{A single allocation.}
+
+Take $z_u$ to be the entrywise maximum of $g$ over round endpoints
+through $u$, divided by $\Lambda$ and capped at one. Each increase of this maximum
+before scaling is at most $(g'-g)_+$. The running maximum of $\sqrt g$
+likewise increases by at most $(\sqrt{g'}-\sqrt g)_+$.
+Capping can only decrease either increment, so the two estimates
+prove feasibility for $\Vc$.
+Query-free gates after the final signal commute with $K_x$ and leave
+$g$ unchanged.
+All quantities up to $u$ depend on the public path only through $u$.
+
+For the final output projections $P_x$ put $d_x=\norm{P_x\psi}^2$.
+Since $P_x$ commutes with $K_x$, we have
+$\norm{P_x K_x\psi}_{x,y}\le\sqrt{d_x}$. The other component has
+conditional norm at most $\sqrt{g_x(y)}$. On uncapped entries
+Cauchy--Schwarz gives
+\[
+ \Pr[{\rm out}=x\mid Y_x=y,s]
+ \le\big(\sqrt{d_x}+\sqrt{\Lambda}\sqrt{z_s(x,y)}\big)^2
+ \le(1+\Lambda)(d_x+z_s(x,y)).
+\]
+On capped entries the last bound follows from probability at most
+one. Multiply by the acceptance indicator and average over the letter.
+Summing over rows uses $\sum_x p_s(x)d_x\le p_s^*$. Since success
+is at most one, the bound on leaf $s$ is $(1+\Lambda)\mathcal U_s(z)$.
+Averaging yields $Q\le3\Vc$ for serial tables and $Q\le161\Vc$ for graphs.
+
+\subsection{Sharpness for one disclosure}
+
+\begin{proposition}[Extremal ratios for serial tables]\label{p3:ratios}
+Over the instances of Theorem~\ref{p3:th:main} with $\Vc>0$,
+\[
+ \sup Q/\Vc=3,\qquad 1/98\le c_*:=\inf Q/\Vc\le1/2 .
+\]
+The supremum is unchanged if all queries precede a single disclosure.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{p3:th:main} gives the universal inequalities, with the
+lower construction in Appendix~\ref{p3:serial}. On one binary row with
+one query, accept zero. Success equals $1/2$ and weight one at zero
+gives $\Vc=1$. More generally, with $n$ rows, $n+1$ letters and $n$
+queries, accept zero everywhere. Unit weights at zero cost
+$n$ and $n/\sqrt{n+1}$ in the maximum and linear constraints.
+The payoff is one. Reading every row attains the probability of
+existence, $1-(n/(n+1))^n$.
+
+For the upper factor take an integer $q\ge5$, $N=q^4$, $K=2q^2$
+and $p=N^{-2}$. After one round of $q$ queries to a table over $\Z_{N^2}$, reveal
+a uniform $K$-subset $S$ of addresses and accept zeros in $S$.
+Before disclosure the sum of the weights at zero is at most $q^2$.
+Equal weights $q^2/N$ there and zero elsewhere cost $q^2\sqrt p\le q$
+in the linear constraint. Thus $\Vc=p(1+Kq^2/N)=3p$.
+
+Start in the uniform address state $\ket u$. In two queries compute
+the letter, prepare $(\ket0-\ket{Y_i})/\sqrt2$ at each nonzero row
+and $\ket0$ at each zero row, then erase the temporary letter.
+Repeat the following operation $q-4$ times. Negate the response and
+query once to map $r$ to $Y_i-r$. On response zero reflect addresses
+by $2\ket u\bra u-I$. Apply a global minus sign. Undo the initial
+preparation in two queries.
+
+Suppose precisely one zero occurs, at $i\in S$. In units of
+$1/\sqrt N$, let $A,B$ be the amplitudes at a nonzero row on responses
+$0,Y_j$, and $Z$ the zero row amplitude. Initially these are
+$(1/\sqrt2,-1/\sqrt2,1)$. With $h=1/N$, the mean after the swap on
+response zero is $(1-h)B+hZ$. Reflection gives
+\[
+ (A',B',Z')=\big(-(1-2h)B-2hZ,-A,-2(1-h)B+(1-2h)Z\big).
+\]
+After inverse preparation the zero response amplitudes are
+$a=(A-B)/\sqrt2$ and $Z$. On that response exchange $\ket u$ with
+the uniform state $\ket{u_S}$ on $S$, fixing their common orthogonal
+complement. Since $\ket i-\ket{u_S}/\sqrt K$ lies in that complement,
+the new amplitude at $i$ times $\sqrt K$ is
+\[
+ L=(1-h)a+hZ+\sqrt{K/N}(1-1/K)(Z-a).
+\]
+This event has probability $Kp(1-p)^{N-1}$, so measuring the address
+gives $Q/\Vc\ge(1-p)^{N-1}L^2/3\ge(1-1/N)L^2/3$.
+
+At $h=0$ the recurrence fixes $A,B$ and gives $Z_j=1+\sqrt2 j$.
+One step at $h=1/N$ on this comparison vector changes each output
+by $O(h(j+1))$ relative to the step at zero. The actual step preserves
+$(1-h)(A^2+B^2)+hZ^2$ by the swap and reflection. Summing the errors
+in the associated norm gives $O(hq^2)$, hence errors $O(q^{-2})$ in
+$A,B$ and $O(1)$ in $Z$. Thus $a\to1$ and $Z/q\to\sqrt2$.
+The two contributions to $L$ tend to one and two, so the ratio tends
+to three.
+\end{proof}
+
+\subsection{Keeping a classical transcript}
+Let $h$ be the entire private transcript so far, including any classical
+data the algorithm has forgotten. For each $\omega$ put
+$w_h=\sqrt{\Pr[h\mid\omega]}$. Thus $\sum_h w_h^2=1$ pointwise.
+The new round starts in a clean state determined by $h$ and the
+public prefix. Write $\psi_h$ for its purified final state and $a_i$
+for the pointwise norm of the component with outcome $i$. Then
+$w_{hi}=w_h a_i$ and $\sum_i a_i^2=1$. Complete zero-probability
+histories arbitrarily. Include the final output in the transcript,
+using a zero-query round if needed.
+
+For each row define the potential
+\begin{equation}\label{p3:eq:potential}
+ \chi(p,q)=\frac{(p-q)^2}{p+q},\qquad
+ G_x(y)=\E\left[\sum_h\chi\big(w_h^2,(K_xw_h)^2\big)\ \middle|\ Y_x=y\right],
+\end{equation}
+where $\chi(0,0)=0$. Initially $G_x=0$. Averaging the square roots
+makes each comparison term independent of the sink letter. A
+measurement can decrease the total mass $\sum_h(K_xw_h)^2$.
+
+Fix $h,x,\omega$ and abbreviate $K=K_x$, $w=w_h$, $v=Kw$,
+$v_i=K(wa_i)$, $p=w^2$, $q=v^2$. In the next lemma all norms are
+pointwise algorithm-space norms. Put
+\begin{align*}
+ \lambda&=v^2-\sum_i v_i^2,&
+ J&=v^2-\norm{K(w\psi_h)}^2,\\
+ d&=\sum_i(va_i-v_i)^2,& Z&=v\psi_h-K(w\psi_h),\\
+ \Delta&=\sum_i\chi(pa_i^2,v_i^2)-\chi(p,q).
+\end{align*}
+
+\begin{lemma}[One measurement]\label{p3:lem:trans}
+We have $0\le\lambda\le J$ and
+\begin{equation}\label{p3:eq:cross}
+ d\le\norm Z^2+J=2v\Rea\ip{\psi_h}{Z}.
+\end{equation}
+With a zero quotient interpreted as zero,
+\begin{equation}\label{p3:eq:recur}
+ \Delta\le16\frac{p}{p+q}d+3\lambda
+ \le\min\left\{16w\Rea\ip{\psi_h}{Z}+3J,\ 16\norm Z^2+19J\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The triangle inequality for the probability kernel gives
+$\norm{(v_i)_i}_2\le v$ and $\norm{(K(w\psi_h))_i}\le v_i$.
+These prove the mass bounds and, on expanding $d$, \eqref{p3:eq:cross}.
+Extend the vector $(v_i)_i$ radially to length $v$, using any
+nonnegative direction if it vanishes. Write the result as
+$v(\sqrt{Q_i})_i$ and set $P_i=a_i^2$. The extension has length
+$v-\norm{(v_i)_i}_2\le\sqrt d$. Thus
+$q\sum_i(\sqrt{P_i}-\sqrt{Q_i})^2\le4d$.
+The squares of the components increase by a total of $\lambda$.
+Since $\chi(p,q)=p+q-4pq/(p+q)$ is $3$-Lipschitz in $q$, the
+extension costs at most $3\lambda$.
+
+For $pq>0$, expansion and $\sum P_i=\sum Q_i=1$ give
+\begin{align*}
+ \sum_i\chi(pP_i,qQ_i)-\chi(p,q)
+ &=\frac{4p^2q^2}{(p+q)^2}
+   \sum_i\frac{(P_i-Q_i)^2}{pP_i+qQ_i}\\
+ &\le\frac{4pq}{p+q}\sum_i(\sqrt{P_i}-\sqrt{Q_i})^2,
+\end{align*}
+where $(\sqrt{P_i}+\sqrt{Q_i})^2\le(pP_i+qQ_i)(1/p+1/q)$.
+If $p=0$ then $\Delta=-\lambda$, and if $q=0$ then $\Delta=0$.
+The first bound in \eqref{p3:eq:recur} follows. For the other two use
+\eqref{p3:eq:cross} and $2vp/(p+q)\le w$.
+\end{proof}
+
+\paragraph{Charging the loss.}
+Set $e_u=(G'-G)_+$ entrywise. Put all histories in orthogonal registers
+and write $\xi=\bigoplus_h w_h\ket{{\rm init}_h}$,
+$U\xi=\bigoplus_h w_h\psi_h$ for the controlled round. Then
+$\norm{\xi}=1$ and $\bigoplus_h Z_{x,h}=[U,K_x]\xi$. Since $J_{x,h}$
+is independent of $Y_x$, we may use its unconditional mean for every
+letter. Telescoping \eqref{p3:eq:loss} over slots gives
+\[
+ \sum_{x,h}\E J_{x,h}=\sum_x
+ \left(\norm{K_x\xi}^2-\norm{K_xU\xi}^2\right)\le24 A_u .
+\]
+The second expression in the minimum in \eqref{p3:eq:recur}, together
+with \eqref{p3:eq:round}, gives
+$\norm{e_u}_{1,\infty}\le2560 B_u+456 A_u$.
+
+For the first expression the cross term after averaging and summing
+over histories is $16\Rea\ip{U\xi}{[U,K_x]\xi}_{x,y}$.
+Expand the commutator over slots. All gates after slot $j$ cancel
+in its conditional inner product. If $\xi_j$ is the input to that
+slot, \eqref{p3:eq:slot} bounds the absolute value of the term before
+the factor $16$ by
+\[
+ (12/m)\norm{\Pi_x\xi_j}_{x,y}\norm{\Pi_x\xi_j}.
+\]
+Its root mean square over $y$ is at most $(12/m)\norm{\Pi_x\xi_j}^2$.
+Consequently $\norm{e_u}_{1,2}\le(16\cdot12+3\cdot24)A_u=264 A_u$.
+Keeping $h$ in a register lets us average over the original product
+law in these bounds. Conditioning the table on a private transcript
+could correlate different rows.
+
+\paragraph{Reading the output.}
+When $A_u\le B_u$ take $z_u=\min(1,z_{u^-}+e_u/3016)$ entrywise.
+This satisfies \eqref{p3:eq:lin} and \eqref{p3:eq:clas}. On the final
+transcripts use $p\le2q+3\chi(p,q)$, which follows by multiplication
+by $p+q$. Set
+$d_x=\sum_{h:\,{\rm out}(h)=x}\E(K_xw_h)^2$. Contractivity gives
+$\sum_xd_x\le1$. The conditional output probability is at most
+$2d_x+3G_x(y)$ and also at most one. Since $G_x(y)\le\sum_{u\in s}
+e_u(x,y)$, both capped and uncapped entries satisfy
+\[
+ \Pr[{\rm out}=x\mid Y_x=y,s]\le2d_x+9048z_s(x,y).
+\]
+Summing against the relation and capping gives the factor $9048$.
+The allocation $z_u$ depends only on $u$, although later queries may
+depend on the private transcript. The condition $A_u\le B_u$ holds
+in every positive round with $D_u\kappa_u\ge m$. Under \eqref{p3:eq:sched}
+the schedule performs $m$ vertex evaluations, so $D_u\kappa_u\ge m$.
+
+
+\section{Coherent preparation of lists}\label{p3:sec:rec}
+We construct the records for Lemma~\ref{p3:lem:list} using serial
+queries to an ordinary table. Fix a feasible
+$z$ for $\Vc$. To build up $\alpha=\sqrt z$ we keep a register per
+address. We first describe a single update and its effect on each
+register. We then schedule these updates under the actual query limits.
+
+\subsection{Dividing the allocation into updates}
+Divide the increment of $\alpha$ in a positive round into $D_u$ equal
+parts, one per query slot, and interpolate $z$ by squaring. Each slot
+satisfies
+\[
+ \norm{\Delta\alpha}_{2,\infty}\le1,\qquad
+ \norm{\Delta z}_{1,2}\le2 .
+\]
+The increase of $z$ at one entry is at most
+$2\alpha_u(\alpha_u-\alpha_{u^-})/D_u\le2(z_u-z_{u^-})/D_u$.
+
+Number slots consecutively along a path. Group them into blocks of
+$\ell=32$ slots with a possibly shorter first block, padded on the left
+with zeros. Section~\ref{p3:sec:deadline} chooses a random offset
+when the stopping time is unknown. In Lemma~\ref{p3:lem:list} the
+deadline is known, so we align the last block with it.
+At the end of a block define
+\[
+ a=\alpha_{\rm end}/\ell,\qquad
+ \beta=(\alpha_{\rm end}-\alpha_{\rm start})/\ell .
+\]
+The cumulative amplitude and its increment satisfy $0\le \beta\le a\le1$,
+and $a$ is the sum of all increments $\beta$ to date. The triangle
+inequality and $a\beta\le(z_{\rm end}-z_{\rm start})/\ell^2$ give
+\begin{equation}\label{p3:eq:inputs}
+ \sum_i\max_y \beta(i,y)^2\le1,\qquad
+ \sum_i\norm{a(i,\cdot)\beta(i,\cdot)}_2\le 2/\ell\le1 .
+\end{equation}
+Here $i$ indexes rows and $\norm{\cdot}_2$ for a row uses the uniform
+letter measure.
+
+\subsection{Ordering the records}
+Write $a_i=a(i,Y_i)$ and use the same convention for
+$\beta_i,w_i,h_i$. Compute from the public arrays
+\[
+ \pi_i=\max_y \beta(i,y)^2+\norm{a(i,\cdot)\beta(i,\cdot)}_2,\qquad
+ w(i,y)=\frac{\beta(i,y)^2}{\pi_i},\qquad
+ h(i,y)=\frac{a(i,y)\beta(i,y)}{\pi_i},
+\]
+with zero ratios for $\pi_i=0$. Order all pairs $(i,y)$ by increasing
+$h$, with fixed public tie breaking. Then $w\le1$, $\sum_i\pi_i\le2$,
+and
+\begin{equation}\label{p3:eq:order1}
+ \sum_i\E_y w(i,y)a(i,y)^2=\sum_i\pi_i\E_y h(i,y)^2
+ =\sum_{i:\pi_i>0}\frac{\norm{a(i,\cdot)\beta(i,\cdot)}_2^2}{\pi_i}\le1 .
+\end{equation}
+On a fixed table $j>i$ compares the two true records in
+the current order. Fix the address $i$ and letter $Y_i=y$ and write
+$\E_i$ for this conditional expectation. We will use
+\begin{equation}\label{p3:eq:order2}
+ w_i a_i\,\E_i\sum_{j>i} \beta_j a_j\le \beta_i .
+\end{equation}
+Here $w_i a_i=\beta_i h_i$, and $h_i \beta_j a_j\le\pi_j h_j^2$ for
+$j>i$. We can now sum the latter bound over \emph{all} $j\ne i$
+and use \eqref{p3:eq:order1} by independence. This removes the random
+order restriction before taking the expectation.
+
+\subsection{Adding and removing records}
+For a fixed table the true records span the subspace in which register
+$i$ holds either a blank or $Y_i$. Identify these states with bits
+$0,1$ and a basis string with its occupied set $S$. Define
+\[
+ R_i=\ket1\bra0_i,\quad P_i=\ket1\bra1_i,\quad
+ X_i=R_i+R_i^\dagger,\qquad
+ d_i=\left(I+\sum_{j<i}w_jP_j\right)^{-1}.
+\]
+The notation for the outer products refers to register $i$ alone.
+Our update uses
+\begin{equation}\label{p3:eq:T}
+ T=\sum_i \beta_iR_i d_i,\qquad G=T-T^\dagger .
+\end{equation}
+The factors $d_i$ bound the total cost of removing a record from any
+number of occupied registers. For stored weights $v_1,\ldots,v_k$ in order,
+put $s_j=\sum_{t<j}v_t$. Since $0\le v_j\le1$,
+\begin{equation}\label{p3:eq:remove}
+ \sum_j\frac{v_j}{(1+s_j)^2}\le
+ 2\sum_j\left(\frac1{1+s_j}-\frac1{1+s_j+v_j}\right)\le2 .
+\end{equation}
+
+We construct two isometries into a common space with basis
+$\ket{S,i,y}$ and separate, mutually orthogonal failure spaces. For
+this construction $S$ includes the actual stored letters, which can
+be arbitrary on the full input space.
+\begin{itemize}
+\item $V_1$ keeps $S$, selects $i$ with amplitude $\sqrt{\pi_i/2}$
+and queries $Y_i$. If $i$ is empty it writes $\ket{S,i,Y_i}$.
+An occupied address and the padding branch go to failure space with
+their source information intact.
+\item $V_2$ selects a stored record $(i,y)$ with amplitude
+$\sqrt{w(i,y)/2}\,d_i(S)$, removes it and writes the remaining
+configuration together with $i,y$. It computes the order and prefix
+sum from stored letters alone. By \eqref{p3:eq:remove} it can send
+the remaining amplitude to failure space while preserving the input.
+\end{itemize}
+The output of a successful removal determines its entire input. Both
+maps therefore extend to unitaries with finite workspace. They use
+one query and zero queries respectively. In their overlap, adding a
+record leaves its own prefix sum unchanged and
+$\sqrt{\pi_i w_i}=\beta_i$. Thus $V_2^\dagger V_1=T/2$ on true records.
+The overlap adds only true letters, and its adjoint removes only true
+letters. Both preserve the true subspace. In particular
+$\norm T\le2$ and $\norm G\le4$.
+
+Set $\gamma=2^{-9}=1/512$ and let $\Pi$ project onto clean auxiliary
+registers. A unitary $W$ prepares, on this subspace, the isometry
+$(\ket0 V_1+\ket1 V_2)/\sqrt2$ with amplitude $\sqrt{4\gamma}$.
+The remaining amplitude keeps the input under a separate flag with
+selection bit zero. With $J$ the Pauli $Y$ on the selection bit,
+$U=W^\dagger J W$ is a Hermitian unitary with compression
+\begin{equation}\label{p3:eq:compression}
+ H_0=\Pi U\Pi\big|_\Pi
+ =4\gamma\,\frac{\ii(V_2^\dagger V_1-V_1^\dagger V_2)}2
+ =\ii\gamma G,\qquad \norm{H_0}\le4\gamma
+\end{equation}
+on the true subspace. Both $U$ and
+$(I-\ii U)/\sqrt2=W^\dagger(I-\ii J)W/\sqrt2$ cost two queries.
+
+\subsection{Returning to clean registers}
+Apply $(I-\ii U)/\sqrt2$ and measure $\Pi$. On failure apply $U$ and
+measure $\Pi$ repeatedly until success. The unnormalized maps for
+the first return are
+\begin{equation}\label{p3:eq:kraus}
+ K_*=(I+\gamma G)/\sqrt2,\qquad
+ K_j=-\frac{\ii}{\sqrt2}(-H_0)^j(I-H_0^2)\quad(j\ge0).
+\end{equation}
+They take respectively $1$ and $j+2$ operations of two queries each.
+In the decomposition $\Pi\oplus\Pi^\perp$ write
+$U=\left(\begin{smallmatrix}H_0&B^\dagger\\ B&D\end{smallmatrix}\right)$,
+using the full clean compression before restricting to true records.
+Then $DB=-BH_0$ and $B^\dagger B=I-H_0^2$. The first unsuccessful
+component is $-\ii B/\sqrt2$, and the return uses $B^\dagger D^jB$.
+Thus every return maps true records back into their subspace.
+
+Let $\nu$ count the two-query operations. Conditional on any table
+and any past history, the amplitude still outside after $j+1$
+operations has norm at most $(4\gamma)^j/\sqrt2$. Return occurs
+with probability one and
+\begin{equation}\label{p3:eq:mgf}
+ \Pr(\nu=j+2)\le(4\gamma)^{2j}/2,\qquad
+ \E 2^\nu\le2+\frac2{1-2(4\gamma)^2}=\frac{32766}{8191}<5 .
+\end{equation}
+For analysis put the return histories in orthogonal summands and
+write $\cW=(K_*,K_0,K_1,\ldots)^{\mathsf T}$ for the resulting
+isometry. Later updates act identically on all old histories.
+Only the analysis uses unbounded return times.
+
+\begin{lemma}[Growth of a record]\label{p3:lem:drift}
+Fix a public path independent of the table. Start with empty registers
+and run any sequence of complete updates specified by this path,
+with $a$ cumulative, $0\le \beta\le a\le1$ and both sums in
+\eqref{p3:eq:inputs} at most one. For the resulting state $\psi$,
+including its return histories, on each table
+\begin{equation}\label{p3:eq:occ}
+ \norm{P_i\psi}\le4\gamma a_i,\qquad
+ \norm{P_iP_j\psi}\le16\gamma^2 a_i a_j\quad(i\ne j).
+\end{equation}
+For each fixed $Y_i=y$ the expected increase of $\langle X_i\rangle$
+in an update is at least $\gamma \beta_i/2$. In particular
+$\E_i\ip{\psi}{X_i\psi}\ge\gamma a_i/2$.
+\end{lemma}
+Appendix~\ref{p3:app:drift} proves the lemma. The observable $X_i$
+compares a blank with the true letter in the same register throughout
+the computation. We use its expectation to bound the probability of
+reading that letter at the deadline.
+
+\subsection{Stopping at an unknown leaf}\label{p3:sec:deadline}
+Choose a uniform residue modulo $\ell$ at the start. End blocks at
+positive slot numbers with that residue. Enqueue each update at its
+block end and start serving it no earlier than the next slot. Serve
+in order, one query per slot. A two-query operation can straddle a
+disclosure. Its second query still uses the parameters of its own
+block. Thus the algorithm obeys the budget at every node without
+knowing the length of the path.
+
+Fix a leaf with $t>0$ slots. With probability $1/\ell$ the last slot
+ends a block. We count success of the record strategy only on this
+event. Ignore the just-completed block and measure the records if
+all earlier updates have returned. Otherwise abandon this branch,
+with any legal output. The blocks to be served cover the first
+$(t-\ell)_+$ slots. For their release times $r_j$ and completion
+times $F_j$ in an ideal continuation, $F_0=0$ and
+$F_j=\max(F_{j-1},r_j)+2\nu_j$. If there are $k_0>0$ such blocks,
+$t=r_{k_0}+\ell$, whence
+\[
+ F_{k_0}-t=\max_{1\le k\le k_0}
+ \left(2\sum_{j=k_0-k+1}^{k_0}\nu_j-k\ell\right).
+\]
+Iterating \eqref{p3:eq:mgf} conditionally and summing over these suffixes
+bounds the probability of unfinished work for each table by
+\begin{equation}\label{p3:eq:dead}
+ \sum_{k\ge1}(5\,2^{-\ell/2})^k=5/65531<1/1024=:\delta .
+\end{equation}
+
+Write $\psi=\psi_{\rm good}\oplus\psi_{\rm bad}$ in the ideal
+continuation, according to completion by the deadline. The completed
+histories have exactly their actual unnormalized states. Both history
+projections commute with the record operators. For
+$a=\alpha_{(t-\ell)_+}/\ell$, the inequality
+$|\ip{\xi}{X_i\xi}|\le2\norm{\xi}\norm{P_i\xi}$ and \eqref{p3:eq:occ}
+give, table by table,
+\[
+ |\ip{\psi_{\rm bad}}{X_i\psi_{\rm bad}}|
+ \le8\sqrt\delta\,\gamma a_i\le\gamma a_i/4 .
+\]
+Subtracting this from Lemma~\ref{p3:lem:drift} leaves conditional mean
+at least $\gamma a_i/4$ on the good histories. Applying the same
+inequality and Cauchy--Schwarz yields
+\begin{equation}\label{p3:eq:kept}
+ \E_i\norm{P_i\psi_{\rm good}}^2\ge\gamma^2 a_i^2/64 .
+\end{equation}
+The upper bounds \eqref{p3:eq:occ} still hold for $\psi_{\rm good}$.
+
+The inclusion estimate \eqref{p3:eq:kept} and the joint bounds
+in \eqref{p3:eq:occ} will control the lists in the next section.
+For the coherent lower bound we retain the extracted address
+if the final signal arrives between the two queries of an update. Appendix~\ref{p3:serial} gives the
+rotation and the readout after either query.
+
+\section{Classical lists on the same table}\label{p3:sec:lists}
+The preceding algorithm gives a list construction by reserving time
+at the end of a round for pending updates. We need both an average
+lower bound for each letter and upper bounds that hold on a fixed
+table. The latter let us combine rounds that use the same oracle.
+
+\begin{lemma}[One list]\label{p3:lem:list}
+Let $q\ge1$ be an integer and $0\le t\le1$ an array with
+$\norm t_{1,2}\le q$ and $\norm t_{1,\infty}\le q^2$.
+Using at most $q$ serial table queries one can save a list of true
+records with inclusion indicators $I_i$ such that, for absolute
+$c_0,c_1>0$,
+\begin{align*}
+ \E[I_i\mid Y_i=y]&\ge c_0 t(i,y),\\
+ \E[I_i\mid H]&\le c_1 t(i,Y_i),&
+ \E[I_i I_j\mid H]&\le c_1 t(i,Y_i)t(j,Y_j)\quad(i\ne j).
+\end{align*}
+\end{lemma}
+\begin{proof}
+For $q<64$ sample row $i$ with probability $\max_y t(i,y)/q^2$,
+leaving any remaining mass idle. After reading its letter, retain
+the pair with probability $t(i,Y_i)/\max_y t(i,y)$ on positive rows.
+The inclusion probability is $t(i,Y_i)/q^2$ and no two rows occur.
+
+For $q\ge64$ use $q-\ell$ slots for the single allocation $t/4$,
+then $\ell$ slots with zero increment. The first allocation is feasible
+because $q-\ell\ge q/2$. Choose the block residue equal to $q$ modulo
+$\ell$ and run the record construction. The final ignored block now
+has zero increment. The proof of \eqref{p3:eq:dead} holds for this fixed
+alignment. Measure all completed records, returning the empty list
+if late. Equations~\eqref{p3:eq:kept} and \eqref{p3:eq:occ} apply with
+$a_i^2=t(i,Y_i)/(4\ell^2)$. We may take
+$c_0=\gamma^2/(256\ell^2)=2^{-36}$ and $c_1=1$ in both cases.
+The circuit uses only $t$ and $q$, so one list serves every leaf
+below the prefix.
+\end{proof}
+
+\paragraph{Fitting the graph budget.}
+In a positive round suppress $u$ and put $f=\Delta z_u$ for a
+classical allocation. Use $n_{\rm copy}=\lfloor W/\kappa\rfloor$ simultaneous
+copies, each of width $\kappa$ and with array $t=f/n_{\rm copy}$. Set
+$a=D\kappa/m$. Since $\tau\ge m/\kappa$ and \eqref{p3:eq:sched} holds,
+\[
+ a\ge1,\qquad a/4\le D/\tau\le a,\qquad
+ \norm t_{1,2}\le2a,\qquad \norm t_{1,\infty}\le2a^2 .
+\]
+When $D/\tau\ge4$, a copy can make $q=\lfloor D/(2\tau)\rfloor
+\ge a/16$ clean row queries by computing all labels, adding the sink
+letter and reversing the computation. Use Lemma~\ref{p3:lem:list}
+with $t/512$, since $2a/512\le q$ and $2a^2/512\le q^2$.
+When $D/\tau<4$ we have
+$a<16$. Sample as in the small case of that lemma with denominator
+$2a^2$ and read the selected row by a forward schedule of depth
+$\tau$. Both cases give the lemma's bounds for $t$ up to absolute
+constants. For a plain serial table we can use the lemma directly.
+
+\paragraph{Combining the lists.}
+Fix the leaf and let $k$ range over all copies in all rounds. Then
+$\sum_k t_k=z_s\le1$. Different copies use independent randomness
+and fresh registers. On a graph the clean query erases the internal
+labels, and the short forward evaluation retains a pair according
+to its sink letter alone. Thus conditional on $H$ the lists are
+independent in both models.
+Let $Z$ count accepted pairs with multiplicity over the lists, and put
+$\mu=\sum_i\E_y\ind_{\R_s}(i,y)z_s(i,y)$. The lower inclusion bound
+gives $\E Z\ge c_0\mu$ with an adjusted absolute constant.
+For different rows, the joint upper bound within one list and
+conditional independence between lists give, for any $k,k'$,
+\[
+ \E[I_{k,i}I_{k',j}\mid H]
+ \le O(1)t_k(i,Y_i)t_{k'}(j,Y_j)\qquad(i\ne j).
+\]
+Their contribution to $\E Z^2$ is $O(\mu^2)$ by row independence.
+For one row the diagonal terms cost $O(\mu)$. Cross terms for that
+row in different lists are bounded in total by a constant times
+$\sum_i\E_y\ind_{\R_s}(i,y)z_s(i,y)^2\le\mu$.
+Thus $\Pr(Z>0)=\Omega(\min(1,\mu))$ by the second moment inequality.
+Mixing with a best guess proves $L\ge cV$. Together with the operator
+estimates in Appendices~\ref{p3:app:kernel} and~\ref{p3:app:drift}
+and the coherent construction in Appendix~\ref{p3:serial}, this
+proves Theorems~\ref{p3:th:main} and~\ref{p3:th:graph}.
+
+\section{Budget conversion for a single disclosure}\label{p3:sec:one}
+Suppose one round precedes the disclosure of $s$ and one follows it.
+In the second round the relation is known. With subscripts $0,s$
+for the budgets, define
+\begin{align*}
+ \Phi&=\max_{\substack{0\le f\le1,\ \norm f_{1,2}\le A_0\\
+                       \norm f_{1,\infty}\le B_0}}
+ \E_s\min\left\{1,\sum_x\E_y f(x,y)\ind_{\R_s}(x,y)\right\},\\
+ k_s&=\min\{N,\max(1,\lfloor B_s\rfloor)\},\qquad
+ \Psi=\E_s\min\left\{1,\sum_{j=1}^{k_s}p_{s,(j)}\right\},
+\end{align*}
+where the densities are sorted in decreasing order.
+
+\begin{corollary}[Two budgets]\label{p3:cor:two}
+Assume $M\ge m^2$ and the independence and preprocessing hypotheses
+of Theorem~\ref{p3:th:graph} for the full family $\mathcal F$.
+Under \eqref{p3:eq:sched},
+$Q=\Theta(C)=\Theta(L)=\Theta(\Phi+\Psi)$.
+For a serial graph the formula holds for all nonnegative integer
+budgets $P,T_s$, with $A_0=P/m$, $B_0=(P/m)^2$ and
+$A_s=T_s/m$, $B_s=(T_s/m)^2$.
+\end{corollary}
+\begin{proof}
+There are at most two positive rounds, so the coherent upper bound
+is $O(V)$ without a schedule. On each leaf the second contribution
+is bounded by the scalar product of the row densities with weights
+at most one summing to at most $B_s$. Filling the largest densities
+first gives at most twice the first $k_s$ densities in sum. This also
+bounds the guess up to a constant. Separating the two contributions
+before capping gives $V=O(\Phi+\Psi)$.
+
+Using the first round alone achieves $\Omega(\Phi)$ by the list bound.
+If $D_s=0$, then $k_s=1$ and guessing realizes the second term on that leaf.
+For a scheduled positive second round $B_s\ge1$ and $\sqrt{B_s}\le A_s$.
+Write $z=\sum_{j\le k_s}p_{s,(j)}$. On the top $k_s$ rows allocate
+$\ind_{\R_s}/\max(1,z)$, zero elsewhere. The linear cost is at most
+$\sqrt{k_s z}/\max(1,z)\le A_s$, and the maximum cost is at most
+$k_s\le B_s$. This realizes $\min(1,z)$ in the program.
+Mixing the two strategies suffices.
+
+For a serial graph $\tau=m$ works for any depth at least $m$.
+If $P<m$, the first contribution is at most $(P/m)^2p_s^*$ on
+every leaf. If $T_s<m$ we have $k_s=1$. A guess covers either short
+round, and the upper bound used no scheduling hypothesis.
+\end{proof}
+
+For a known target of common row density $p$ and $T$ serial queries
+without precomputation, the corollary gives
+\[
+ Q=\Theta\left(\min\{1,Np,(1+T/m)^2p\}\right).
+\]
+For a chain taken as a single part ($b=1$), the two budgets in a
+scheduled round at width $W$ are $W(D/m)$ and $W(D/m)^2$.
+The partition matters. For a two-vertex chain split into singletons
+and $W=D=2$, the schedule of depth two satisfies \eqref{p3:eq:sched}
+but \eqref{p3:eq:graph} gives $B=4$ instead of $2$.
+
+\paragraph{Short rounds.}
+The classical upper bound in Theorem~\ref{p3:th:graph} fails in general
+if we drop $D_u\kappa_u\ge m$. Take a chain of length $m\ge2$ with
+$m$ rows, nonsink alphabet size $m^2$, a fixed target of density
+$1/m$ in each row and $m^2$ rounds of one serial query each.
+A classical transcript can save intermediate labels and compute
+every row. Hence $C\ge1-(1-1/m)^m\ge1-e^{-1}$. Each round has
+$B_u=1/m^2$, so the total weight on the target contributes at most
+$1/m$ and $V\le2/m$ including the guess.
+
+\paragraph{Dependent signals.}
+Theorem~\ref{p3:th:main} needs independence already at zero queries.
+With $Y=[N]$ and target $y=s$, an independent uniform signal permits
+success $1/N$. The signal $s=Y_{x_0}$ for a public $x_0$ has the same
+marginal law and permits success one.
+
+For graphs, independence from the sink table $H$ alone does not
+suffice. Take an $m$-vertex chain with $m\ge2$, $b=W=1$, $D=m$ and
+$N=M=|Y|=m^2$. Identify the addresses and all alphabets with
+$\mathbb Z_N$. The relation accepts exactly the pairs $(x,0)$.
+Let $I(H)$ be the first accepted address in a fixed order, or zero
+if none exists. The source label $U$ of row zero is uniform and
+independent of $H$, since conditional on all nonsink functions the
+sink labels are independent uniform letters. Reveal
+\[
+ S=I(H)+U\pmod N
+\]
+before the round. Given any $H$, the signal $S$ is uniform. One
+source query recovers $I(H)=S-U\bmod N$, so success is
+$1-(1-1/N)^N\ge1-e^{-1}$.
+
+The schedule has depth $m$ and $A=B=1$, whence $\Vc=V\le2/N$.
+The same instance has $\Phi=0$ and $\Psi=1/N$ in
+Corollary~\ref{p3:cor:two} with $P=0,T_s=m$. It also satisfies
+\eqref{p3:eq:thin} below with $E_1=\R_s$ and $p_1=p=1/N$.
+Both formulas in Theorem~\ref{p3:th:thin} then give order $1/N$.
+Thus all three graph results require control of the joint law of
+the signal and the full oracle.
+
+
+\section{When new information changes the search}\label{p3:sec:examples}
+We first let the signals remove addresses. We then study a different
+symmetry, in which each signal leaves the same density in every row.
+
+\subsection{Using each signal as it arrives}
+For fixed positive depths and fixed width, let $\Qb$ denote optimal
+success when the algorithm may merge consecutive rounds into blocks.
+At a block's start it chooses the last round of that block using
+the public prefix, its private classical transcript and independent
+randomness. It may use the entire block coherently, with no intervening
+signals. At the end of each block it measures its state and discards
+all quantum memory before receiving the deferred signals. It may carry
+any classical transcript into the next block. This definition applies
+both to serial tables and to the graph model. Single-round blocks
+allow all classical strategies, and a coherent algorithm can defer
+using signals, so $C\le\Qb\le Q$.
+
+\begin{theorem}[Shrinking address sets]\label{p3:th:blocks}
+For every integer $r\ge2$, let
+\[
+ n_i=r^2 4^{r-i},\quad N=|X|=|Y|=n_1,\quad
+ p=1/N,\quad D_i=2^{r-i}=\sqrt{n_i}/r .
+\]
+The first set is $\mathcal X_1=X$. Before round $i>1$ disclose a uniform
+$n_i$-subset $\mathcal X_i$ of $\mathcal X_{i-1}$. Accept $x$ if $x\in \mathcal X_r$ and
+$Y_x=0$, where $0$ is a fixed letter. Then
+\[
+ Q=\Theta(n_r p),\qquad C=\Theta(\Qb)=\Theta(n_r p/r).
+\]
+The gain over blocks chosen using private transcripts is $\Theta(r)$
+at success scale $n_rp=4^{1-r}$.
+For block lengths determined by the public prefix and independent
+public coins, the same order of success holds if the algorithm receives
+the deferred signals just before choosing its block measurement.
+\end{theorem}
+\begin{proof}
+Increase $\alpha$ by $1/r$ on $\mathcal X_i\times\{0\}$ in round $i$ and
+leave it unchanged elsewhere. The squared amplitude cost is
+$n_i/r^2=D_i^2$. Every surviving address has received all previous
+increments, so the linear cost is
+\[
+ n_i\sqrt p\,(2i-1)/r^2
+ = D_i(2i-1)2^{1-i}/r\le D_i .
+\]
+Indeed, $2i-1\le 2^i$ for $i\ge1$. The final weight is one on all
+accepted pairs. Theorem~\ref{p3:th:main} gives the lower bound and
+a union bound over the final addresses gives the upper bound.
+
+To upper bound $\Qb$, keep the original signal tree and enlarge the
+serial budget in each round to
+\[
+ D'_i=\sum_{h=i}^r D_h=2D_i-1.
+\]
+We simulate a block algorithm by a classical transcript algorithm
+on this tree. At a block start $i$ choose its endpoint $j$ by the
+original rule, using the simulated transcript and the same coins.
+Run all $\sum_{h=i}^j D_h\le D'_i$ available queries of the block
+in round $i$, with idle slots as needed, and perform the block's
+measurement. Save the classical outcome and $j$. Make no queries
+in rounds $i+1,\ldots,j$ and buffer the signals until the original
+block boundary. Then release them to the simulated algorithm.
+The table stays fixed and neither the block circuit nor its measurement
+uses those signals. Induction over blocks therefore preserves the
+output distribution for each table and path.
+
+By Theorem~\ref{p3:th:main}, one classical allocation on the enlarged
+tree bounds the simulator's success up to the factor $9048$.
+Its increment $f_i$ depends only on the public prefix and has
+$\norm{f_i}_{1,\infty}\le(D'_i)^2<4D_i^2$. Each address in $\mathcal X_i$
+survives with conditional probability $n_r/n_i$. The conditional
+expected contribution in round $i$ is thus at most
+\[
+ p\frac{n_r}{n_i}\sum_{x\in \mathcal X_i} f_i(x,0)
+ \le 4p(n_r/n_i)D_i^2=4pn_r/r^2 .
+\]
+Summing over all $r$ rounds gives
+$\Qb\le9048(p+4pn_r/r)=O(pn_r/r)$.
+Conversely take $\Delta z_i=\ind_{\mathcal X_i\times\{0\}}/r^2$ in the
+original classical program. Its two costs are $n_i\sqrt p/r^2\le
+D_i$ and $n_i/r^2=D_i^2$. It respects the cap and gives $pn_r/r$
+on every leaf before guessing. The list lower bound in
+Theorem~\ref{p3:th:main} now gives $C=\Omega(pn_r/r)$.
+
+For the alternative measurement order, fix the public coins. Whether
+a block starts at $i$ and its length are now determined by the prefix
+there. On each path apply the transcript calculation of
+Section~\ref{p3:sec:upper} once per block. For a block of $q$ queries
+let $U$ denote its circuit up to receipt of the deferred signals.
+Using the notation of \eqref{p3:eq:recur}, define
+\[
+ e_i(x,y)=16\norm{[U,K_x]\xi}_{x,y}^2+19\sum_h\E J_{x,h}
+\]
+at a block start, and set $e_i=0$ elsewhere. A query-free unitary
+$V_s$ implementing the chosen measurement before reading the outcome
+commutes with $K_x$. Hence $[V_sU,K_x]\xi=V_s[U,K_x]\xi$, and
+$\norm{K_x(V_s U\xi)_h}$ is unchanged for each history $h$ since
+the measurement acts under classical control by $h$. Thus the second
+bound in the minimum in \eqref{p3:eq:recur} gives $G'_x(y)-G_x(y)
+\le e_i(x,y)$ for every choice of measurement. The array $e_i$ is
+fixed at the block start, with
+\[
+ \norm{e_i}_{1,\infty}\le2560q^2+456q\le3016(D'_i)^2
+\]
+by \eqref{p3:eq:round} and \eqref{p3:eq:loss}. Include the final address
+in the transcript. Telescoping from zero and using the output bound
+$2d_x+3G_x(y)$ gives success on leaf $s$ at most
+$2p+3p\sum_i\sum_{x\in\mathcal X_r} e_i(x,0)$.
+Conditioning at each $i$ as above gives an average of at most
+$2p+3\cdot3016\cdot4pn_r/r$. The singleton list strategy works
+in either measurement order, which proves the matching lower bound.
+\end{proof}
+
+\subsection{Uniform thinning within rows}\label{p3:sec:thin}
+Consider the graph setting with $M\ge m^2$ and \eqref{p3:eq:sched},
+fixed width $W$, and $r\ge1$ fixed positive depths $D_i$. Write
+$\kappa=\min(W,b)$, $w=W/\kappa$, $t_i=D_i\kappa/m\ge1$. Then
+$A_i=wt_i$ and $B_i=wt_i^2$. At the start of round $i$ the prefix
+$u_i$ specifies a set $E_i\subseteq X\times Y$, with
+$E_1\supseteq\cdots\supseteq E_r\supseteq\R_s$.
+Every row has deterministic density $p_i>0$ in $E_i$ and $p>0$
+in $\R_s$. Suppose, at each full public prefix,
+\begin{equation}\label{p3:eq:thin}
+ \Pr[(x,y)\in\R_s\mid u_i]=(p/p_i)\ind_{E_i}(x,y).
+\end{equation}
+Different rows may use exactly the same surviving letters. Define
+\begin{align*}
+ l_i&=p_i^{-1/2},& S_i&=\sum_{j=i}^r t_j,&
+ F&=\max_i\min(l_i,S_i),\\
+ H_*&=\sum_{i:\,l_i\le F}t_i l_i,&
+ J_0&=\sum_i t_i\min(t_i,l_i).
+\end{align*}
+\begin{theorem}[Uniform thinning]\label{p3:th:thin}
+Under the thinning hypotheses above and the independence and
+preprocessing assumptions of Theorem~\ref{p3:th:graph} for $\mathcal F$,
+\begin{align*}
+ C&=\Theta(V)=\Theta\big(\min\{1,Np,p(1+wJ_0)\}\big),\\
+ Q&=\Theta(\Vc)=\Theta\big(\min\{1,Np,p(1+w(H_*+F^2))\}\big).
+\end{align*}
+$V=\min\{1,p[1+\min(N,wJ_0)]\}$ and $\Qb=\Theta(Q)$.
+A partition fixed before the first signal suffices for the latter
+bound, with each block using the set at its start.
+\end{theorem}
+\begin{proof}
+For a classical increment $f_i$ the conditional expected contribution is
+\[
+ \frac{p}{p_i}\sum_x\E_y\ind_{E_i} f_i
+ \le p\min(A_i l_i,B_i)
+\]
+by Cauchy--Schwarz and the sum of row maxima. The cap gives another
+upper bound of $Np$ on the total record contribution. For the reverse
+bound allocate $f_i=(a_i/N)\ind_{E_i}$, taking
+$a_i=\min(A_i l_i,B_i)$ until the cumulative coefficient reaches $N$,
+reducing the last coefficient as needed. The costs are $a_i/l_i$ and
+$a_i$ and the final contribution is $p\sum_i a_i$ on each leaf.
+Since $\sum_i\min(A_i l_i,B_i)=wJ_0$, adding the guess and capping
+proves the exact formula for $V$. Taking the minimum with one after
+averaging is an upper bound, and the displayed allocation attains
+the same capped value on every leaf. Theorem~\ref{p3:th:graph} now gives
+the formula for $C$, since $N+1\le2N$.
+
+For a coherent allocation, the rounds with $l_i\le F$ form a prefix.
+Its final array $z_*$ (zero for an empty prefix) contributes at most
+$pwH_*$ in expectation by the linear bound. If a suffix remains, its
+first index $k$ has $l_k>F$, hence
+$S_k\le F$ by definition of $F$. On each path with this suffix,
+\[
+ \norm{\sqrt{z_s}-\sqrt{z_*}}_{2,\infty}^2
+ \le\left(\sum_{i\ge k}\sqrt{B_i}\right)^2\le wF^2.
+\]
+The square of a sum is at most twice the sum of squares. Since each
+final row has density $p$, this gives at most $2pw(H_*+F^2)$ for
+the expected record payoff. The entry cap and the guess yield the
+claimed upper bound by Theorem~\ref{p3:th:graph}.
+
+For a lower bound choose an index attaining $F$ and merge the suffix
+starting there. Its two budgets are $wS_i,wS_i^2$, so the set
+$E_i$ admits coefficient $\min(N,wS_i l_i,wS_i^2)\ge\min(N,wF^2)$.
+Use the list bound for this merged interval and test the records
+against the final relation. The suffix uses the deterministic
+depths and a common width, so we can divide its circuit among the
+original rounds and defer their intervening signals.
+
+To recover the prefix term group its indices by
+$2^j\le l_i<2^{j+1}$. Each group is contiguous. Let $T_j$ be its
+sum of $t_i$. If $T_j\ge2^j$, merge the group and allocate coefficient
+$wT_j2^j$ on its initial set, subject to the cumulative cap $N$.
+If the first index is $i$, the linear cost is at most
+$wT_j2^j/l_i\le wT_j$ and the maximum cost is at most
+$wT_j2^j\le wT_j^2$. With $G_*=\sum_{j:T_j\ge2^j}T_j2^j$ the
+combined lists thus give coefficient $\min(N,wG_*)$.
+The retained groups contribute at most $2G_*$ to $H_*$ and the
+others contribute at most
+$\sum_{j\ge0:\,2^j\le F}2\cdot4^j\le(8/3)F^2$.
+In particular $H_*+F^2\le2G_*+(11/3)F^2$. For each strategy take
+unused rounds as idle singleton blocks. A merged block can use a
+schedule from its first round because its width is unchanged and its
+depth only increases. Apply Theorem~\ref{p3:th:graph} to the tree with
+signals deferred to block boundaries. This tree is independent of
+$\mathcal F$, and the resulting lists can be measured before the
+deferred signals arrive. Their terminal weights on every accepted
+entry are the allocated coefficients divided by $N$.
+
+The guess and the two list strategies give, up to absolute factors,
+$p$, $\min(1,Np,pwF^2)$ and $\min(1,Np,pwG_*)$, respectively.
+The largest of these quantities dominates the claimed expression
+up to an absolute factor by the bound on $H_*+F^2$. Choose the
+corresponding partition in advance. This proves the lower bound for
+$\Qb$, hence for $Q$ and, by $Q\le161\Vc$, for $\Vc$.
+\end{proof}
+
+\begin{localcor}[A linear gain at constant success]\label{p3:cor:linear}
+For every integer $r\ge1$ there is a serial table instance with one
+query per round for which $Q=\Theta(\Qb)=\Theta(1)$ and
+$C=\Theta(1/r)$. The largest $Q/C$ over $r$ rounds with $C>0$ is
+$\Theta(r)$.
+\end{localcor}
+\begin{proof}
+Take $N=r^2$ and choose $d$ divisible by all $i^2$ for $1\le i\le r$.
+Starting with $d$ letters, keep a uniform subset of size $d/i^2$
+of the preceding set in round $i$, common to all rows. Accept the
+final set. Given the whole prefix at $i$, each remaining letter
+survives with probability $i^2/r^2$, as in \eqref{p3:eq:thin}. Here
+$l_i=i$, $p=1/r^2$, $w=t_i=1$, $J_0=r$ and
+$F=\max_i\min(i,r-i+1)=\lceil r/2\rceil$. Since $Np=1$,
+Theorem~\ref{p3:th:thin} gives the stated orders. Alternatively start
+with $2d$ letters and keep the same subset sizes, so every signal
+removes letters. This multiplies $l_i$ by $\sqrt2$ and halves $p$.
+We still have $F=\Theta(r)$ and now $Np=1/2$, with the same orders
+of success. The matching upper bound follows from
+Theorem~\ref{p3:th:main} and $\Vc\le rV$.
+\end{proof}
+
+\subsection{Overlapping intervals with different posterior probabilities}
+Call a component a family of relations on the same tree and budgets
+satisfying the uniform thinning hypotheses, including \eqref{p3:eq:thin},
+with its own sets and densities. A decomposition is a leafwise union
+of such components, with overlaps allowed. For any allocation write
+$K(z)=\max_s\sum_x\E_y z_s(x,y)$. The component count measures how
+many applications of the uniform thinning model a decomposition
+requires. The mass $K(z)$ controls the guarantee of the single-record
+algorithm in Section~\ref{p3:sec:sparse}. Both can grow on one instance.
+
+\begin{theorem}[Many components]\label{p3:th:many}
+For every $k\ge2$ there is a serial table instance with one query per
+round whose minimum number of components is exactly $k$. It has
+$\Vc=1$ and
+\[
+ V<\frac{5}{k(k+1)^k},\qquad \frac{\Vc}{V}>\frac{k(k+1)^k}{5}.
+\]
+Every feasible allocation with expected payoff at least $\beta$
+satisfies $K(z)\ge k(\beta-1/N)$.
+\end{theorem}
+\begin{proof}
+Put $R=k+1$, $N=R^{4k}$ and partition $kN$ letters into $k$ groups
+$A_j$ of size $N$. Give group $j$ a window of length $t_j$, where
+\[
+ M_j=kR^{2(j-1)},\qquad t_j=4\sqrt N R^{j-1}.
+\]
+Start the first window at slot one and the next one $t_j/2$ slots
+after the start of window $j$. Stop at the end of the last window.
+At most two windows overlap because $(1+R)t_j/2>t_j$. At each start
+disclose an independent uniform $M_j$-subset $E_j$ of $A_j$.
+All $M_j\le N$. After all queries disclose independent uniform letters
+$c_j\in E_j$. Every row accepts the $k$ selected letters, so
+$p_s^*=1/N$.
+
+The relation accepting $c_j$ alone has support $A_j$ before its
+window and $E_j$ thereafter, with uniform conditional probabilities.
+This gives $k$ components. Conversely fix the last query prefix and
+one row. For each of $m'$ components let $q_\nu$ be its common
+positive conditional probability there. A letter in $E_j$ has
+acceptance probability $1/M_j$ in the union. Every component that
+covers it must have $q_\nu\le1/M_j$. The union bound gives
+\[
+ 1\le\sum_{\nu:\,q_\nu\le1/M_j}M_jq_\nu .
+\]
+On summing over $j$, each component contributes at most
+$1/(1-R^{-2})$ by geometric growth. Hence
+$m'\ge k(1-R^{-2})>k-1$.
+
+In each slot of window $j$ increase $\alpha$ by $1/t_j$ on $E_j$
+in every row. The groups are disjoint, so the cap holds. The
+amplitude norm for one active window is $\sqrt N/t_j\le1/2$,
+and its linear cost is at most
+\[
+ (2N/t_j)\sqrt{M_j/(kN)}=1/2 .
+\]
+At most two windows contribute, so both budgets hold. The final
+weight on every accepted letter is one, hence $\Vc=1$.
+A classical allocation gains at most
+$1/N$ per query on any leaf by its row maximum budget. Thus
+\[
+ V\le\frac{1+\sum_j t_j}{N}
+ =\frac1N+\frac{4(R^k-1)}{\sqrt N(R-1)}
+ <\frac{5}{kR^k},
+\]
+since $\sqrt N=R^{2k}$ and $k<R^{3k}$. The guess makes $V>0$.
+At the last query prefix every individual letter has conditional
+acceptance probability at most $1/k$. The array is already fixed,
+so the expected payoff is at most $1/N+K(z)/k$. This proves the
+remaining assertion.
+\end{proof}
+
+
+\section{A single-record algorithm for sparse allocations}\label{p3:sec:sparse}
+When the total weight is small, one can dispense with the linear
+budget and use only one shared record space. The example of
+Theorem~\ref{p3:th:blocks} has this property, since the union of all
+possible accepted entries has expected size one.
+
+\begin{proposition}[Sparse allocations]\label{p3:prop:sparse}
+In the serial table model let $z$ start at zero, be nondecreasing
+entrywise with $z\le1$, and satisfy \eqref{p3:eq:coh}. Suppose
+$K(z)\le B$ for $B\ge1$. There is a single algorithm attaining at
+least $2^{-17}\mathcal U_s(z)/(B+1)$ on each leaf.
+\end{proposition}
+\begin{proof}
+Divide each amplitude increment equally among the query slots of
+its round. Let $b_j$ be the resulting array for slot $j$, so
+$\norm{b_j}_{2,\infty}\le1$. On a fixed table put
+\[
+ \epsilon=\frac1{8\sqrt{B+1}},\qquad
+ d_j=\epsilon\sum_i b_j(i,Y_i)\ket{i,Y_i}.
+\]
+Use a common vacuum $\ket{0}$ orthogonal to the record space and
+a separate auxiliary space for each update. For $d=d_j$, $\rho=\norm d$,
+one query suffices to prepare either of the states
+\[
+ \phi_\pm=(\ket0+J\pm d)/\sqrt2,\qquad \norm J^2=1-\rho^2,
+\]
+where $J$ uses the new auxiliary space. On the nonvacuum
+branch choose address $i$ with amplitude $\sqrt{p_i}$ for
+$p_i=\max_y b_j(i,y)^2$. After querying the letter rotate the fraction
+$\epsilon b_j(i,Y_i)/\sqrt{p_i}$ of this amplitude into the record
+space, skipping zero weights. Keep the remaining amplitudes and any
+padding in the auxiliary space with source information intact.
+
+Each reflection $R_\pm=I-2\ket{\phi_\pm}\bra{\phi_\pm}$ costs two
+queries by preparation and inverse preparation. Apply $R_+R_-$.
+Earlier auxiliary components are orthogonal to both states. For
+vacuum amplitude $a$ and record vector $v$, set $b=\ip d v$ and
+$\zeta=1-\rho^2$. Since $\ip{\phi_+}{\phi_-}=\zeta$, direct multiplication
+gives
+\begin{equation}\label{p3:eq:reflect}
+ a'=(1-2\rho^2)a-2\zeta b,\qquad
+ v'=v+2d[\zeta a-(1+\zeta)b].
+\end{equation}
+
+Fix a path and call a table good if
+$Z=\sum_i z_s(i,Y_i)\le2(B+1)$. For any subsequence of completed
+updates the partial sum $S$ of its $d_j$ has
+$\norm S^2\le\epsilon^2 Z\le1/32$ by nonnegativity. On a good table,
+starting at $a=1,v=0$, we have
+\[
+ 1-a\le2\norm S^2,\qquad S\le v\le2S
+\]
+coordinatewise for the vector bounds. Before an update
+$a\ge15/16$ and $0\le b\le2\norm d\norm S\le1/8$.
+Since $\rho^2\le1/32$, the coefficient of $d$ in \eqref{p3:eq:reflect}
+is at least $2[(31/32)(15/16)-2/8]=337/256>1$ and at most two.
+The vacuum loss is at most
+$2\norm d^2+4\ip d S=2(\norm{S+d}^2-\norm S^2)$, completing the induction.
+
+Pick a uniform residue modulo four. At each slot of this residue
+start its update with independent probability $1/2$, using this and
+the next three query slots. Store any intervening signals. If the
+path ends in an unfinished update, count the branch as a failure.
+For $t$ slots, each $j\le t-3$ is used with no unfinished update at
+the end with probability at least $(1/4)(1/2)(1/2)=1/16$. There is
+at most one possible unfinished start in the chosen residue.
+Let $F$ be the sum of the $b_j$ through $t-3$ and $T$ the sum over
+the remaining at most three slots. Setting abandoned vectors to zero
+and applying Jensen's inequality to each coordinate gives inclusion
+probability at least $\epsilon^2 F(i,Y_i)^2/256$ on good tables.
+Conditional on $Y_i=y$, independence and the cap give
+$\E_i Z\le B+1$. Markov's inequality therefore retains at least half
+this lower bound after averaging over the other rows.
+
+Finally put $A_F=\sum_i\E_y\ind_{\R_s}(i,y)F(i,y)^2$.
+Since $\norm T_{2,\infty}\le3$, squaring $F+T$ gives
+$\mathcal U_s(z)\le19p_s^*+2A_F$. Mixing with a best guess in equal
+proportions gives success at least
+\[
+ \tfrac12p_s^*+\frac{A_F}{65536(B+1)}
+ \ge\frac{2^{-17}}{B+1}\mathcal U_s(z).
+\]
+\end{proof}
+A sufficient condition for bounded $K(z)$ is
+$\sum_i\Pr_y[(i,y)\in\bigcup_s\R_s]\le B$ after setting weights
+outside this union to zero. This deletion leaves all payoffs unchanged
+and can only reduce the costs.
+
+\localappendices
+\section{Resampling a graph}\label{p3:app:kernel}
+\begin{proof}[Proof of Lemma~\ref{p3:lem:query}]
+Fix all addresses in one layer, allowing repetitions. If $w=0$
+the commutator vanishes. For a vertex $v$ replace the answers at
+strict descendants of $v$ in row $x$ by their background values
+and denote this layer by $U_v$. On the range of $E_v$, a specified
+query to a strict descendant can encounter the actual tuple only if
+it guesses a particular averaged nonsink parent. Take the last edge
+of any path from $v$ to the queried vertex. Its tail supplies such
+a parent. Even conditional on $Y_x=y$ this parent is independent
+uniform and the projected input is independent of its label.
+The union bound over $w$ slots and the norm bound two for the
+difference of two unitaries give
+\[
+ \norm{(U-U_v)E_v\psi}_{x,y}\le2\sqrt{w/M}\norm\psi .
+\]
+For $E_v(U-U_v)$ the output is independent of $Y_x$. Pass first to
+the unconditional norm and take the adjoint there. The same argument
+applies to inverse queries. Thus replacing $[U,E_v]$ by $[U_v,E_v]$
+costs at most $4\sqrt{w/M}$ in the operator norm from unconditional
+to conditional space.
+
+If no slot queries $v$, the replacement commutes with $E_v$.
+Treat the sink separately. Its two terms each have norm at most one,
+since the projection removes the sink label and the query preserves
+norm pointwise. For the nonsinks in one chain the projections increase
+in range along the chain. Write $E_-,E_+$ for the preceding and next
+nonsink projections, with endpoints $0,I$. Decompose
+\[
+ [U_v,E_v]=(I-E_v)U_v E_v-E_v U_v(I-E_v).
+\]
+In the first term $U_v$ can reintroduce only the label at $v$ among
+the averaged labels. Thus its output lies in the range of $E_+-E_v$.
+If there is a predecessor, on the range of $E_-$ a query to $v$
+must again guess a parent averaged by $E_-$. Replacing the answers at
+$v$ too gives an operator commuting with $E_v$, and $E_vE_-=E_-$.
+Consequently $\norm{(I-E_v)U_v E_-}\le2\sqrt{w/M}$.
+The first term can be replaced by
+\[
+ (E_+-E_v)U_v(E_v-E_-).
+\]
+Apply the same argument to $U_v^\dagger$ and take the adjoint for
+the second term. The two replacements cost at most $4\sqrt{w/M}$
+together. All these nonsink outputs are independent of the sink
+label, even at the endpoint $E_+=I$, because $U_v$ uses background
+values at the sink and the forward input has passed through $E_v$.
+The ordinary norm therefore suffices here.
+
+Along one chain the retained forward terms have mutually orthogonal
+domains of support and mutually orthogonal ranges. Their sum has
+norm at most one. The reverse terms cost another one. At most
+$\min(w,b)$ chains contribute. Including the sink and dividing by $m$
+gives at most $4\min(w,b)/m$. Averaging the two replacement costs
+proves \eqref{p3:eq:comm}.
+
+For one slot the bound is at most $12/m$ on row $x$ and zero
+elsewhere. For a layer of width $W$, in each address block write
+$w_x$ for the number of slots in row $x$. Then
+\[
+ \sum_x w_x\le W,\qquad
+ \sum_x\min(w_x,b)^2\le W\min(W,b).
+\]
+Square \eqref{p3:eq:comm} using $(u+v)^2\le2u^2+2v^2$. The sum over
+rows is at most $160 W\min(W,b)/m^2$ times the squared input norm
+by $M\ge m^2$. Address blocks remain orthogonal in each conditional
+norm. The input norm is unconditional for every choice of a letter
+in each row, so the bound holds for the rowwise maxima. Expand a
+round commutator over its layers. Later gates preserve each
+conditional norm and earlier gates preserve the unconditional norm.
+The triangle inequality for the rowwise $\ell^2$ sum of maxima costs
+a factor $D_u$ before squaring, proving \eqref{p3:eq:round}.
+\end{proof}
+
+
+\section{Growth under reordered updates}\label{p3:app:drift}
+\begin{proof}[Proof of Lemma~\ref{p3:lem:drift}]
+All projections and observables act as the identity on return histories.
+For a map into a direct sum, a commutator uses the corresponding
+observable on each output summand.
+
+\paragraph{One and two occupied rows.}
+Since every $d_i$ is diagonal, for $i\ne j$ we have
+\[
+ [P_i,G]=\beta_i X_i d_i,\qquad
+ \norm{[P_i,G]}\le \beta_i,\qquad [P_j,[P_i,G]]=0 .
+\]
+By the product rule and $\norm G\le4$,
+\begin{equation}\label{p3:eq:powers}
+ \norm{[P_i,G^m]}\le m4^{m-1}\beta_i,\qquad
+ \norm{[P_j,[P_i,G^m]]}\le m(m-1)4^{m-2}\beta_i \beta_j .
+\end{equation}
+Each power $G^m$ in \eqref{p3:eq:kraus} has total absolute coefficient
+at most $2\gamma^m$ across all branches. It occurs in at most two
+branches. Summing \eqref{p3:eq:powers} gives
+\begin{align*}
+ \norm{[P_i,\cW]}&\le\frac{2\gamma \beta_i}{(1-4\gamma)^2}\le4\gamma \beta_i,\\
+ \norm{[P_j,[P_i,\cW]]}&\le
+ \frac{4\gamma^2 \beta_i \beta_j}{(1-4\gamma)^3}\le16\gamma^2 \beta_i \beta_j.
+\end{align*}
+Commuting $P_i$ through $\cW$ increases its projected norm by at
+most $4\gamma \beta_i$. For two rows expand
+\[
+ P_iP_j\cW=\cW P_iP_j+[P_i,\cW]P_j+
+ [P_j,\cW]P_i+[P_i,[P_j,\cW]] .
+\]
+With $a^-=a-\beta$, the inductive bound for the new norm is
+$16\gamma^2(a_i^-a_j^-+\beta_i a_j^-+\beta_j a_i^-+\beta_i \beta_j)
+=16\gamma^2a_i a_j$. Initially the registers are empty. This proves
+\eqref{p3:eq:occ}.
+
+From now on $\psi$ is the state before the update and $a$ uses its
+new cumulative values. For all $m\ge0$ we have
+\begin{equation}\label{p3:eq:rough}
+ \norm{G^m\psi}\le8^m,\quad
+ \norm{P_iG^m\psi}\le8^m a_i,\quad
+ \norm{P_iP_jG^m\psi}\le8^m a_i a_j .
+\end{equation}
+Commute the projections through $G^m$ as above using
+\eqref{p3:eq:powers}, $\beta\le a$ and \eqref{p3:eq:occ}. After factoring
+out $4^m$ and the displayed row weights, the coefficients are
+bounded by $1$, $4\gamma+m/4$ and
+$16\gamma^2+2m\gamma+m(m-1)/16$, respectively. The binomial expansion
+of $2^m$ dominates each.
+
+\paragraph{Influence of later records.}
+Fix $Y_i=y$. We claim
+\begin{align}
+ \E_i\ip{\psi}{[X_i,G]\psi}
+ &\ge(2-160\gamma^2)\beta_i,\label{p3:eq:first}\\
+ \E_i\left|\ip{G^m\psi}{[X_i,G]G^n\psi}\right|
+ &\le6\cdot8^{m+n}\beta_i\quad(m,n\ge0).\label{p3:eq:second}
+\end{align}
+The term of row $i$ in this commutator is
+$2\beta_i(I-2P_i)d_i$ by multiplication of the two bit matrices.
+As $I-d_i\le\sum_{j<i}w_j P_j$, we have
+\[
+ \E_i\langle I-d_i\rangle_\psi
+ \le16\gamma^2\E_i\sum_{j<i}w_j a_j^2\le16\gamma^2,
+ \qquad \langle P_i\rangle_\psi\le16\gamma^2
+\]
+by \eqref{p3:eq:order1} and \eqref{p3:eq:occ}. Here
+$\langle A\rangle_\psi=\ip{\psi}{A\psi}$. Thus this term contributes
+at least $2\beta_i(1-48\gamma^2)$ to \eqref{p3:eq:first} and has norm at
+most $2\beta_i$.
+
+Earlier terms commute with $X_i$. For $j>i$ put
+$A_{ij}=I+\sum_{t<j,\,t\ne i}w_tP_t$. Changing bit $i$ in $d_j$
+produces the commutator term
+\[
+ F_j=w_i \beta_j(R_i-R_i^\dagger)(R_j-R_j^\dagger)
+ \big[A_{ij}(A_{ij}+w_iI)\big]^{-1}.
+\]
+The last factor is a contraction independent of the two bits.
+The term flips both bits, so separating their four input patterns
+and applying Cauchy--Schwarz gives
+\begin{align*}
+ |\ip{\phi}{F_j\theta}|\le w_i \beta_j\big(&
+ \norm{P_iP_j\phi}\norm\theta+\norm{P_i\phi}\norm{P_j\theta}\\
+ &+\norm{P_j\phi}\norm{P_i\theta}+\norm\phi\norm{P_iP_j\theta}\big).
+\end{align*}
+For $\phi=\theta=\psi$ this is at most
+$64\gamma^2 w_i \beta_j a_i a_j$. Summing and using \eqref{p3:eq:order2}
+costs at most $64\gamma^2 \beta_i$ in conditional mean, proving
+\eqref{p3:eq:first}. With $\phi=G^m\psi$ and $\theta=G^n\psi$,
+\eqref{p3:eq:rough} gives at most $4\cdot8^{m+n}\beta_i$ after summation
+and conditional expectation. Adding the row's own contribution
+proves \eqref{p3:eq:second}.
+
+\paragraph{All return histories.}
+Because $\cW$ is an isometry,
+\[
+ \cW^\dagger X_i\cW-X_i=\sum_{k\in\{*,0,1,\ldots\}}K_k^\dagger[X_i,K_k].
+\]
+The sole first-order term is $\gamma[X_i,G]/2$ from $K_*$.
+For powers $p$ on the left and $q\ge1$ on the right with
+$d=p+q$, use
+$[X_i,G^q]=\sum_{j=0}^{q-1}G^j[X_i,G]G^{q-1-j}$.
+By $G^\dagger=-G$ and \eqref{p3:eq:second} the conditional mean
+absolute value before scalar coefficients is at most
+$6d\,8^{d-1}\beta_i$. For fixed $d\ge2$ the sum of absolute coefficients
+is at most $(5/2)\gamma^d$. The star branch costs at most $1/2$
+after removing $\gamma^d$. The two degrees $j,j+2$ in branch $j$
+give totals $2j,2j+2,2j+4$ with coefficient bounds $1/2,1,1/2$.
+For each total and each of these forms at most one $j$ contributes.
+The absolute sum of all higher-order contributions is bounded by
+\[
+ 15 \beta_i\sum_{d\ge2}d\,8^{d-1}\gamma^d
+ =15\gamma \beta_i\big((1-8\gamma)^{-2}-1\big)
+ =\frac{635}{1323}\gamma \beta_i .
+\]
+Absolute convergence justifies averaging termwise. By \eqref{p3:eq:first},
+the first-order term minus this error gives a conditional increase of
+at least
+\[
+ \gamma \beta_i\left(1-80\gamma^2-\frac{635}{1323}\right)
+ =\gamma \beta_i\,\frac{11265577}{21676032}\ge\gamma \beta_i/2 .
+\]
+Since reordering leaves $X_i$ unchanged, the increments telescope from
+the empty configuration to give $\E_i\ip{\psi}{X_i\psi}\ge\gamma a_i/2$.
+\end{proof}
+
+
+\input{parts/serial_constants}
+
+\section{Finite calculations}\label{p3:app:num}
+Four scripts check conditional norms, record updates, sparse updates
+and disclosure times, in that order. Two more generate small trees
+and summarize the results. A separate script checks the constants in
+Appendix~\ref{p3:serial}.
+
+\subsection{Conditional norms and record updates}
+For each graph the first script enumerates all label assignments with
+a binary sink and common nonsink alphabet size $M$. It forms $K_x$
+by averaging the matrices that resample each descendant set.
+With seed $827341$ it samples batches of one to $2m+1$ slots, uniform
+vertices and parent tuples, and nontrivial Fourier characters. Repeated
+addresses use the same background letter in a batch. For the diagonal
+phase matrix $U$ it computes the spectral norm of the rows of $[U,K_x]$
+having a fixed sink bit, multiplied by $\sqrt2$ for conditioning.
+The last column gives the largest ratio to the right side of
+\eqref{p3:eq:comm} for a unit input over both bits and all batches.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Graph & $M$ & $b$ & Assignments & Batches & Maximum ratio\\
+\midrule
+Two-vertex chain &4&1&8&120&0.16404183\\
+Three-vertex chain &9&1&162&80&0.17810541\\
+Two sources and a sink &9&2&162&80&0.16197089\\
+Diamond &3&2&54&120&0.13842413\\
+\bottomrule
+\end{tabular}
+\end{center}
+These 800 norms test the conditional matrix representation. For these
+small graphs the general bound of two from contractivity already
+implies \eqref{p3:eq:comm}. A chain gives an analytic check of the
+dependence on $m$. Take $m\ge2$, $M=m^2$, and a fixed sink query
+with background bit zero. Let $I$ indicate that the penultimate label
+equals the queried address. For the nontrivial phase query,
+$E_oU\ind=1-I$ and $E_vU\ind=1-1/M$ at every nonsink, where
+$\ind$ denotes the constant unit vector on this background block.
+Thus, for $a=(m-1)/m$,
+\[
+ [U,K_x]\ind=I(-1)^{Y_x}+a(M^{-1}-I),\qquad
+ \norm{[U,K_x]\ind}_{x,1}^2
+ =M^{-1}+(2a+a^2)M^{-1}(1-M^{-1}).
+\]
+The conditional norm is of order $1/m$.
+
+On the diamond the same script generates $1{,}000$ transcript
+amplitudes and normalized complex states with three outcomes of
+dimension two. It tests the mass and increment bounds of
+Lemma~\ref{p3:lem:trans} at all $54{,}000$ coordinates. The maximum
+absolute residual of the equality in \eqref{p3:eq:cross} was
+$1.665\cdot10^{-16}$.
+
+The second script evaluates the bounds for $\gamma=1/512$ by rational
+arithmetic, including the series in Appendix~\ref{p3:app:drift} and the
+loss from the deadline. Its numerical experiment uses seed $83215$,
+four binary rows and twelve
+sequences of nine increments. It enumerates all sixteen tables and
+sixteen occupancy strings. To make higher powers visible it uses
+$\gamma=1/32$ in this calculation.
+For eigenvalues $\lambda_u,\lambda_v$ of $H_0$, the branches $K_j$
+in \eqref{p3:eq:kraus} multiply entry $(u,v)$ of the density matrix
+in that basis, after summing over $j\ge0$, by
+\[
+ \frac{(1-\lambda_u^2)(1-\lambda_v^2)}
+ {2(1-\lambda_u\lambda_v)} .
+\]
+This follows by summing the geometric series. Add the $K_*$ branch
+separately. The $864$ conditional increases divided by $\gamma \beta_i$
+ranged from $0.9996893853$ to $1.0000000009$ to ten decimal places.
+
+\subsection{Sparse updates and public blocks}
+With seed $821$ the third script applies both reflection matrices
+in \eqref{p3:eq:reflect} for $200$ sequences of twelve updates in eight
+record coordinates. The maximum absolute difference from the recurrence
+was $7.772\cdot10^{-16}$ over $2{,}400$ pairs. For lengths zero
+through forty the script enumerates $26{,}602$ choices of residue and
+coin string, with weight $1/(4\cdot2^k)$ for a string of length $k$.
+The minimum of the $703$ probabilities for slots before the last
+three was $1/16$.
+
+For comparison with Theorem~\ref{p3:th:blocks}, fix a contiguous partition
+$\mathcal P$ before the first signal. On the tree that defers signals
+within its blocks, the sum of the uncapped classical bounds divided
+by $p$ is
+\[
+ \sum_{[i,j]\in\mathcal P}\frac{n_r}{n_i}
+ \left(\sum_{h=i}^jD_h\right)^2 .
+\]
+Exact enumeration of $2^{r-1}$ partitions for each
+$r=2,4,8,16$ gives $32{,}906$ partitions in total. The respective
+maxima are $9/4,9/2,9,18$. This calculation concerns fixed partitions.
+The simulation in Theorem~\ref{p3:th:blocks} handles adaptive lengths.
+
+\subsection{An exact comparison of two disclosure times}
+Take four rows with uniform two-bit letters and two serial rounds
+of one XOR query each. A fair coin selects the target letter $0$
+or $1$ for every row. In the late experiment the coin is disclosed
+after both queries. In the early experiment it is disclosed between
+them. The two classical programs have $V=3/4$. Each round contributes
+at most $1/4$ by the maximum budget, attained by adding $1/4$ to
+both possible target entries in every row. The guess gives $1/4$.
+
+In both coherent programs set the first weights on these entries
+to $1/4$. For late disclosure add $1/\sqrt8$ to both in each row.
+For early disclosure add $1/2$ to the known target only. The linear
+costs in the second round equal one, and the amplitude increases
+are at most $1/2$ per row. These give
+\[
+ \Vc^{\rm late}=\tfrac12+1/\sqrt8,\qquad \Vc^{\rm early}=1 .
+\]
+The first round contributes at most $1/4$. With late disclosure
+the expected second contribution is at most $1/\sqrt8$ by
+Cauchy--Schwarz on the two letters and the linear budget.
+
+The fourth script certifies the following bounds on the coherent
+success probabilities by exact integer arithmetic.
+\begin{align*}
+ \frac{1492590294875723855}{2305843009213693952}
+ &\le Q^{\rm late}\le\frac{355864948225}{549755813888}<0.64732,\\
+ 0.67704<\frac{3122330204492738011}{4611686018427387904}
+ &\le Q^{\rm early}\le\frac{186105819833}{274877906944}.
+\end{align*}
+
+\paragraph{Exact optimization.}
+Index states by all $4^4$ tables. The normalized Gram matrix has
+entries $\ip{\psi_H}{\psi_{H'}}/4^4$, initially all $1/4^4$.
+At a query split the incoming matrix into positive semidefinite
+blocks for the address and Fourier character of the answer register.
+The trivial characters combine into one block. Each nontrivial block
+acquires the character of the addressed letter on both table indices.
+Sum the transformed blocks to obtain the next matrix. All children
+of a disclosure use the same incoming matrix, with separate choices
+of subsequent decompositions. At a leaf split into four output
+blocks and sum the accepted diagonal entries with the leaf probability.
+
+Orthogonal projections of a query algorithm give these decompositions.
+Conversely, realize each positive block by a family of vectors and
+take their orthogonal direct sum. It has the prescribed Gram matrix,
+so the linear map from the incoming vectors to these vectors preserves
+all inner products on their span. Extend the map to a unitary with
+workspace. This realizes each split with a table-independent gate,
+chosen after the public prefix is known. The character phases and
+the final output measurement then realize the objective.
+
+In the normalized Walsh basis the initial matrix has one nonzero
+entry at frequency zero. A query character translates the frequency
+in one row by XOR. A positive summand of a positive matrix vanishes
+on its kernel, so it suffices to retain the frequencies reachable
+so far. The query splits have $13$ blocks and the output splits
+have four. Averaging with the complex conjugate allows real matrices.
+For output row $i$ and target $c$, the reward matrix including the
+coin weight has entry zero unless the frequencies agree off $i$.
+Otherwise it is $(-1)^{(u_i\oplus v_i)\cdot c}/8$, by averaging the
+two Walsh characters over tables with $Y_i=c$.
+
+\paragraph{Certificates.}
+The script generates candidates by Douglas--Rachford iteration
+with relaxation $1.6$. It checks the
+gap every forty iterations and stops at a numerical gap below
+$2\cdot10^{-5}$ or after $750$ iterations. The runs took $280$ and
+$400$ iterations respectively. The following checks use integers.
+Put $D=2^{40}$, $W=2^{22}$. For each candidate matrix $F$ use
+$A+A^\top$ in units of $1/D$, where $A$ rounds $DF/2$ to nearest
+integers with ties to even.
+
+At each node, add the difference between the required incoming
+matrix and the sum of its rounded blocks to the first block. Propagate
+these repaired blocks in tree order. Mix with weight $1/W$ of the
+solution that splits uniformly at every node. Its denominator divides
+$13^2\cdot4=676$ and its payoff is $1/4$. This gives the two lower
+bounds after checking positivity.
+
+For the upper bounds let $Y_v$ denote the rounded integer multiplier
+at a node. The slack for a query block is $Y_v$ minus the sum of
+the child multipliers pulled back by that block's frequency translation.
+For an output block subtract $D$ times its weighted reward matrix
+instead. At each node add the same multiple of the identity to all
+its slacks. In query order followed by leaf order the multiples are
+\[
+ (4461732,1672274,581756,581756),\qquad
+ (66314,86333,86333,264267,264267).
+\]
+Take inner products with the feasible blocks and sum. The parent and
+child terms cancel, and the total trace of the blocks at each node is
+one. Thus positivity bounds the payoff by the root multiplier plus
+the sum of the corrections, divided by $D$. After clearing denominators
+the script uses fraction-free elimination with exact division and
+positive leading principal minors for every mixed primal block and
+corrected slack. The two experiments check $68$ and $94$ matrices,
+respectively.
+
+\subsection{Comparison on small trees}
+We solved the Gram program and both scalar programs on $465$ instances
+and repeated three of them at higher precision. The instance generator
+uses XOR queries, one per query node. It counts repeated or isomorphic
+instances in different groups separately. Each JSON record
+gives the full instance, including the parent of
+each query and the query preceding each leaf. Bit $y$ of a row mask
+indicates acceptance of letter $y$. Leaf weights are normalized within
+each instance.
+
+The arguments \texttt{cal}, \texttt{bin}, \texttt{tree} and
+\texttt{many} select the first four table rows in order.
+The eight \texttt{four} batches form the fifth row. The arguments
+\texttt{split} and \texttt{stress} select the last two rows, and
+\texttt{refine} repeats three four-letter cases at higher precision.
+
+The calibration group includes zero queries and fixed targets.
+For the binary pairs take three rows, each accepting no letter or
+one of the two letters. The $26$ nonempty tasks give $351$ unordered
+pairs with repetition and equal leaf probabilities. The random binary
+trees use four rows and two or three queries (seed $23927$).
+The cyclic family selects an adjacent pair on three to six addresses.
+The four-letter trees use three rows and a split after each query
+(seed $9273$). The disjoint groups compare disclosure before and
+after the first query. The last group uses four rows with two target
+relations and two possible disclosure times.
+
+\paragraph{Numerical intervals.}
+For a Gram split with candidate blocks summing to $S$ and required
+input $G$, apply the congruence $B^\dagger(\cdot)B$ with
+$B=S^{\dagger/2}G^{1/2}$, where the first factor is the inverse
+square root on eigenvalues above $10^{-9}$ and zero elsewhere.
+If $P$ projects onto those eigenvectors, add
+$G^{1/2}(I-P)G^{1/2}$ to the first block. This restores the sum to
+$G$. For each dual node add the largest negative eigenvalue magnitude
+among its slacks, or zero for positive slacks, to the objective upper
+estimate. The justification is the unit trace argument above.
+
+For the scalar programs process the nodes in tree order. Clip
+increments to the admissible interval and scale down to the linear
+budget. Then scale the weight or amplitude increments down to their
+second budget. The last step only decreases the weight increments.
+The solver uses equality form with nonnegative and second-order cones.
+For dual slack $s$ it adds $2\norm{s-\operatorname{proj}(s)}_1$
+to the dual objective, with projection onto the product cone.
+These instances admit an optimum with every scalar coordinate
+bounded in absolute value by two. Row auxiliaries can take their actual
+norms, the root-difference cone can use $t=\max(0,a+b-\xi_x)$, and
+the leaf slack is at most the sum of its row densities, at most two.
+The correction follows by taking the inner product of the residual
+with that optimum.
+
+The default gap tolerance is $2\cdot10^{-5}$ with $800$ iterations
+at most. Calibration and disjoint groups use $10^{-8}$ and
+$2\cdot10^{-6}$ respectively. The disclosure-time group uses at most
+$750$ iterations. For each group the columns give the maximum of
+$\Vc^{\rm lo}/Q^{\rm hi}$ and the maximum of $\Vc^{\rm hi}/Q^{\rm lo}$
+over its initial instances, rounded outwards in floating point.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Group & Instances & Lower estimate & Upper estimate\\
+\midrule
+Calibration & 6 & 1.71428 & 1.71429 \\
+Binary pairs of tasks & 351 & 1.99998 & 2.00001 \\
+Binary trees & 50 & 1.33332 & 1.33334 \\
+Cyclic address pairs & 8 & 1.18350 & 1.18352 \\
+Four-letter trees & 32 & 1.71427 & 1.73702 \\
+Disjoint groups & 12 & 1.33333 & 1.33334 \\
+Disclosure times & 6 & 1.72609 & 1.72677 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest initial interval widths for $Q,\Vc,V$ were approximately
+$0.000231,0.02645,0.0000195$ respectively. In the initial runs the
+Gram solver reached the iteration limit above tolerance on $16$ of
+$50$ binary trees. The coherent scalar solver did so on $22$ of
+$32$ four-letter trees and $3$ of $6$ disclosure-time instances.
+The table uses the resulting intervals for all these cases.
+We reran four-letter
+instances $15,17,29$ (zero-based) with tolerance $10^{-7}$ and a
+limit of $12{,}000$ iterations. The coherent program reached the
+iteration limit on the first two. For instance $15$ its resulting
+interval was approximately $[0.93409444,0.93409581]$. Across all
+$468$ runs the largest residual in reconstructing the Gram matrices
+on actual tables, checking feasibility and recomputing scores was
+$1.394\cdot10^{-12}$ or less. These numerical intervals use floating
+point throughout. The two disclosure-time certificates above use
+exact integer tests.
+
+\paragraph{The maximum ratio on this family.}
+The largest $\Vc/Q$ among the $465$ instances is exactly two.
+For binary tables every leaf admits a guess with success at least
+$1/2$. With at most one query the maximum budget gives at most
+$p_s^*$ in addition to the guess, for any alphabet.
+
+The remaining cases have four letters and two queries. For two or
+three rows, read two distinct rows and output an accepted row if
+one was observed. Otherwise choose the remaining row if present.
+This succeeds whenever a solution exists. If some row has density
+at least $1/2$ the success probability is at least $1/2$. Otherwise
+the generated leaves have two or three eligible rows of density
+$1/4$. With two such rows success is $7/16$ and the payoff is at
+most $3/4$ by the entry cap. With three it is $37/64$ and the payoff
+is at most one.
+
+For four rows the remaining leaves have at least three eligible
+rows of density $1/4$. Read two uniformly chosen distinct rows and,
+if both miss, guess an unread eligible row. With three eligible
+rows the sample contains two or one of them with equal probability,
+so success is at least $(37/64+7/16)/2=65/128$. With four it is
+$37/64$. The sampling rule in each case is fixed before the final
+relation is known, so the leafwise bounds average over the signal tree.
+Finally, take the binary pair in which both tasks accept only letter
+zero at the third row. Its existence probability is $1/2$, attained
+by guessing that row. Assigning weight one to the accepted entry
+gives $\Vc=1$. Thus the absolute factor in the coherent lower bound
+cannot exceed $1/2$.
+
+\paragraph{An analytic calibration for disjoint pairs.}
+Let $2d$ independent binary rows form $d$ disjoint pairs. Select a
+uniform pair and accept its rows with letter zero. If the pair is
+known before the single query, reading one row and guessing the
+other on a miss gives $Q=3/4$, the probability that a solution exists.
+If the pair is revealed after the query, then
+\[
+ Q=\frac12+\frac1{4\sqrt d},\qquad V=\Vc=\frac12+\frac1{2d}.
+\]
+For the scalar programs the sum of the row maxima is at most one.
+Each row belongs to the selected pair with probability $1/d$, and
+the target has density $1/2$. Equal weights on the zero letters
+attain the resulting bound.
+
+To compute $Q$, decompose a one-query state in the response character
+basis as $v_0+\sum_x(-1)^{Y_x}v_x$. The vectors are orthogonal because
+the nonconstant characters have distinct addresses and the constant
+part has the trivial character or an idle address. A common final
+unitary preserves these inner products. Write $g_j=\norm{v_j}^2$,
+including $g_0$ for the constant part, with rows numbered from one.
+The weights sum to one. For a disclosed pair $i,j$ it suffices to
+output one of its members. Let $A_i$ be the average state projector
+weighted by $\ind_{\{Y_i=0\}}$, and similarly for $A_j$. Independence
+of the signs gives
+\[
+ A_i-A_j=\tfrac12\big(\ket{v_0}\bra{v_i-v_j}
+                         +\ket{v_i-v_j}\bra{v_0}\big).
+\]
+For a measurement effect $0\le E\le I$ choosing $i$, success is
+$\operatorname{tr}A_j+\operatorname{tr}E(A_i-A_j)$.
+In an eigenbasis of the difference, choosing its positive spectral
+projection maximizes this quantity. The trace of $A_j$ is $1/2$
+and the positive part has trace $\sqrt{g_0(g_i+g_j)}/2$.
+Concavity bounds the average gain by
+$\sqrt{g_0(1-g_0)/d}/2\le1/(4\sqrt d)$.
+Choosing the trivial character with squared amplitude $1/2$ and
+spreading the other half uniformly over the nontrivial address
+components attains equality.
+
+\subsection{Constants for serial queries}
+The script checks both inequalities in \eqref{serial:certificate}
+with integers and exact fractions from the Python standard library.
+Over all $4{,}096$ intervals the largest quadratic upper bound
+satisfies $\max_j M_j<0.050863<0.0515$. For the second inequality
+the script checks the two coefficient comparisons for completing
+the square with $E=0.444$. It also gives $1/c_0+5/b_0<97.678<98$
+and checks $108$ coherence identities on $36$ three-row inputs.

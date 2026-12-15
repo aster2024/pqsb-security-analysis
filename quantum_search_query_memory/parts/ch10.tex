@@ -1,0 +1,1022 @@
+\chapter{Exact enumeration and general target sets}\label{ch:10}
+
+Suppose we know how many of the \(N\) indices are marked. If
+exactly half are marked, \(k\) queries suffice to
+return \(k\) distinct marks with certainty. No smaller budget works.
+For a growing \(k=o(N)\) on the same slice, allowing any fixed
+failure probability in \((0,1)\) brings the leading cost down to
+\(k/2\). For a sparse set of \(t=o(N)\) marks the two costs agree to
+leading order when \(k\le t\) and \(k\to\infty\). Finding all \(t\) marks with certainty costs asymptotically
+\(\sqrt{t(N-t)}\) queries whenever \(\min(t,N-t)\to\infty\).
+At fixed success in \((0,1)\), the threshold for growing \(k\le t\)
+is \(\sqrt{N-t}(\sqrt t-\sqrt{t-k})\) when \(t/N\) stays bounded
+away from one. A fixed relative surplus permits exponentially small
+worst-input error. A fixed relative deficit forces exponentially
+small success on a uniform input.
+
+For \(0<c<a<1/2\), \(t/N\to a\) and \(k/N\to c\), the limit
+of \(Q_1/N\) strictly exceeds the limit of \(Q_s/N\) for fixed \(0<s<1\).
+Section~\ref{dense:section} computes the mass of a correct answer on
+the upper Johnson levels. This gives the exact coefficient under the
+density condition \eqref{dense:condition}, which holds for every
+\(0<c<a\le0.432088662091185\ldots\).
+Throughout the open triangle a finite graph approximates the
+coefficient to arbitrary accuracy. Reversing the last queries
+gives a strict gap above the single-level bound at some densities
+near half weight. At $(0.499,0.49895)$ a change of speed instead
+attains that bound (Theorem~\ref{all:point}).
+
+For independent rows, two targets of the same density and maximum
+Walsh bias can have different list coefficients
+(Corollary~\ref{target:equal}). For a fixed single-sink DAG with
+independent uniform XOR tables and a nonempty proper public target
+of density \(p\to0\), a semidefinite program gives a coefficient \(C\).
+With \(P\sqrt p\to\infty\) and \(P\sqrt p=o(Np)\), the optimal
+expected number of distinct hits per query is \((C+o(1))\sqrt p\).
+For \(Q\to\infty\) and \(Q^2p,Q^2/N\to0\), the square root of
+optimal single-hit success is \((C+o(1))Q\sqrt p\). The same
+coefficient sets the saturation scale in \eqref{target:sine}.
+
+\section{Exact answers on a weight slice}\label{exact:results}
+
+Use the serial bit queries of Chapter~\ref{ch:9}, with arbitrary
+finite workspace and exact input-independent unitaries. The parameters
+\(N,t,k\) are known, \(1\le k\le t\le N\). In \(Q_s(N,t,k)\) the
+subscript is the required success probability on every input. In
+particular \(Q_1\) imposes a hard query budget even on the last
+branch to finish. Put \(b=N-t\), \(h=\min(t,b)\) and
+\begin{equation}\label{exact:G}
+ G(u)=\sqrt b\,(\sqrt t-\sqrt{t-u}),\qquad 0\le u\le t .
+\end{equation}
+
+\begin{theorem}[Exact enumeration]\label{exact:one}
+For \(k\to\infty\) and \(k\le t=o(N)\),
+\[
+ Q_1(N,t,k)\sim\sqrt N(\sqrt t-\sqrt{t-k}).
+\]
+For full enumeration along every sequence with \(h\to\infty\),
+\[
+ Q_1(N,t,t)\sim\sqrt{t(N-t)} .
+\]
+On the central slice \(Q_1(2t,t,k)=k\) for every \(1\le k\le t\).
+\end{theorem}
+
+\begin{theorem}[Partial enumeration at fixed success]\label{exact:dense}
+Fix \(0<\eta<1\). If \(k\to\infty\) and \(k\le t\le(1-\eta)N\),
+then \(Q_s(N,t,k)\sim G(k)\) for each fixed \(0<s<1\).
+For every fixed \(\xi>0\), a budget of \((1+\xi)G(k)\) suffices
+for worst-input error \(\exp(-\Omega_{\xi,\eta}(k))\).
+For fixed \(0<\xi<1\), every algorithm with budget at most \((1-\xi)G(k)\) has success
+at most \(\exp(-\Omega_{\xi,\eta}(k))\) on a uniform weight-\(t\) input.
+\end{theorem}
+
+Xu, Xue, Zhang and Wu~\cite[Example~2.11]{XXZW} give the exact
+integer \(\lfloor N/2\rfloor\) for identification at weight
+\(\lfloor N/2\rfloor\). This is the full-output case on that slice.
+Their Theorem~2.10(ii) gives an interval of width at most one for
+identification on a single layer. Theorem~\ref{exact:one} gives an
+explicit leading term away from the center as well. The algorithms
+of Wang et al.~\cite{Wang} and van Apeldoorn, Gribling and
+Nieuwboer~\cite{AGN} treat full enumeration. For partial output,
+\(G'(0)=\tfrac12\sqrt{b/t}\) agrees with the transducer cost for
+one uniform marked state in Dubus, Ladeuze and
+Roland~\cite[Proposition~8]{DLR}.
+
+To see where the two curves separate, consider the state with a
+uniform superposition of correct answers at each input. A query
+can transfer weight between adjacent Johnson levels. Exact preparation
+can require reaching a level that carries exponentially little weight.
+At fixed success we can stop near the typical level of a correct
+answer. Appendix~\ref{exact:transport} constructs the transfers and
+Appendix~\ref{exact:chain} proves both theorems.
+
+\input{parts/dense}
+\input{parts/all_densities}
+
+\section{A program for the list coefficient}\label{target:program}
+
+Use the independent XOR tables of Section~\ref{p8:sec:models}.
+Fix a directed acyclic graph on \(g\ge1\) vertices with unique sink
+\(o\), and write \(d=g-1\). The alphabet is \(Y=\fieldF_2^w\) of
+size \(M\). All row and vertex functions are independent and uniform.
+A query may supply any tuple of parent labels. The public nonempty
+proper target \(S\subset Y\) may vary with the parameters. Put
+\(p=|S|/M\), \(B=Y\setminus S\), and let \(a,b\) be the uniform
+unit vectors on \(S,B\). Free gates may depend on \(S\).
+For a real matrix \(X\) with rows in \(S\) and columns in \(B\), put
+\[
+ D(X)=\max_{h\in Y}\|D_h^S X-XD_h^B\|,\qquad
+ D_h^U=\operatorname{diag}(\chi_h(y):y\in U).
+\]
+The coefficient is
+\begin{equation}\label{target:gamma}
+ \Gamma_d(S)=\min_{X,t}\{t:D(X)\le t,\ \|a-Xb\|\le dt\}.
+\end{equation}
+Equivalently, minimize \(\max\{D(X),\|Y'\|\}\) subject to
+\((X+dY')b=a\). For \(d>0\) take \(Y'=(a-Xb)b^*/d\) in the
+reverse direction. For a single table omit \(Y'\) and write
+\(\Gamma(S)=\Gamma_0(S)\). A bound \(\|L\|\le t\) means
+\(\left(\begin{smallmatrix}tI&L\\L^*&tI\end{smallmatrix}\right)\succeq0\),
+also for a column \(L\). Taking real parts preserves feasibility.
+
+\begin{theorem}[General targets]\label{target:main}
+Suppose \(p\to0\). Write \(C=\Gamma_d(S)\) at each instance.
+Under a hard budget of \(P\) queries let \(K=P\sqrt p\).
+If \(K\to\infty\) and \(K=o(Np)\), the optimal expected number of
+distinct hits satisfies
+\begin{equation}\label{target:list}
+                         \Opt(P)/K=C+o(1).
+\end{equation}
+With joint probability \(1-o(1)\) one can return at least
+\((C-o(1))K\) distinct verified hits, with their values if requested.
+The same optimum to leading order holds when a single error cancels
+the list or when at most \(P\) distinct candidates score individually.
+
+For one hit let \(\opt(Q)\) denote the optimal success probability
+averaged over the tables under a hard budget \(Q\to\infty\). Then
+\begin{align}
+ \opt(Q)/(Q^2p)&=C^2+o(1)
+       &&\text{if }Q^2p,Q^2/N\to0,\label{target:weak}\\
+ \opt(Q)&\sim\sin^2(\min\{CQ\sqrt p,\pi/2\})
+       &&\text{if }Np\to\infty.\label{target:sine}
+\end{align}
+\end{theorem}
+
+The first search estimate includes \(Np\to0\). The coefficient depends
+on the graph only through its size. All the estimates use the value
+of the program at the current target, even along sequences on which
+that value oscillates. By Theorem~\ref{p8:thm:list} and
+\eqref{target:list}, vanishing maximum Walsh bias gives \(C\to1/g\),
+and \(C\to c_G\) exactly under \eqref{p8:eq:aff}. For this comparison
+one can always choose \(N,P\) in the list regime for the given targets.
+
+In the upper bound on success the two matrices in
+\eqref{target:gamma} price a sink query and an internal query
+separately. For the algorithm, a supporting hyperplane gives weights
+on the hits. It also bounds the fourth moment of the norms needed
+to prepare the walk. Appendix~\ref{target:dual} derives these facts.
+Appendix~\ref{target:walk} proves Theorem~\ref{target:main} with
+all preparation queries charged to the budget. The construction
+uses state conversion and quantum walks as in
+\cite{LMRSS,BY,BJY,DLR}. Here the success amplitudes can differ
+among valid rows on a fixed table.
+
+\section{What the largest bias leaves undetermined}\label{target:examples}
+
+Fix \(r\ge1\) independent linear coordinates on \(Y\), with values
+in \(\fieldF_2^r\). Call a character a quotient character if it
+depends only on those coordinates. Suppose \(p\to0\) and the maximum
+absolute mean on \(S\) of all other characters tends to zero.
+Under the uniform law on \(S\) suppose the block probabilities tend
+to \(q_t\), \(t\in\fieldF_2^r\).
+
+\begin{proposition}[Fixed quotient]\label{target:quotient}
+Let \(a_q=(\sqrt{q_t})_{q_t>0}\) and
+\(b_q=2^{-r/2}\one\) on all blocks. Then \(1/\Gamma_d(S)\) tends to
+the largest \(\ell\) for which a real matrix \(J\) satisfies
+\begin{equation}\label{target:compressed}
+ \|\ell a_q-Jb_q\|\le d,\qquad \|J\|\le1,\qquad
+ 2\|J_{\chi_h=\sigma,\,\chi_h=-\sigma}\|\le1
+\end{equation}
+for each quotient character and \(\sigma=\pm1\). The first sign
+selects rows and the second selects columns.
+\end{proposition}
+
+\begin{proof}
+Scale \eqref{target:gamma} by \(1/C\).
+Since \(x\ne y\) on \(S\times B\), averaging
+\(X-D_h^S XD_h^B\) over \(h\) gives \(X\), so \(\|X\|\le D(X)\).
+Compress to uniform unit vectors in each block on both sides.
+Retain only rows of positive limiting mass. Every miss block has
+limiting conditional mass \(2^{-r}\). The two opposite-sign blocks
+of the character difference have disjoint domains and ranges.
+Thus any subsequential limit obeys \eqref{target:compressed}.
+
+Conversely lift \(J\) with the same uniform block vectors. Extend
+the residual \(\ell a_q-Jb_q\) by this row isometry as well. For
+any character outside the quotient, each retained hit block splits
+in proportions \(1/2+o(1)\) and \(1/2+o(1)\), uniformly in the
+character. A block indicator is a fixed finite sum of quotient
+characters, and multiplication preserves the outside class.
+The same estimate holds on miss blocks by sparsity. Restriction to
+one sign therefore multiplies the lengths of the block vectors by
+\(1/\sqrt2+o(1)\) on each side and preserves orthogonality.
+Twice either restricted norm is at most \(\|J\|+o(1)\).
+The discrepancy \(e\) between \(\ell a\) and the sum of the lifted
+matrix applied to \(b\) and the lifted residual has norm \(o(1)\),
+including the omitted blocks. Add \(eb^*\) at cost at most \(2\|e\|\)
+and divide the entire solution by \(1+o(1)\) to meet both bounds.
+This gives the reverse inequality.
+\end{proof}
+
+\begin{corollary}[One occupied block]\label{target:block}
+If all limiting mass lies in one block, write \(u=2^{-r}\). Then
+\[
+ \Gamma_d(S)\longrightarrow (d+h_r)^{-1},\qquad
+ h_r=\frac{1-u+\sqrt{u(1+u)}}{\sqrt2}.
+\]
+For one table the corresponding search coefficients for
+\(r=1,2,3\) are \(8-4\sqrt3,\ 28-12\sqrt5,\ 32/25\).
+\end{corollary}
+
+\begin{proof}
+Translate the occupied block to zero. Write \(v^*\) for the one row
+and \(R^2=\sum_{t\ne0}v_t^2\). Sum the squared sign bounds over the
+nontrivial characters. Each nonzero column occurs \(2^{r-1}\) times,
+so \(R^2\le(1-u)/2\). By Cauchy--Schwarz,
+\[
+ v^*b_q\le\sqrt u\sqrt{1-R^2}+\sqrt{1-u}\,R\le h_r .
+\]
+The expression increases up to \(R=\sqrt{1-u}\).
+Take \(v_0=\sqrt{(1+u)/2}\) and all other entries \(\sqrt{u/2}\).
+These meet every constraint and attain \(h_r\). The residual adds
+\(d\) to the radial length. Squaring the reciprocal at \(d=0\)
+gives the stated values.
+\end{proof}
+
+For instance the target \(\{0\}\times S_1\) of
+Section~\ref{p8:sec:models} gives \(1/(d+\cos(\pi/12))\).
+With two vertices this is \(0.508666190060\ldots\). The optimal
+sink row on the quotient is \((\sqrt3/2,1/2)\), while the internal
+row can be \(b_q^*\).
+
+\begin{proposition}[One biased character]\label{target:bit}
+Suppose one nontrivial character has absolute bias tending to
+\(\alpha\) and the maximum absolute bias of the remaining nontrivial
+characters tends to zero. For a single table,
+\[
+ \Gamma(S)^2\longrightarrow
+ \max\{1,(1+\alpha)(4-2\sqrt3)\}.
+\]
+The transition occurs at \(\alpha=\sqrt3/2\).
+More generally let \(q=(1+\alpha)/2\), \(\varphi=\arccos\sqrt q\),
+\(\theta=\pi/12\), and \(h=\cos\theta\). Then
+\[
+ \lim 1/\Gamma_d(S)=
+ \begin{cases}
+  1+d & \varphi\ge\theta,\\
+  (d+h)/\cos\varphi & \varphi<\theta,\ (d+h)\tan\varphi\le\sin\theta,\\
+  \cos(\theta-\varphi)+\sqrt{d^2-\sin^2(\theta-\varphi)}
+      & \text{otherwise}.
+ \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Order the two blocks with the majority first. For \(q=1\) apply
+Corollary~\ref{target:block}. Otherwise the matrices in
+\eqref{target:compressed} are contractions with both off-diagonal
+entries bounded in modulus by \(1/2\).
+In the first quadrant their images of \(b_q\) fill the unit disk
+intersected with \([0,h]^2\). Each coordinate is at most
+\(h\) by the one-row bound. For angles between \(\theta\) and
+\(\pi/4\), rotation by \(\varphi-\pi/4\) reaches the unit circle.
+For smaller angles use rows
+\((\sqrt3/2,1/2)\) and
+\((\tan\varphi/\tan\theta)(-1/2,\sqrt3/2)\).
+These reach the vertical side. Interchanging both coordinates and
+using convexity fills the region.
+
+The residual enlarges this region by distance \(d\). Row sign
+changes preserve feasibility, so a first-quadrant point has a nearest
+point in that quadrant. The ray meets the outer circular
+arc if \(\varphi\ge\theta\). Below \(\theta\) the vertical side
+extends to height \(\sin\theta\) at abscissa \(h+d\).
+Above that height the nearest point is the corner
+\((h,\sin\theta)\), whose outward normals range from angle zero
+to \(\theta\). Solving the distance equation to that corner gives
+the last branch. At \(d=0\) the reciprocal squared is
+\(\max\{1,q/h^2\}\), as claimed.
+\end{proof}
+
+\begin{corollary}[Equal density and equal maximum bias]\label{target:equal}
+Two sequences of single-table targets can have identical densities
+and maximum bias \(0.86\) at every sufficiently large size, with
+limiting list coefficients \(1\) and strictly more than
+\(0.93/h_2=1.004737615064\ldots\), respectively.
+\end{corollary}
+
+\begin{proof}
+Use two quotient bits. In the first family the first bit is zero with
+probability \(0.93\) and the second is independent and fair. In the
+second family the bits are independent and each equals zero with
+probability \(0.93\).
+The latter block masses are
+\((0.8649,0.0651,0.0651,0.0049)\). In both cases use exactly
+\(10000\lfloor 2^{m/2}/10000\rfloor\) points with \(m\) tail bits.
+Choose the prescribed counts uniformly without replacement within
+blocks. For a nonconstant tail character and a block of size \(n_t\)
+the probability of absolute sample mean above \(e\) is at most
+\(2\exp(-n_t e^2/2)\) by the sampling bound for bounded variables.
+Taking \(e\) a sufficiently large multiple of
+\(\sqrt{m/2^{m/2}}\) and summing over blocks and tail characters
+gives choices with all these means \(o(1)\).
+The quotient biases are \(0.86,0,0\) and \(0.86,0.86,0.7396\).
+Proposition~\ref{target:bit} gives the first answer.
+
+In the second family the first row gives \(0.93\ell\le h_2\).
+Equality forces that row to be \((\sqrt5,1,1,1)/\sqrt8\) by the
+equality conditions in Corollary~\ref{target:block}. Its norm is one,
+so all other rows are orthogonal to it. For any nonzero \(t\), use
+the character with kernel \(\{0,t\}\). The first row on the opposite
+two columns has norm \(1/2\). The sign constraint forces row \(t\)
+to sum to zero there. Hence \(J_{tt}=-\sqrt5 J_{t0}\), and for
+\(t=01,10\) the required row sums give
+\[
+ |J_{t0}|=2\ell\sqrt{0.0651}/(\sqrt5-1).
+\]
+For the character with kernel \(\{0,11\}\) the reverse sign block
+has column zero of norm \(\sqrt2\) times this number, greater than
+\(1/2\) at \(\ell=h_2/0.93\). Compactness excludes equality.
+\end{proof}
+
+\localappendices
+\section{Moving probability between Johnson levels}\label{exact:transport}
+
+Return to the slice notation of Section~\ref{exact:results}.
+Write \(H=\binom Nt\), and use the projections \(E_j\) and ranks
+\(m_j\) of Section~\ref{p8:sec:lower}. For \(t>N/2\) identify the
+levels by complementation. A phase query changes sign under this
+identification. For \(0\le j<h\) put
+\[
+ s_j=\frac{2\sqrt{(t-j)(b-j)}}{N-2j}.
+\]
+On a uniform hidden input the joint state is
+\(H^{-1/2}\sum_x\ket x\ket{\psi_x}\).
+Its hidden marginal is the transpose of the Gram matrix of the
+algorithm vectors divided by \(H\). Equal marginals permit a free
+change of purification. The map between corresponding
+algorithm vectors preserves the norm of every linear combination,
+so it is an isometry on their span and extends to a unitary after
+enlarging the workspace.
+
+\paragraph{A single edge.}
+At query boundaries use a marginal \(\sum_j p_j E_j/m_j\), initially
+\(p_0=1\). Allocate masses \(x,y\) from levels \(j,j+1\) to their
+common edge. For \(0<f\le x\), set \(x'=x-f,\ y'=y+f\). We can
+make this change in one query whenever
+\begin{equation}\label{exact:angle}
+ \sin\Delta=\frac{f}{\sqrt{xy'}+\sqrt{x'y}}\le s_j,\qquad
+ \Delta=\arcsin\sqrt{\frac{y'}{x+y}}-\arcsin\sqrt{\frac y{x+y}} .
+\end{equation}
+The identity follows by rationalizing the sine difference. For
+\(f=0\) set \(\Delta=0\) and idle.
+
+By \eqref{p8:eq:split} and \eqref{p8:eq:coupling} there are unit
+vectors \(u,v\) in the two levels on which a coordinate phase
+\(Z_i\) acts as \(\left(\begin{smallmatrix}c&s_j\\s_j&-c\end{smallmatrix}\right)\)
+with \(c^2=1-s_j^2\). For \(w=\sqrt x\,u\pm\sqrt y\,v\) use the
+joint component
+\[
+ (N!)^{-1/2}\sum_{\pi\in S_N} P_\pi w
+       \otimes\ket{\pi,\pi(i),-},
+\]
+where \(P_\pi\) permutes the hidden coordinates. The permutation
+average of \(ww^*\) is \(xE_j/m_j+yE_{j+1}/m_{j+1}\) by invariance
+and the level traces. After a query the same calculation applies to
+\(Z_iw\), since \(Z_{\pi(i)}P_\pi=P_\pi Z_i\).
+The displayed vector specifies a purification. The algorithm prepares
+it by the free isometry above, with the permutation label on its own
+side. Orthogonal tags add the marginals of different components, so
+all edges can share the same query if their allocations fit the
+masses at each level. Unused mass takes the \(\ket+\) response.
+
+Let \(\alpha=\arcsin\sqrt{y/(x+y)}\) and \(\beta=\arcsin s_j\).
+For \(\alpha+\beta\le\pi/2\) choose the sign that adds the two
+right amplitudes. The resulting right mass is
+\((x+y)\sin^2(\alpha+\beta)\ge y'\). Otherwise pair \(x\) with
+\(y_0=xc^2/s_j^2\le y\), cancel the left amplitude and idle the
+remaining \(y-y_0\). If this operation transfers \(F\ge f\), split
+it and the identity into tagged components with amplitudes scaled
+by \(\sqrt{f/F}\) and \(\sqrt{1-f/F}\). This implements the requested
+transfer exactly.
+
+\begin{lemma}[A density of finite support]\label{exact:window}
+For every \(\epsilon>0\) there is \(C_\epsilon\) such that for each
+\(D_*\ge1\) a probability density supported on an interval of length
+\(C_\epsilon D_*\) has the following property. Rescale any window
+of length \(1\le D\le D_*\) to \([-1,1]\) and put \(q=1/D\).
+Split its mass into left and right portions \(x,y\) at \(q\)
+and \(x',y'\) at \(-q\). Then \(\sin\Delta\le(1+\epsilon)q\)
+in \eqref{exact:angle}.
+\end{lemma}
+
+\begin{proof}
+For integers \(r\ge2\) take density proportional to
+\(\min(u,L-u)^{r-1}\) on \([0,L]\), zero elsewhere, with
+\(L=4r^2D_*\). Suppose a sequence of windows violates the bound
+as \(r\to\infty\), allowing \(D_*\) to vary. Then \(f>0\), and
+\(q\le1-\gamma\) for some fixed \(\gamma>0\) since \(\sin\Delta\le1\).
+On a window meeting the peak the density ratio is at most
+\((1-2D_*/L)^{-(r-1)}=1+O(1/r)\). Constant density gives \(q\).
+A uniform relative change \(o(1)\) affects each integral in
+\eqref{exact:angle} by that relative order, even as \(q\to0\),
+since \(f\) is the integral over the middle interval.
+
+Reflect a decreasing window if necessary. This replaces
+\((x,y,x',y')\) by \((y',x',y,x)\) and preserves the ratio.
+The rescaled density is proportional to \((a+u)_+^{r-1}\) with
+\(a+q>0\). Set \(B=a+1\) and pass to a subsequence on which \(r/B\)
+has a limit in \([0,\infty]\). For a finite limit \(\lambda\),
+\(B\to\infty\) and
+\((r-1)\log(1+(u-1)/B)=\lambda(u-1)+o(1)\) uniformly.
+For density \(e^{\lambda u}\), direct integration gives
+\[
+ \sin\Delta=
+ \frac{\sinh(\lambda q)}
+ {\sinh(\lambda(1+q)/2)+\sinh(\lambda(1-q)/2)}
+ =\frac{\sinh(\lambda q/2)}{\sinh(\lambda/2)}\le q
+\]
+by convexity, with the continuous value at zero. The same relative
+comparison again excludes a violation.
+
+If \(r/B\to\infty\), put \(C=a+q>0\) and use density
+\(r(a+u)_+^{r-1}\) without normalization. Then
+\[
+ f\le2qrC^{r-1},\quad x=C^r-(a-1)_+^r\sim C^r,\quad
+ y'=B^r-(a-q)_+^r\sim B^r .
+\]
+The subtracted powers have relative size at most \(e^{-r/B}\).
+Keeping only \(\sqrt{xy'}\) in the denominator gives
+\[
+ \frac{\sin\Delta}{q}\le(2+o(1))\frac rB(C/B)^{r/2-1}=o(1)
+\]
+since \(B-C\ge\gamma\). Hence a fixed sufficiently large \(r\)
+works with \(C_\epsilon=4r^2\).
+\end{proof}
+
+\begin{lemma}[Exact preparation]\label{exact:prepare}
+Fix \(1\le J\le h\) and \(\epsilon>0\).
+Any permutation-invariant hidden marginal supported on levels
+\(0,\ldots,J\) can be prepared in at most
+\begin{equation}\label{exact:budget}
+ \left\lceil (1+\epsilon)\sum_{j<J}1/s_j+C_\epsilon D_*\right\rceil
+ \quad\text{queries},\qquad D_*=\max_{j<J}(1+\epsilon)/s_j .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write \(D_j=(1+\epsilon)/s_j\), \(S_j=\sum_{i<j}D_i\) and
+\(a_j=S_j+D_j/2\). Cut the real axis at the \(J\) points \(a_j\).
+The masses in the resulting intervals specify the level weights.
+Start the density of Lemma~\ref{exact:window} on
+\([-C_\epsilon D_*,0]\) and translate it one unit to the right
+per query. Only finitely many integrals are needed to specify the gates.
+
+Allocate to edge \(j\) the mass in
+\([S_j-1/2,S_{j+1}-1/2]\) before each translation.
+These windows have disjoint interiors. Since every \(D_j\ge1\),
+each window lies in its two neighboring levels and contains
+\([a_j-1,a_j]\). This last interval supplies precisely the mass
+crossing \(a_j\). In rescaled coordinates the cut moves from
+\(1/D_j\) to \(-1/D_j\), so the lemma permits every transfer in
+the same query. The new level mass is the old mass plus incoming
+flow minus outgoing flow. At the stated time the left endpoint of
+the support has reached \(S_J>a_{J-1}\), hence all mass lies at \(J\).
+For a desired distribution \((p_j)\) use separate tags with initial
+amplitudes \(\sqrt{p_j}\), run each prefix up to its own terminal
+level and idle after arrival. The zero level needs no queries.
+A final change of purification gives any joint state with that marginal.
+\end{proof}
+
+\section{The levels of a correct answer}\label{exact:chain}
+
+Take the joint target
+\begin{equation}\label{exact:state}
+ \ket\Omega=\frac1{\sqrt H}\sum_{x\in\mathcal X_{N,t}}\ket x
+     \binom tk^{-1/2}\sum_{\substack{L\subseteq x\\ |L|=k}}\ket L .
+\end{equation}
+Its marginal is invariant. For a fixed \(L\) let \(C_L\) project
+onto the inputs containing \(L\), and put \(E_{<J}=\sum_{j<J}E_j\).
+
+\begin{lemma}[Conditional levels]\label{exact:law}
+Start at level \(j_0=0\) on the slice of weight \(t-k\) with \(b\)
+zeros. Insert \(k\) ones in succession. At current weight \(t'\)
+and level \(j\) put \(r=t'-j,\ l=b-j\). Stay at \(j\) with
+probability \((r+1)/(r+l+1)\) and move to \(j+1\) with probability
+\(l/(r+l+1)\). The law of \(j_k\) gives the level masses of
+\(\ket\Omega\) and satisfies
+\begin{equation}\label{exact:compression}
+ \|C_LE_{<J}\|^2=\Pr_0[j_k<J].
+\end{equation}
+For \(A(u)=(t-u)(b-u)\), fixed \(\delta>0\) and \(b\ge2/\delta\),
+\[
+ \Pr_0[|A(j_k)-(t-k)b|\ge\delta bk]
+ \le 2\exp(-\delta^2 b^2 k/(8N^2)).
+\]
+\end{lemma}
+
+\begin{proof}
+Identify a unit vector in \(\operatorname{ran} C_L\) with a vector
+on the smaller slice. On inserting a one, \eqref{p8:eq:split} gives
+the squared component of \(e_1\) in the new level \(j\) as
+\((t'+1-j)/(t'+1+b-2j)\). Above half weight use \(e_0\) on the
+complement, with the same result. At \(j=b\) the level cannot rise.
+Distinct old basis vectors occupy orthogonal planes even after
+projection to either new level. Thus squared norms evolve by the
+stated chain for any initial mixture of levels. Chains started in
+order cannot cross before meeting, and can move together afterwards.
+The largest probability below \(J\) therefore occurs at initial
+level zero. The uniform unit vector on the conditional slice attains
+it, which proves \eqref{exact:compression} by taking the norm of
+\(E_{<J}C_L\). This vector is the normalized column of
+\eqref{exact:state} for \(L\). All columns give the same law.
+
+The product \(rl\) starts at \((t-k)b\) and ends at \(A(j_k)\).
+Its change is \(l\) or \(-r\), with conditional mean
+\(l/(r+l+1)\in[0,1]\). Subtracting these means gives martingale
+increments bounded in modulus by \(N\). The total drift is at most
+\(k\le\delta bk/2\), so Azuma's inequality gives the estimate.
+\end{proof}
+
+\paragraph{An incidence-matrix formula.}
+The same law has the explicit form
+\begin{equation}\label{exact:mass}
+ \Pr_0[j_k=j]=
+ \frac{m_j\binom{t-j}{k-j}\binom{N-k-j}{t-k}}
+      {\binom Nt\binom tk},\qquad 0\le j\le h ,
+\end{equation}
+where a negative lower index gives zero. The matrix of
+the indicators \(L\subseteq x\) is \(U^{t-k}/(t-k)!\) for the
+raising operator of Section~\ref{p8:sec:lower}. On the lift
+\(U^{k-j}z/(k-j)!\) of a unit kernel vector it gives
+\(\binom{t-j}{k-j} U^{t-j}z/(t-j)!\).
+For \(j\le\min(k,h)\) the squared singular value is therefore
+\[
+ \binom{t-j}{k-j}^{\!2}
+ \frac{\binom{N-2j}{t-j}}{\binom{N-2j}{k-j}}
+ =\binom{t-j}{k-j}\binom{N-k-j}{t-k}.
+\]
+Multiply by the rank and divide by the squared Frobenius norm
+of the incidence matrix to obtain \eqref{exact:mass}.
+The remaining levels have zero mass by Lemma~\ref{exact:law}.
+
+\begin{proof}[Proof of Theorem~\ref{exact:dense}]
+Set \(D(u)=\sqrt{tb}-\sqrt{A(u)}\) on \([0,h]\). For \(u<h\),
+\[
+ D'(u)=\frac{N-2u}{2\sqrt{A(u)}},\quad
+ D''(u)=\frac{(t-b)^2}{4A(u)^{3/2}},\qquad
+ \sum_{j<J}1/s_j=\sum_{j<J}D'(j)\le D(J).
+\]
+The last bound extends to \(J=h\) by integration.
+For \(0<\delta\le1/4\) take \(u_-=(1-\delta)k\) and
+\(u_+=\min(t,(1+\delta)k)\). There are unique \(z_\pm\in[0,h]\)
+with \(A(z_\pm)=(t-u_\pm)b\). Thus
+\(z_\pm(N-z_\pm)=bu_\pm\), \(z_\pm\ge\eta u_\pm\) and
+\(D(z_\pm)=G(u_\pm)\). We use
+\[
+ G(u_-)\ge(1-\sqrt\delta)G(k),\qquad
+ G(u_+)\le(1+2\sqrt\delta)G(k).
+\]
+The relative loss is
+\(\delta(\sqrt t+\sqrt{t-k})/(\sqrt{t-u_-}+\sqrt{t-k})\),
+at most \(\sqrt\delta\) since \(t-u_-\ge\delta t\).
+For \(v=(t-k)/k>0\) rationalization bounds the relative gain by
+\(\min(\delta,v)(1+\sqrt{1+1/v})\). It increases up to \(v=\delta\)
+and decreases thereafter, with maximum
+\(\delta+\sqrt{\delta(1+\delta)}<2\sqrt\delta\). At \(k=t\) the gain is zero.
+
+\paragraph{Upper bound.}
+Take \(J=\lfloor z_+\rfloor\). If \(u_+=t\), retain all levels.
+Otherwise Lemma~\ref{exact:law} bounds the mass \(\tau\) above \(J\)
+by \(\exp(-\Omega_{\delta,\eta}(k))\). Define the desired state by
+projecting \(\ket\Omega\) onto the retained levels and normalizing.
+Its marginal is invariant, hence has constant diagonal \(1/H\).
+The squared distance from \(\ket\Omega\) is
+\(2(1-\sqrt{1-\tau})\le2\tau\). Simultaneous permutations of inputs
+and answers fix both states. Thus the squared distance between
+conditional vectors is the same on each input, and the error on
+each is at most \(2\tau\). Lemma~\ref{exact:prepare} prepares the
+new state directly.
+
+For \(0<\epsilon\le1\) and \(k<t/3\), \(A(J)\ge tb/2\) gives
+\(D_*=O_\eta(\sqrt{N/t})\), whereas \(G(k)\ge k\sqrt{b/t}/2\).
+For \(k\ge t/3\), \(1/s_{h-1}=(N-2h+2)/(2\sqrt{N-2h+1})\)
+gives \(D_*=O(\sqrt N)\) and \(G(k)=\Omega_\eta(\sqrt{Nt})\).
+Hence \(C_\epsilon D_*=o(G(k))\) for fixed \(\epsilon\).
+Choose \((1+\epsilon)(1+2\sqrt\delta)<1+\xi\) and use
+\(D(J)\le G(u_+)\) in \eqref{exact:budget}.
+
+\paragraph{Lower bound.}
+Take \(J=\lceil z_-\rceil\). For \(j<J\),
+\(A(j)>(t-k)b+\delta bk\), so \eqref{exact:compression} is
+exponentially small uniformly in \(L\).
+Write \(d_j=\sum_{\ell<\min(j,J)}1/s_\ell\).
+The left sum up to \(J-1\) differs from the integral there by at
+most \(D'(J-1)-D'(0)\). The remaining integral to \(z_-\) costs at
+most \(D'(z_-)\). Hence
+\[
+ d_J\ge G(u_-)-2D'(z_-),\qquad
+ D'(z_-)\le N/(2\sqrt{\delta tb})=o(G(k)).
+\]
+Choose \(\sqrt\delta<\xi/4\), so \(d_J\ge(1-\xi/2)G(k)\)
+eventually.
+
+Weight the hidden register by \(W=\sum_j e^{\theta d_j}E_j\)
+with \(\theta=c\sqrt{t/N}\). For each coupled plane below \(J\),
+the singular values of \(WZ_iW^{-1}\) have product one and squared
+sum \(2+4s_j^2\sinh^2(\theta/s_j)\). Its log norm is
+\[
+ \arsinh(s_j\sinh(\theta/s_j))\le(1+\xi/4)\theta .
+\]
+Indeed, \(\theta/s_j\le c/(2\sqrt{\delta\eta})\), so a sufficiently
+small fixed \(c>0\) works on all planes. All other blocks have norm
+one. The initial weighted norm is one and free gates commute with
+\(W\). At \(T\le(1-\xi)G(k)\) the norm at levels at least \(J\)
+is at most \(\exp(\theta[(1+\xi/4)T-d_J])=\exp(-\Omega_{\xi,\eta}(k))\)
+since \(\theta G(k)\ge c\sqrt\eta\,k/2\).
+On lower levels the success projection is a direct sum over answers,
+with norm bounded by \(\max_L\|C_LE_{<J}\|\).
+Adding the two norms and squaring proves the uniform-input bound.
+The two estimates imply the assertion for fixed \(s\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{exact:one}]
+Lemma~\ref{exact:law} places \(\ket\Omega\) entirely on levels up
+to \(\min(k,h)\), since each insertion raises the level by at most
+one. For sparse inputs take \(J=k\) in \eqref{exact:budget}.
+Uniformly for \(j<k\), \(1/s_j\sim\sqrt{N/(t-j)}/2\).
+By the integral comparison in \eqref{p8:eq:sum} the sum is
+asymptotic to \(F(N,t,k)\), and its largest term divided by the
+sum is \(O(1/\sqrt k)\). For full enumeration use \(J=h\).
+Then the sum is at most \(D(h)=\sqrt{tb}\) and the last term is
+\(O(\sqrt N)=o(\sqrt{tb})\). First take the upper limit at fixed
+\(\epsilon\), then let \(\epsilon\downarrow0\). Measurement of
+\(\ket\Omega\) always succeeds. Theorem~\ref{exact:dense} supplies
+the lower bounds, since \(G(k)/F(N,t,k)\to1\) in the sparse case
+and for full output we may use the smaller of the two weights.
+Complementation of a bit costs a free response flip, and knowing
+either full set determines the other.
+
+When \(N=2t\) every \(s_j=1\). A component tagged for level \(j\)
+can rise one whole level per query until arrival, so \(k\) queries
+prepare \(\ket\Omega\). After fewer than \(k\) queries any state
+lies below level \(k\) by \eqref{p8:eq:split}. The chain from zero
+has positive probability of rising on all \(k\) insertions.
+Thus \(\|C_LE_{<k}\|<1\) for every answer. No nonzero output
+component below level \(k\) can be supported entirely on inputs
+consistent with its answer, as exact success requires.
+\end{proof}
+
+\input{parts/dense_proof}
+\input{parts/transport_graph}
+\input{parts/density_examples}
+
+\section{Comparing a hit with a miss}\label{target:dual}
+
+Use the notation of Section~\ref{target:program}.
+Let \(\mathcal K=\{Xb:D(X)\le1\}\), and let \(\mathbb B\) be the
+Euclidean unit ball on \(S\). The averaging identity in the proof of
+Proposition~\ref{target:quotient} shows that \(D\) is a norm
+dominating the operator norm. Thus \(\mathcal K\) is compact, and
+\(\mathbb B/2\subseteq\mathcal K\subseteq\mathbb B\) by testing
+\(X=vb^*/2\) for unit \(v\). The maximum length in direction \(a\)
+in \(\mathcal K+d\mathbb B\) is \(1/C\), attained by compactness.
+Since \(D(ab^*)\le\sqrt{2/(1-p)}\) by \eqref{p8:eq:chars},
+\[
+           1/g\le C\le (d+\sqrt{(1-p)/2})^{-1}.
+\]
+
+\begin{proof}[Upper bounds in Theorem~\ref{target:main}]
+Use scaled optimal matrices \(D(X)\le1,\ \|Y'\|\le1\) with
+\((X+dY')b=a/C\). Condition on background tables as in
+Section~\ref{p8:sec:compare}. For each internal vertex \(v\), let
+\(E_v\) project its label and those of its internal descendants
+onto their uniform states. On one hidden row use the map
+\[
+ \mathcal A=C\left(I\otimes X+\sum_{v\ne o} E_v\otimes Y'\right).
+\]
+It takes the normalized initial miss state to the normalized initial
+hit state and has norm at most \(gC\). We verify \eqref{p8:eq:map}
+with \(\gamma=C(1+4d/\sqrt M)\).
+Fix the vertex and parent tuple in a query and use a Walsh response.
+At the sink the first term costs at most \(C\) at a true tuple
+by \(D(X)\le1\), and a false tuple gives identical background phases.
+At an internal vertex this term commutes. The queried vertex's own
+projection has commutator norm at most one with the common self-adjoint
+query unitary by its off-diagonal blocks. Thus that term costs at most
+\(C\). For a strict ancestor \(v\), the true-tuple projection \(L_z\)
+fixes at least one label averaged by \(E_v\), along the last edge of
+a path to the query. Hence \(\|L_zE_v\|\le M^{-1/2}\).
+Subtract the common background query. Each remaining difference has
+norm at most two and is supported on \(L_z\) on both sides. The two
+products together cost at most \(4C/\sqrt M\) per ancestor.
+All other terms commute. Taking the maximum over addresses proves
+the claim.
+
+Put \(\tau=\sqrt{p/(1-p)}\). Equation~\eqref{p8:eq:drift} gives
+\(d_*\le\tau\gamma\), \(\rho\le\tau^2g^2C^2\). As \(Pp=o(K)\)
+and \(K\to\infty\), Lemma~\ref{p8:lem:score} gives the upper bound
+in \eqref{target:list} for all scores. For one hit project all
+hidden rows onto the tensor product of the graphs of \(\tau\mathcal A\).
+This space contains the initial state. A query leaks norm at most
+\(\tau\gamma\) from the space by the single-row bound on each address
+block. The success projection restricted to it has norm at most
+\(\tau gC\) by taking a direct sum over the reported address. Thus
+\(\sqrt{\opt(Q)}\le\tau(gC+Q\gamma)\), sufficient for
+\eqref{target:weak}. For small \(p\),
+\begin{equation}\label{target:angle}
+ \arcsin\sqrt{\opt(Q)}\le \arcsin(\tau gC)+Q\arcsin(\tau\gamma).
+\end{equation}
+The angle to the product space increases by at most
+\(\arcsin(\tau\gamma)\) per query by comparison with the image of
+the nearest unit vector in the space. Free gates preserve the space.
+Apply the angle triangle inequality once more to the kernel of the
+success projection. For bounded \(Q\sqrt p\) the right side is
+\(CQ\sqrt p+o(1)\), and beyond saturation the unit bound suffices.
+\end{proof}
+
+\paragraph{A supporting functional.}
+Choose a unit supporting normal \(\psi\) of
+\(\mathcal K+d\mathbb B\) at \(a/C\). Independent row signs preserve
+\(\mathcal K\), so \(\psi\ge0\) since every coordinate of \(a\) is
+positive. Let \(H=\max_{D(X)\le1}\psi^*Xb\) and \(L=d+H\).
+Then \(1/2\le H\le1\). Equality in the two support bounds gives
+\begin{equation}\label{target:support}
+ \psi^*a=CL,\qquad Xb=a/C-d\psi,\qquad \psi^*Xb=H .
+\end{equation}
+The ball contributes its unique maximizing point \(d\psi\).
+
+Write \(T_h X=X-D_h^S XD_h^B\), so \(D(X)=\max_h\|T_hX\|\).
+Extend the functional \((T_h X)_h\mapsto\psi^*Xb\) from this image
+without increasing its norm. By finite-dimensional Hahn--Banach
+and duality of the operator and nuclear norms there are real \(F_h\)
+with \(\sum_h T_h F_h=\psi b^*\) and \(\sum_h\|F_h\|_*=H\).
+Here \(T_h\) is self-adjoint for the trace pairing and the dual of
+a maximum norm is the sum norm. Replacing \(F_h\) by \(T_hF_h/2\)
+preserves the equation and cannot increase the sum, hence preserves
+optimality. The remaining two opposite-sign blocks have additive
+nuclear norms. Their singular value decompositions give
+\[
+ 2\sum_j\lambda_j\ell_j r_j^*=\psi b^*,\qquad
+ \lambda_j>0,\qquad\sum_j\lambda_j=H ,
+\]
+where the unit vectors \(\ell_j,r_j\) are supported respectively on
+\(\chi_{h_j}=\sigma_j\) and \(\chi_{h_j}=-\sigma_j\).
+Every term satisfies \(\ell_j^*T_{h_j}(X)r_j=1\) since each is at
+most one and the weighted sum equals \(H\). The contraction therefore
+maps \(r_j\) to \(\ell_j\) and its transpose maps \(\ell_j\) to \(r_j\).
+On their respective supports these identities give
+\(\ell_j(y)=2(Xr_j)_y\) and \(r_j(x)=2(X^*\ell_j)_x\).
+
+Write \(s=|S|,\ n=|B|\). In a register with basis indexed by \(j\)
+define
+\[
+ u_y(j)=\sqrt{2s\lambda_j}\ell_j(y),\quad
+ v_x(j)=\sqrt{2n\lambda_j}r_j(x),\quad z_y=\sqrt s\,\psi_y .
+\]
+Then \(\langle u_y,v_x\rangle=z_y\). Multiplying the support
+identities by \(\lambda_j\ell_j(y)\) and \(\lambda_j r_j(x)\)
+respectively and summing gives
+\begin{equation}\label{target:norms}
+ \|u_y\|^2=2s\psi_y(Xb)_y,\qquad
+ \|v_x\|^2=2n b_x(X^*\psi)_x .
+\end{equation}
+In particular \(\E_B\|v_x\|^2=2H\) and
+\(\E_B\|v_x\|^4=4\|X^*\psi\|^2\le4\), uniformly in the alphabet.
+
+\section{A walk with weighted output}\label{target:walk}
+
+\begin{proof}[Achievability in Theorem~\ref{target:main}]
+Order the \(d\) internal vertices topologically. Join consecutive
+prefix lengths \(j-1,j\) by two ports, one at each end, for
+\(1\le j\le d\). A port carries the row and its true prefix of the
+indicated length. The sink register carries the complete internal
+prefix. Extend \(u_y\) by \((z_y,z_y)\) at each pair of ports to
+form \(U_y\), and \(v_x\) by \((1,-1)\) to form \(V_x\).
+For fixed labels we suppress the corresponding prefix registers.
+By \eqref{target:support} and \eqref{target:norms},
+\begin{align*}
+ \langle U_y,V_x\rangle&=z_y,&
+ \|U_y\|^2&=2z_y/C,\\
+ W:=\E_B\|V_x\|^2&=2L,&
+ \E_B\|V_x\|^4&=O_g(1).
+\end{align*}
+The \(2dz_y^2\) added on the hit side cancels the term
+from \(-d\psi\) in \(Xb\). We have
+\(\E_S z_y=CL,\ \E_S z_y^2=1\) and
+\(z_y^2\le W\|U_y\|^2\), so \(0\le z_y\le 2W/C=O_g(1)\).
+
+\paragraph{One query per step.}
+The query operation \(Z\) swaps the two ports of each edge.
+It XORs the vertex label into a blank slot on the forward move
+and erases it on the reverse move. All parents lie in the shorter
+prefix. At the sink the operation on coordinate \(j\) for true value
+\(t\) is multiplication by \(\sigma_j\chi_{h_j}(t)\). Route the
+selected slot or Walsh response to one common port by reversible
+swaps, retain the edge or sink coordinate, and undo the routing
+before flipping the direction tag. The public signs are free.
+These actions share one XOR query. The subspace of true prefixes
+is invariant and \(ZU_y=U_y,\ ZV_x=-V_x\) on the respective rows.
+
+Construct a public projection \(R\) at each prefix and a unit
+root vector \(r\) at the empty prefix such that
+\begin{equation}\label{target:root}
+ Rr=r,\qquad RU_y=U_y,\qquad RV_x=\beta r,\qquad
+ \beta\langle U_y,r\rangle=z_y .
+\end{equation}
+For \(d>0\) take the first left port for \(r\), with \(\beta=1\).
+Fix the root, project each intermediate pair of incoming and
+outgoing ports onto \((1,1)\), and at the last prefix project onto
+the span of the vectors \((z_y,u_y)\). The miss vector
+\((-1,v_x)\) is orthogonal to that span. Apply these same operations
+for each possible prefix of a given length.
+For \(d=0\), project \(u_y/z_y\) for any \(z_y>0\) onto
+\(\operatorname{span}\{v_x\}\) to obtain \(r_0\).
+It has inner product one with every \(v_x\), so it is nonzero and
+independent of the choice. Take \(r=r_0/\|r_0\|\),
+\(\beta=1/\|r_0\|\), and project onto the span of \(r\) and all
+\(u_y\). The projection of each \(u_y\) onto the miss span is
+\(z_y r_0\), so \(v_x-\beta r\) is orthogonal to every generator.
+This proves \eqref{target:root}. In both cases \(\beta^2\le W\),
+and choosing \(z_y\ge1\) in \eqref{target:root} gives
+\(\beta^2\ge C/2\).
+
+Take the direct sum of \(R\) over rows. Define
+\[
+ \xi=N^{-1/2}\sum_i\ket{i,r},\qquad
+ \mathcal W=(2R-I-2\ket\xi\bra\xi)Z,\qquad
+ F=(NW)^{-1/2}\sum_{i:Y_i\in B}\ket{i,V_{Y_i}} .
+\]
+The first factor in the walk is a reflection since \(R\xi=\xi\).
+Write \(f\) for the fraction of hits on the table. By
+\eqref{target:root}, \(ZF=-F\) and \(RF\) is \(\beta/\sqrt{NW}\)
+times the sum of miss roots. Subtracting its uniform component gives
+\begin{equation}\label{target:signal}
+ \langle\xi,ZF\rangle=-\beta(1-f)/\sqrt W,\qquad
+ \|(\mathcal W-I)F\|=2\beta\sqrt{f(1-f)/W}.
+\end{equation}
+
+\paragraph{Preparing the miss component.}
+For \(T\to\infty\) walk steps choose an odd \(A\asymp\sqrt T\) and
+put \(\mu=\sin(\pi/(2A))/\sqrt W\). Starting with a uniform row,
+compute all true labels in \(g\) queries. For a miss \(x\) with
+\(\mu\|V_x\|\le1\) load \(\mu V_x\) under an active flag, and put
+the remaining amplitude under an idle flag. On all other rows use
+only the idle flag. Copy the required prefixes into fresh registers
+and uncompute the original labels in \(g\) queries. Write \(F'\)
+for \(F\) restricted to the retained rows. The active component is
+\(\sin(\pi/(2A))F'\). Amplitude amplification~\cite{BHMT} with
+\((A-1)/2\) iterations uses \(A\) applications of this circuit or
+its inverse. Reflection about the prepared state after a sign flip
+on the active part rotates by twice the initial angle. Thus the new
+active vector is
+\[
+ F_0=\frac{\sin(A\arcsin(\sin(\pi/(2A))\|F'\|))}{\|F'\|}F',
+\]
+with zero vector at \(\|F'\|=0\). Idle branches stay idle throughout.
+
+For independent tables \(\E\|F\|^2=1-p\). With any one row forced
+to be a hit the mean becomes \((1-1/N)(1-p)\). In both laws,
+independence and the fourth moment give
+\[
+ \operatorname{Var}(\|F\|^2)=O_g(1/N),\qquad
+ \E\|F-F'\|^2\le\mu^2\E_B\|V_x\|^4/W=O_g(A^{-2}).
+\]
+Here the squared norm on discarded misses is bounded by \(\mu^2\)
+times the fourth power. Except on an event of probability \(o(1)\),
+the squared norm of \(F\) differs from its mean by at most \(N^{-1/4}\)
+and the discarded squared norm is at most \(1/A\), by Chebyshev's
+and Markov's inequalities. On these tables
+\(\|F_0-F\|=O_g(N^{-1/4}+p+A^{-1/2})\) by the angle formula,
+and \(F_0\) is exactly zero on hits.
+
+\paragraph{Reading a hit.}
+Put \(F_j=\mathcal W^jF_0\) and
+\(D_T=\sum_{j<T}\langle\xi,ZF_j\rangle\).
+Unitarity and \eqref{target:signal} give
+\(\|F_j-F\|\le\|F_0-F\|+2j\sqrt f\).
+For a hit row \(i\) of value \(y\) with \(z_y>0\), the unit vector
+\(e_i=\ket{i,U_y/\|U_y\|}\) is fixed by \(Z\) and by \(2R-I\).
+Its initial amplitude vanishes. Summing its increments gives
+\[
+ \langle e_i,F_T\rangle=
+ -\frac{2\langle U_y,r\rangle}{\sqrt N\,\|U_y\|}D_T,\qquad
+ |\langle e_i,F_T\rangle|^2=\frac{2Cz_y}{N\beta^2}|D_T|^2 .
+\]
+Compute the labels afresh in \(g\) queries and keep them.
+Controlled by these labels, flag the projection onto \(e_i\) for
+each such hit, keeping all workspace. Zero-weight rows never score.
+The preparation uses exactly \(m=T+2gA+g\) queries on every table.
+With \(Z_*=\sum_{i:Y_i\in S}z_{Y_i}\), on the above event and
+when \(T\sqrt f=o(1)\) its success probability \(u\) satisfies
+\begin{equation}\label{target:weighted}
+ u=(1+o(1))\frac{T^2 C Z_*}{LN},\qquad
+ \pi_i:=\Pr(i\mid\text{success})=z_{Y_i}/Z_*
+       \quad(Y_i\in S).
+\end{equation}
+The conditional law is exact whenever \(u>0\). Indeed, \(D_T/T\)
+differs from \(-\beta/\sqrt W\) by
+\(O_g(f+\|F_0-F\|+T\sqrt f)\), and \(\beta/\sqrt W\) is bounded
+away from zero. This gives relative control even for very small \(u\).
+
+\paragraph{Rare hits.}
+For \eqref{target:weak} take \(T=Q-O_g(\sqrt Q)\) so that \(m\le Q\)
+and \(T/Q\to1\). Weight the table law by \(Z_* /(NpCL)\), which
+has mean one. Expanding the sum shows that this law picks a uniform
+row, forces a hit with value weighted by \(z_y\) on \(S\), and leaves
+the other rows independent. Under it \(\E T^2 f\le T^2(p+1/N)=o(1)\).
+By Markov's inequality \(T^2 f\) is at most the square root of
+this upper bound with probability \(1-o(1)\). The preparation event
+also holds with probability \(1-o(1)\) under this law. Integrating
+\eqref{target:weighted} on their intersection under the original law
+therefore gives at least \((C^2-o(1))Q^2p\).
+
+\paragraph{Many hits.}
+When \(Np\to\infty\), take \(T=\lfloor p^{-1/4}\rfloor\).
+With probability \(1-o(1)\) both \(f/p\) and \(Z_* /(NpCL)\)
+are within \((Np)^{-1/4}\) of one by their variances, since the
+second moment of a row weight including misses is \(p\).
+Intersect with the preparation event. Uniformly there, for
+\(\alpha=\sqrt u,\ \alpha_0=TC\sqrt p\),
+\[
+ |\alpha/\alpha_0-1|\le e=o(1),\qquad
+ \sum_i\pi_i^2\le\max_i\pi_i=O_g(1/(Np)).
+\]
+One can take \(e\) to be a sufficiently large graph-dependent
+multiple of \(N^{-1/4}+A^{-1/2}+p+T\sqrt p+(Np)^{-1/4}\).
+If \(Q\sqrt p\) is bounded below by a positive constant, use the
+largest odd \(j\le\min\{Q/m,\pi/(2\alpha_0)\}\) for an outer
+amplification. Since \(m/T\to1\),
+\(j\arcsin\alpha=\min\{CQ\sqrt p,\pi/2\}+o(1)\).
+Together with \eqref{target:angle} this proves \eqref{target:sine}
+on these sequences. When \(Q\sqrt p\to0\), \(Q^2/N\to0\) as well
+and \eqref{target:weak} gives relative precision. The two cases
+cover all sequences by passage to subsequences.
+
+\paragraph{Distinct records.}
+For a fixed table the success vector is the same pure record at
+each use. In Lemma~\ref{p8:lem:batch} replace the uniform law on
+\(h\) indices by \(\pi\) and \(1/h\) by \(\sum_i\pi_i^2\).
+To justify this change, the tag swap in Appendix~\ref{p8:app:batch}
+moves the entire record. Its compression still appends \(\alpha\ket v\)
+or contracts against \(\alpha\bra v\) for the normalized success
+record \(\ket v\). Thus \eqref{p8:eq:walk} and the length estimate
+are unchanged. The uncompressed term alters at most the final slot,
+and preparation still costs norm error \(O(L_b e)\) for initial
+packet length \(L_b\). The same prefix projection therefore changes
+event probabilities by \(o(1)\) and leaves \(q\) records in
+\(\ket v^{\otimes q}\). Their indices are independent draws from
+\(\pi\). The expected loss to duplicates is at most
+\(\binom q2\sum_i\pi_i^2\) by counting pairs.
+
+Set \(B_0=P\alpha_0/m\sim CK\) and take
+\[
+ L_b=\lfloor\min\{\sqrt{B_0},1/\sqrt e\}\rfloor,\qquad
+ \delta=\sqrt{L_b/B_0+1/L_b+e+B_0/(Np)+g\alpha_0/m},
+\]
+with \(1/\sqrt e=\infty\) at zero. Let
+\(B_{\rm out}=\lfloor(1-3\delta)B_0\rfloor\) and
+\(q=\lfloor(1+\delta/2)B_{\rm out}\rfloor\).
+Then \(L_b e=o(1)\), \(\delta=o(1)\), and the modified left
+side in the second condition of \eqref{p8:eq:batch-hyp} is
+\(O_g(\delta^2)=o(\delta)\). Since
+\(q-B_{\rm out}\sim\delta B_{\rm out}/2\), the probability of
+excess duplicates is \(O_g(B_{\rm out}/(\delta Np))+o(1)=o(1)\).
+The main term of \eqref{p8:eq:batch-cost} is at most
+\((1+\delta)(1-3\delta)P+m\). Initialization and verification
+cost \(O(L_bm/\alpha_0+gq)=o(\delta P)\), and
+\(m/P=\alpha_0/B_0=o(\delta)\). Even off the event the circuit
+respects the budget and returns only checked hits or the empty set.
+As \(B_{\rm out}=(C-o(1))K=o(P)\), this proves the lower bound
+for all scores and completes the proof.
+\end{proof}
+
+\section{Finite calculations}
+\begingroup\small
+
+The integer transport test uses a piecewise polynomial cumulative
+mass function of degree 10 and rounds
+each window width up from \(1.12/s_j\). The proof in
+Appendix~\ref{exact:transport} uses real widths and rounds the total
+query count once. On the 45 nontrivial slices through size 10, the
+script compares 540 conditional compressions with the insertion
+chain. For \(2\le N\le34\) and \(1\le k\le t<N\), it checks all
+$50{,}762$ level masses against the incidence formula using rational
+arithmetic.
+
+For Theorem~\ref{dense:main} we also check 528 walks and compare
+six integrals with numerical quadrature. At \(a=1/5,\ c=7/50\),
+mpmath interval arithmetic at 45 digits bounds the maximum on
+\([2^{-10},8]\) using 149 subintervals with the curvature estimate
+of Appendix~\ref{dense:proof}. A coarser estimate takes 215.
+The calculation includes both tails and checks the opposite signs
+of \(C_E-I\) at the two points in the high-density example.
+
+For Theorem~\ref{all:point}, 92-digit mpmath interval arithmetic
+certifies the three comparisons in Appendix~\ref{all:examples}
+on \(25\), \(279\) and \(11\) pieces, respectively. With outward
+integer rounding in units of \(10^{-32}\), the corresponding counts
+are \(18\), \(240\) and \(9\), with \([z,0.4951]\) checked separately.
+The sharper curvature estimate gives the stated enclosure with
+\(33\) chords. The integer calculation uses \(909\) chords for
+the wider enclosure in the appendix.
+
+Two scripts use mpmath to check the three search coefficients in
+Corollary~\ref{target:block}. A numerical solution of the compressed
+program agrees with the single-bias formula at eight biases for each
+of three graph sizes. For the second family of Corollary~\ref{target:equal},
+the dual and primal computations give floating-point estimates
+\(1.008548410156\) and \(1.008548410481\). The proof of strict
+separation uses the sign constraints in \eqref{target:compressed}.
+\par\endgroup

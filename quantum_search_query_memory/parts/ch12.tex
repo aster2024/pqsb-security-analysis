@@ -1,0 +1,196 @@
+\chapter{Open problems}\label{ch:12}
+
+\section{Precomputation and disclosure}
+
+\subsection*{Classical lists before a random disclosure (Chapter~\ref{ch:2})}
+\begin{itemize}
+\item Determine whether a list of $P$ records gives a constant-factor
+replacement when the verifier checks two entries addressed by the output.
+
+\item Extend the constant-factor formulas of Theorems~\ref{adv:main},
+\ref{share:rows} and~\ref{share:mass} to arbitrary overlapping relations
+with budgets \(P,S,T\) without enumerating all tables.
+
+\item Determine whether the ratio of optimal quantum to classical
+success at the same \(P,S,T\) can grow without bound for a single-row
+verifier.
+
+\item For succinctly specified weights, determine the gate and workspace costs of
+generating a list with the guarantee of \eqref{p1:eq:B}.
+\end{itemize}
+
+\subsection*{Quantum memory under progressive revelation (Chapter~\ref{ch:3})}
+\begin{itemize}
+\item Determine the optimal lower factor $c_*\in[1/98,1/2]$ in
+Proposition~\ref{p3:ratios}.
+
+\item Characterize the coherent value on arbitrary signal trees with parallel
+widths that change between rounds.
+
+\item For short graph rounds, determine the cost of intermediate labels
+retained in a classical transcript across signals.
+
+\item Bound the memory advantage for joint acceptance tests on two output
+rows when the output bound must control
+two labels at once.
+\end{itemize}
+
+\subsection*{Selection and delayed reprogramming (Chapter~\ref{ch:4})}
+\begin{itemize}
+\item For several interleaved adaptive disclosures, bound
+ordinary advantage in terms of expected query cost.
+
+\item For an intermediate cutoff \(0<P<q\) and a growing number of adaptively chosen distinct names, determine the tight advantage by closing the gap between \(A(P)\) in the lower bound and \(\sqrt{s}\,A(P)\) in the cutoff-dependent upper bound of Theorem~\ref{p4:thm:cutoff}.
+
+\item Find the tight distinguishing advantage with public retry counts across
+multiple slices.
+
+\item For repeated adaptive requests on the same slice, derive bounds that account for repeated successful salts and short retry caps.
+
+\item Determine how the bounds change when the observer chooses the predicate from its query history.
+
+\item For general evaluation graphs with shared internal functions, determine when the transfer preserves query depth.
+\end{itemize}
+
+\section{Iterated hashing and cumulative memory}
+
+\subsection*{Search on hash chains and graphs (Chapter~\ref{ch:5})}
+\begin{itemize}
+\item Find the optimal search curve for distinct starting points of a common
+random function when trajectories can merge.
+\end{itemize}
+
+\subsection*{Cumulative memory on hash graphs (Chapter~\ref{ch:6})}
+\begin{itemize}
+\item Decide whether lists attain \eqref{p2:eq:allrange} with
+$H_*=1$ for all precomputation budgets.
+
+\item For collisions of full output labels, find a sharp bound on
+cumulative cost when $N=M$.
+
+\item At $w\ge48\log(2g)$, determine the maximum of $C_{\rm cl}(H,w)/(wA(H))$
+over single-sink graphs of bounded indegree.
+
+\item Identify which lower bounds persist when
+capacity is averaged over measurement branches.
+\end{itemize}
+
+\section{Time and space for collision problems}
+
+\subsection*{Collision finding and element distinctness (Chapter~\ref{ch:7})}
+\begin{itemize}
+\item For general circuits with peak space, decide whether
+$N\win=\widetilde O(T^\alpha S)$ for some fixed $\alpha<4-\sqrt2$.\footnote{%
+For $\alpha=18/7$ and $1\le T\le N$, Lemma~\ref{av:matrix} and
+\eqref{curve:outer} of Appendix~\ref{curve:proof} give the following
+sufficient condition. Use the notation of Section~\ref{av:section}
+and charge the ports. On each tape require a partition as in that
+section at $L=\lceil T^{4/7}\rceil$ with \eqref{av:dom} for
+$1\le r\le N$ and an $O(L)$-query $R$ designating $O(s)$ readable
+qubits. At a common integer $q\asymp h(s)$ with
+$q\ge\max\{h(s),s(U),s_B\}$ require $r\beta=\widetilde O(qL^{5/2})$
+and $\|\eta_B\|_{u(q)}+\|c\|_{u(q)}=\widetilde O(qL^{3/2})$.
+Both bounds, including all logarithmic powers, must hold uniformly
+over blocks and circuits. At logarithmic space, substituting the worst-case
+cost of pure Gram averaging from Proposition~\ref{perm:space} into
+the label-symmetric bound $T^2S=\Omega(N\log N)$ gives the cubic
+scale $T^3=\Omega(N)$.}
+
+\item Determine whether the scalar tail bound \eqref{p6:eq:tail} extends
+to every block with a table-dependent input vector.
+
+\item Determine whether the scalar response $\eta_U$ of
+Appendix~\ref{curve:proof} satisfies $\|\eta_U\|_{2q}=\widetilde O(L\sqrt q)$
+uniformly over the block lengths and orders considered there.
+
+\item Prove or refute the full moment bound
+\eqref{p6:eq:fullmoment} for all orders $q\ge s$.
+
+\item Determine whether $\Xi\le\widetilde O(T^2 S)$, equivalently
+$-Z_1-Z_2\le\widetilde O(T^2 S)$, for unrestricted circuits
+as in Proposition~\ref{path:signed}.
+
+\item Decide whether general algorithms with constant success
+must satisfy $T^2S=\Omega(N)$ or even $T^2S=\Omega(N\log N)$
+(see Proposition~\ref{p6:prop:cross}).
+
+\item Find the optimal query and space tradeoff for deciding element
+distinctness on $[n]\to[n^2]$ without label symmetry, including whether
+the $n^{4/9}$ space exponent in Corollary~\ref{cap:ed} is sharp at
+$T=O(n^{2/3})$.
+
+\item For the injection versus exactly two-to-one promise in
+Corollary~\ref{cap:promise}, determine the optimal tradeoff under
+adaptive forward queries, including whether the $n^{2/9}$ space
+exponent is sharp at $T=O(n^{1/3})$.
+
+\item Determine whether \eqref{p6:eq:cumsmall}, \eqref{p6:eq:cumulative}
+and the tradeoff of Corollary~\ref{curve:transfer}
+hold when readable memory is averaged over measurement branches and
+reserved ports retain their full charge.
+\end{itemize}
+
+\subsection*{Claws, modular sums and multiple collisions (Chapter~\ref{ch:8})}
+\begin{itemize}
+\item For square tables with separate records and peak space, decide
+whether $\tau^{8/3}S=\Omega(N)$ extends beyond the range of
+Corollary~\ref{pb:square} to every $K$ without label symmetry,
+where $\tau=T/K$.
+
+\item Under label symmetry with separate records on a square table,
+determine the sharp space cost when $\log(N/K)=o(\log N)$
+in the range of Theorem~\ref{mc:batch}.
+
+\item Find the range of $K$ for which the fixed point bound of
+Theorem~\ref{p7:pairs} holds with $\tau$ in place of $T$.
+
+\item For compact coherent output with unrestricted repeated writes,
+determine whether \eqref{p7:tape} needs its logarithmic term.
+
+\item Determine whether the space exponent $2/9$ is sharp for
+interleaved claw search at $O(N^{1/3})$ queries on two square tables.
+
+\item For fixed $d\ge2$, determine the optimal peak space at constant
+success for prescribed sum search on $\lceil N^{1/d}\rceil$ rows
+with $O(N^{1/(d+1)})$ queries.
+
+\item For fixed $d\ge2$, determine whether the space exponent
+$2d/(3(d+1))$ in Corollary~\ref{ext:decision} is sharp at
+$O(n^{d/(d+1)})$ queries.
+
+\item Determine the optimal peak space for triple collision search
+on a square table without label symmetry at constant success
+and $O(N^{3/7})$ queries.
+
+\item Determine the minimum peak space in bits for general circuits
+in the $o(T)$-word regimes of Proposition~\ref{filter:main}.
+
+\item Determine which remaining budgets of Proposition~\ref{ext:alg}
+allow general circuits to attain the minimum visit orders in
+$o(T)$ words for triples or lists of $K$ disjoint pairs.
+
+\item Decide whether the query exponent $(3+\sqrt2/4)/(7+\sqrt2/2)$
+of Corollary~\ref{pb:small} is sharp for triple search with
+subpolynomial space on superlinear domains.
+\end{itemize}
+
+\section{Enumeration and amortized queries}
+
+\subsection*{Enumeration and lists of distinct hits (Chapters~\ref{ch:9} and~\ref{ch:10})}
+\begin{itemize}
+\item Find the optimal enumeration cost curve without advance knowledge of the weight.
+
+\item Characterize the pairs \(0<c<a<1/2\) for which the
+coefficient \(q_*(a,c)\) of Theorem~\ref{all:limit} equals
+\(\mathcal T(a,c)\).
+
+\item Establish how far the fixed-graph estimates extend when
+the graph grows with the table.
+\end{itemize}
+
+\subsection*{Amortized queries (Chapter~\ref{ch:11})}
+\begin{itemize}
+\item Characterize the zero-error amortized expected cost of an arbitrary
+fixed finite relation by a single-instance formula that permits
+correlated choices of answers as in Proposition~\ref{zero:counter}.
+\end{itemize}

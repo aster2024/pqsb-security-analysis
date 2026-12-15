@@ -1,0 +1,133 @@
+\section{Iterating the scalar response for lists}\label{pb:proof}
+
+\begin{proof}[Proof of Theorem~\ref{pb:many}]
+Use a common capacity at all cuts. Write
+$\eta_U=\sup_\sigma(\E_y(\tr\sigma A_y)^2)^{1/2}$
+over density matrices on the entrance. We first prove, for every
+integer $q\ge h$ and $1\le L\le N$,
+\begin{equation}\label{pb:iter}
+ \|\eta_U\|_q\lesssim_n\Lambda^2 L^{p_n'}q^{b_n}.
+\end{equation}
+For $n\ge1$ the bound also holds for $\sqrt{\D_q(U)}$.
+The initial estimate follows from \eqref{ext:scalar} of
+Appendix~\ref{ext:sumproof}.
+Write $p=p_n'$, $b=b_n$, $a=a_n$, $c=c_n$.
+The recursion preserves $1<p\le3/2$, $0<b<1$ and $p+b\le2$,
+since the last inequality gives $a(1+b)\le1$.
+
+\paragraph{A scalar estimate inside the two-copy calculation.}
+Let $q'=\lceil1000q\Lambda\rceil$. In Lemma~\ref{p7:weight}
+use $B_y=A_y/(4L^2)$. This is a positive contraction of degree
+at most $2L$ by Lemma~\ref{p7:diff}. Markov's inequality gives
+\eqref{p7:eta} with $\eta=e\|\eta_U\|_{q'}/(4L^2)$ outside
+probability $e^{-q'}$. Jensen gives the same bound for the
+constant family $\E_w B_w$. Rescaling \eqref{p7:high} replaces
+$\sqrt{\D_{q'}(U)}$ by $\|\eta_U\|_{q'}$ in \eqref{p7:record}.
+The errors in restoring the row and in the double commutator
+in Lemma~\ref{p7:response} use \eqref{p7:revisit} and
+\eqref{p7:two} and still cost $O(q'L^3)$. Consequently, for
+its projected preparation with $r$ queries,
+\[
+ N\sum_e\|E_e(U)g\|_2^2\lesssim
+ qL^3\Lambda^4+r\|\eta_U\|_{q'} .
+\]
+
+In Appendix~\ref{p7:recapp}, the two-copy test for $\D_q(U)\ge1$
+uses $O(qL)$ preparation queries with $P^{-1}\le R^{8q}$.
+For a subblock $W$ of length at most $\ell$, averaging row $i$
+of its stack at a fixed target costs $O(q'\ell^3)$ in squared
+norm by \eqref{p7:one}, \eqref{p7:two} and \eqref{p7:trace}.
+The remaining terms are the record forms for $A_y^W$ and
+$\E_w A_w^W$ on the prepared vector before and after the first
+copy of $U$. Both preparations retain $P$. Applying the preceding
+scalar estimate to these forms gives
+\[
+ \sqrt{\D_q(U)}\lesssim\sum_W
+ (q\ell^3\Lambda^4+qL\|\eta_W\|_{q'})^{1/2}.
+\]
+The scalar test concerns the weights in the record forms.
+The outer two-copy vector can be entangled throughout.
+
+If $q^b\ge L^{2-p}$ then $q\ge L$ and
+$q^{1+ab}\ge L^{1+a(2-p)}=L^{2-a}$.
+Thus the bound $\sqrt{\D_q(U)}\le4L^2$ suffices at depth $n+1$.
+Otherwise take $\ell=\lceil(Lq^b)^a\rceil\le L$ and at most
+$2L/\ell$ blocks. Applying \eqref{pb:iter} to each gives
+\[
+ \frac{\D_q(U)}{L^2}\lesssim_n\Lambda^4
+ (q\ell+q^{1+b}L\ell^{p-2})
+ \lesssim_n\Lambda^4 L^a q^{1+ab}.
+\]
+This also holds when $\D_q(U)<1$. Take square roots and use
+$\eta_U^2\le\|Z_U\|$ by testing on $\sigma\otimes\sigma$.
+This completes the induction.
+
+\paragraph{A segment with an independent entrance.}
+Use the notation of Lemma~\ref{p7:tail}. Let $q=4H_0$,
+$D=X^a q^c$, $1\le k\le H_0$ and $X\ge k$. We prove its
+$e^{-Ak}$ conclusion for any fixed $A>0$ under
+\begin{equation}\label{pb:threshold}
+ N\ge C_{A,n}\Lambda^4 X^2 D/k .
+\end{equation}
+This ensures $X\le N$. If $D\ge X$ use the $X^3/k^2$ condition
+in that lemma. Otherwise $q<X$ because $c\ge1-a$. Put
+$L=\lceil D/q\rceil=\lceil(Xq^{b-1})^a\rceil$.
+The unrounded value lies between one and $X$, so $qL\le2D$ and
+$Xq^bL^{p-2}\le D$. For every block prefix of length at most $L$
+and every allowed preparation with $r=O(X)$, the commutator
+bound and \eqref{pb:iter} give
+\[
+ N\sum_e\|E_e(U)g\|_2^2\lesssim_n
+ \Lambda^4(qL^3+X L^p q^b)\lesssim_n\Lambda^4 L^2D.
+\]
+
+Use the matching vectors $F_j(i)$ and differences $\delta_j(i)$
+of Appendix~\ref{p7:tailapp}. In \eqref{p7:expand} each predecessor
+$f=B_{D'}F$ can be prepared as $4^{-|D'|}f$ by the endpoint
+projections and equality checks there, with $O(X+k)$ queries.
+For $\|f\|_2\ge R^{-5H_0}$, $P^{-1}\le16^{H_0}R^{10H_0}\le R^{8q}$.
+The other components contribute at most
+$2\sqrt k M^{k+1}R^{-5H_0}\le R^{-2H_0}$ by counting and
+$\|E_e(U)\|\le2$. Apply Cauchy--Schwarz over at most $k$
+predecessors of each matching and then sum by predecessor.
+The first term of \eqref{p7:expand} has norm at most
+$\epsilon\|F_{j-1}(0)\|_2+R^{-2H_0}$ with
+$\epsilon=C_n\sqrt k L\Lambda^2\sqrt{D/N}$.
+
+For $W=\max_{j\le k}z^j\|F_j(0)\|_2$ and
+$D_*=\max_{j\le k,i\le L}z^j\|\delta_j(i)\|_2$,
+Lemma~\ref{p7:layers} at degree at most $X+2k$ now gives
+\[
+ D_*\le z\epsilon W+z^k R^{-2H_0}+CzL\sqrt{X/N}\,D_* .
+\]
+Fix $z\ge2e^{1+A/2}$. Since $L^2X/N\lesssim kL/(C_{A,n}Xq)$,
+a large $C_{A,n}$ absorbs the last term. Starting at $W=1$,
+iterate $W_{\rm next}\le W+D_*$ over at most $2X/L$ blocks.
+As in \eqref{p7:growth},
+\[
+ \ln W_{\rm end}\lesssim_n z\sqrt k X\Lambda^2\sqrt{D/N}
+       +Xz^k R^{-2H_0}\le k
+\]
+by \eqref{pb:threshold} and $X\le N$. For compact output apply
+this bound for each choice of the position and record signs of
+Appendix~\ref{p7:tailapp}. The length fits $h_+$. Averaging the
+squares preserves interference within a string and cancels it
+between distinct strings of equal length. Hence in either convention
+\eqref{p7:list} gives $\sqrt{p_k}\le e^k(3/\sqrt N+1/z)^k\le e^{-Ak/2}$.
+
+\paragraph{From a segment to the list.}
+The degree argument of Theorem~\ref{p7:many} gives $T\ge K$ for
+large $N$. Use $k=k_*$ and $m=\lfloor K/k\rfloor$ segments with
+$X=\lceil T/m\rceil\le3\tau k$. For $K\le H_0$ the single
+segment starts independently. Otherwise $k=H_0$. Under
+\eqref{pb:threshold}, the segment argument of that theorem
+bounds success by $m2^S e^{-Ak}$ for separate records, by
+dominating each entrance by $2^S$ times the maximally mixed state.
+For compact records the same prefix projections bound success
+amplitude by $m\sqrt{(B_{\rm out}+1)2^S e^{-Ak}}$.
+Extensions of distinct prefixes of equal length stay orthogonal,
+and Cauchy--Schwarz accounts for the possible lengths. Since
+$m\le M$, the definition of $H_0$ makes either estimate incompatible
+with constant success for sufficiently large fixed $A$. Negating
+\eqref{pb:threshold} and substituting $X\le3\tau k$ proves the claim.
+\end{proof}

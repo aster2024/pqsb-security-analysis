@@ -1,0 +1,490 @@
+\section{Checksums and restricted access to labels}\label{rev:proof}
+
+\begingroup
+\setlength{\emergencystretch}{4em}
+\begin{proof}[Proof of Proposition~\ref{rev:checksums}]
+Identify labels with \(4m\)-bit strings. Take disjoint sets \(A,B\)
+of \(r,r^2\) addresses. In either circuit a discrepancy on \(A\)
+may trigger a search on \(B\) for a computed label \(z\).
+From the uniform vector perform \(r\) Grover iterations, with two
+queries per iteration. Idle when inactive. When \(B\) initially
+contains no \(z\), changing one entry to \(z\) rotates the search
+state by \(2r\arcsin(1/r)\) relative to the unchanged state. Thus
+the squared distance is
+\[
+ d_r=4\sin^2(r\arcsin(1/r))=\Omega(1).
+\]
+For a target independent of \(H_B\), absence has probability at least
+\(1-r^2/N\). All checksums use a constant number of words, by reading
+and uncomputing one value at a time. A constant number of sweeps of
+\(A\) and the search give the stated budgets.
+
+\paragraph{Parity checks.}
+Assign distinct nonzero binary strings \(c_a\) of equal length to
+\(a\in A\), and let \(h\) take the first bit. Prepare
+\(F(H)=\ket{S(H)}\), \(S(H)=\bigoplus_{a\in A}h(H_a)c_a\).
+On input \(x\) and table \(G\), if \(x\oplus S(G)=c_a\), activate
+the search with target \(G_a\). Keep the activation flag and target,
+clear temporary registers and replace \(x\) by \(x\oplus S(G)\).
+This is reversible, with fixed output on the true execution.
+For \(a\in A\),
+\[
+ Q_aF(H)=\tfrac12(\ket{S(H)}-\ket{S(H)\oplus c_a}).
+\]
+Only the second term activates on the true table. For each \(b\in B\)
+its contribution to \(J\) is at least \((1-r^2/N)d_r/4\).
+For \(J_2\) keep the original input and replace row \(a\) by \(y\).
+When \(h(y)\ne h(H_a)\), both tables with this replacement activate
+with target \(y\), and the other two idle. The contribution is at
+least \((1-r^2/N)d_r/2\). For \eqref{p6:eq:revisit}, replacing \(a\)
+by \(w\) with flipped bit activates the first term instead. Its
+retained target \(w\) is orthogonal to the original target \(H_a\),
+although the replacement at \(b\) uses \(H_a\) throughout.
+This gives at least \((1-r^2/N)d_r/8\) per pair. There are \(r^3\)
+such pairs.
+
+Since \(Q_b F=[Q_b,U]F=0\), we have
+\[
+ [Q_a,[Q_b,U]]F=-[Q_b,U]Q_a F
+\]
+even before multiplying by \(G_{ab}\).
+Given \(H_a=H_b\) and no other copy in \(B\), averaging over the new
+value at \(b\) removes the unique mark with probability \(1-1/N\).
+Every removal gives the same search vector. Thus the summed squared
+norm of either term after imposing equality is at least
+\[
+ \frac{r^3}{4N}(1-1/N)^{r^2-1}(1-1/N)^2d_r .
+\]
+Meanwhile \(\C(UF)=0\) and \(\C(F)^2\le16r(r-1)/N\), since only
+rows in \(A\) enter \(F\) and \(\|Q_aQ_bF(H)\|\le4\).
+
+\paragraph{Two field sums.}
+Choose distinct \(\alpha_i\in\mathbb F_{2^{4m}}\) and prepare the
+basis state for
+\(S(H)=(\sum_{i\in A}H_i,\sum_{i\in A}\alpha_i H_i)\).
+Compute \((d_0,d_1)=x-S(G)\). If \(d_0\ne0\) and
+\(d_1/d_0=\alpha_i\), set the flag and copy \(z=G_i+d_0\) to a
+clean register. Otherwise idle. Uncompute the temporary registers,
+run the controlled search, and subtract \(S(G)\) from \(x\) only
+on the inactive branch. Keep the flag. This controlled permutation
+again makes the true output fixed.
+
+On input \(x=S(H)\) with table \(H^{a:w}\), every \(w\ne H_a\)
+gives \(i=a,\ z=H_a\) and the same retained registers. When \(w=H_a\)
+the difference on \(B\) vanishes. If \(H_a\) was absent in \(B\),
+the vector obtained by averaging \(\Delta_b^y U\) over row \(a\)
+at fixed \(y\), then setting \(y=H_a\) and applying it to \(F(H)\),
+has norm \((1-1/N)\sqrt{d_r}\).
+The first field sum is injective in \(H_a\), so \(\|P_aF(H)\|=1/\sqrt N\).
+The averaged difference has norm at most two. Hence
+\[
+ J_0\ge r^3(1-r^2/N)
+       \left((1-1/N)\sqrt{d_r}-2/\sqrt N\right)_+^2.
+\]
+On the true table \(\Delta_b^{H_a}U F=0\) for \(b\in B\), so
+\(A\times B\) costs at most \(4r^3/N\) in \(J\). The other nonzero
+terms cost at most \(16r^2\).
+
+\paragraph{The common-label moment.}
+Write \(M\) for the largest multiplicity in \(B\) and \(P_y\)
+for the input projection onto activation with target \(y\).
+Changes in \(A\) contribute at most \(4rI\) to \(A_y^U\).
+For changes in \(B\), distinct basis inputs have orthogonal difference
+vectors by the retained controls and the reversible final translation
+independent of \(B\). If the target differs from \(y\), only previously
+marked rows can matter. Consequently
+\[
+ A_y^U\preceq4(r+M)I+4r^2P_y,\qquad
+ \|M_U\|\le C\big((r+M)^2+(r+M)r^2/N+r^4/N\big),
+\]
+where the second inequality uses \(\sum_yP_y\preceq I\) and
+\(\sum_y P_y\otimes P_y\preceq I\). A union bound gives
+\(\Pr(M\ge j)\le N\binom{r^2}jN^{-j}\le N^{1-j/2}\).
+For \(j\ge4\) this is at most \(e^{-j\ln N/4}\). Integrating the
+tail gives \(\|M\|_{2p}=O(1+p/\ln N)\), which is \(O(r)\) for the
+stated orders. Since \(r^4=N\), the moment estimate follows.
+\end{proof}
+\endgroup
+
+\subsection{Independent replacements with weights}\label{rev:ind}
+For any \(L\)-query block the hybrid proof of Lemma~\ref{p6:lem:single}
+gives, simultaneously for every \(u\),
+\begin{equation}\label{rev:hyb}
+ (\Delta_i^u U)^\dagger\Delta_i^u U\preceq
+ R_i=4L\sum_{h=1}^L W_h^\dagger\Pi_{h,i} W_h,\qquad
+ \sum_i R_i\preceq4L^2I .
+\end{equation}
+Here \(W_h\) is the true prefix before call \(h\) in the block and
+\(\Pi_{h,i}\) its address projection. In the telescoping sum each
+difference has norm at most two on this address, and squaring the sum
+costs \(L\) by Cauchy--Schwarz.
+
+\begin{lemma}[Scalar record moments]\label{rev:scalar}
+Give each row a fixed nonnegative weight \(v_i(y)\le B\) with
+\(\|v_i\|_2\le R\). Starting in a fixed state, use \(n\) calls
+and a fixed workspace projection of average success \(P>0\).
+Normalize the successful vector globally by \(1/\sqrt P\), obtaining
+\(g\). Compress the uniform table as in Lemma~\ref{p6:lem:weights}.
+For the record \(D\) let \(W=\sum_{i:D_i\ne\perp} v_i(D_i)\).
+For positive integers \(m\),
+\[
+ \|W\|_{L^m(\Pr_g)}\le P^{-1/m}(mB+4nR).
+\]
+For \(P=1,\ m=1\) one can use \(4nR\).
+\end{lemma}
+\begin{proof}
+Condition on the other compressed coordinates. A scalar increment
+\(u(y)\) over an empty row pulls back to \(Q\operatorname{diag}(u)Q\).
+Its difference from \(\operatorname{diag}(u)\) has norm at most
+\(2\|u\|_2\) by the decomposition in Lemma~\ref{p1:lem:budget}.
+The query commutes with the diagonal, so the change costs at most
+\(4\|u\|_2\). For \(1\le h\le m\) use \((W+(m-h)B)^h\).
+The single-row increment is bounded by
+\(h v_i(y)(W^-+(m-h+1)B)^{h-1}\), where \(W^-\) omits that row.
+Pull back the other coordinates and sum over the orthogonal address
+blocks. Since \(W^-\le W\) on compressed records, the expectations
+before the final projection satisfy
+\[
+ Z_h(j+1)\le Z_h(j)+4hR Z_{h-1}(j),\qquad Z_0(j)=1 .
+\]
+Induction using the binomial expansion gives \(Z_h(j)\le(mB+4jR)^h\).
+For the first moment start at zero. The final projection commutes
+with the nonnegative observable and normalization divides its
+expectation by \(P\).
+\end{proof}
+
+\begin{lemma}[One and two independent replacements]\label{rev:weighted}
+Let \(0\le w_i\le L,\ \|w_i\|_2\le R,\ R\ge1\), and let \(u,v\)
+be independent uniform labels independent of \(H\). Put
+\begin{align*}
+ M_1&=\sum_i\E_u w_i(u)(\Delta_i^u U)^\dagger\Delta_i^u U,\\
+ M_2&=\sum_{i\ne j}\E_{u,v} w_i(u)w_j(v)
+                (D_{ij}^{u,v})^\dagger D_{ij}^{u,v}.
+\end{align*}
+For \(q\) as in Section~\ref{rev:classes} or any larger integer and
+\(K=q\lambda LR\), \(\|M_1\|_{[q]}\le CK\) and
+\(\|M_2\|_{[q]}\le CK^2\).
+\end{lemma}
+\begin{proof}
+Take \(v_i=w_i+\E w_i\) in Lemma~\ref{rev:scalar}. For a globally
+normalized vector function \(g\), write \(X(g),Y(g)\) for the weighted
+squared differences obtained by replacing \(U\) by \(g\) in \(M_1,M_2\)
+and averaging \(H\). Center on each changed row. Integration over the
+old label removes the cross term, giving
+\begin{align*}
+ X(g)&=\sum_i\E_H v_i(H_i)\|Q_i g\|^2=\E_g W,\\
+ Y(g)&=\sum_{i\ne j}\E_H v_i(H_i)v_j(H_j)\|Q_iQ_j g\|^2\le\E_g W^2 .
+\end{align*}
+The second identity applies the first one twice on distinct rows.
+The compressed description follows by projecting onto the nonempty
+coordinates.
+
+Suppose \(g\) uses \(O(qL)\) queries with \(P^{-1}\le(2N)^{O(q)}\)
+as in Lemma~\ref{rev:scalar}. The same holds for \(Ug\) by retaining
+the flag. Taking \(m=\lceil C_0 q\lambda\rceil\ge2\) for a fixed
+sufficiently large \(C_0\) gives \(X(g),X(Ug)\le CK\) and
+\(Y(g),Y(Ug)\le CK^2\). Write \(U_i,U_j,U_{ij}\) for the replaced
+maps. From \(\Delta_i^u(Ug)=(\Delta_i^u U)g+U_i\Delta_i^u g\)
+we get \(\E\langle g,M_1g\rangle\le CK\). Likewise
+\[
+ \Delta_i^u\Delta_j^v(Ug)=D_{ij}^{u,v}g+
+ (U_{ij}-U_i)\Delta_i^u g+(U_{ij}-U_j)\Delta_j^v g+
+ U_{ij}\Delta_i^u\Delta_j^v g .
+\]
+For the weighted squared sum \(Z\) of the first cross term, if
+\(X(g)<1/L\) then \eqref{rev:hyb} gives \(Z\le4L^3 X(g)\le4L^2\).
+Otherwise form the vector with orthogonal components
+\[
+ h(H)_{i,z}=N^{-1/2}\sqrt{w_i(H_i)}(g(H)-g(H^{i:z})).
+\]
+Using \(H^{i:u}\) as the new table and the original \(H_i\) as \(z\)
+gives \(\|h\|_2^2=X(g)\) and
+\(Z\le\E\langle h,M_1 h\rangle\) after adding the term \(j=i\).
+To prepare \(h/\sqrt{X(g)}\), superpose \(i,z\) uniformly, difference
+the two preparations with amplitude factor \(1/2\), and multiply
+by \(\sqrt{w_i(H_i)/L}\) using a controlled rotation. The successful
+projection has probability \(P X(g)/(4NL)\), with inverse still
+\((2N)^{O(q)}\). The replaced row is simulated by its known value.
+Thus \(Z\le CK X(g)\le CK^2\). Interchange the rows for the other
+cross term. The triangle inequality gives
+\(\E\langle g,M_2g\rangle\le CK^2\).
+
+For either \(M=M_1,M_2\), put \(a_j=\E_H\tr(M^j)/d\) with \(d\)
+the readable input dimension. When \(\|M\|_{[q]}\ge1\), take
+\(g=(M^q\otimes I)\Phi/\sqrt{a_{2q}}\) for a normalized maximally
+entangled input and reference \(\Phi\). Log convexity of the moments
+of the nonnegative eigenvalues gives
+\[
+ \E\langle g,Mg\rangle=a_{2q+1}/a_{2q}\ge a_q^{1/q}
+                        \ge d^{-1/q}\|M\|_{[q]} .
+\]
+For \(M_1\) use uniform \(i,u\), the multiplier
+\(\sqrt{w_i(u)/L}\) and a difference divided by two. Keeping the
+indices gives a success block \(B_1^\dagger B_1=M_1/(4NL)\).
+For \(M_2\) use uniform \(i,j,u,v\), reject \(i=j\), multiply by
+\(\sqrt{w_i(u)w_j(v)}/L\) and take the signed four-term sum divided
+by four. This gives \(B_2^\dagger B_2=M_2/(16N^2L^2)\).
+Run the block and its inverse with projections onto success and the
+initial ancillas, retaining fresh flags at each of \(q\) repetitions.
+These tests use unrestricted workspace and \(O(qL)\) queries, with
+adjoints and controlled calls still direct sums over addresses.
+For denominator \(c\) the success is
+\(a_{2q}/c^{2q}\ge d^{-2}/c^{2q}\), since \(a_{2q}\ge a_q^2\).
+As \(d\le2^q,\ L\le N\), this meets the required probability bound.
+The preceding vector estimates apply. Moments below one already
+satisfy the bounds.
+\end{proof}
+
+\subsection{Proof of the bounds for prescribed classes}
+\begin{proof}[Proof of Theorem~\ref{rev:partition}]
+We prove the vector bound with orthogonal controls, taking a single
+control for the ordinary case. Fix \(x\) temporarily and omit it.
+Let \(\gamma\) be the vector of classes. Write
+\[
+ w_i(y)=\min(L,p_i(y)^{-1/2}),\qquad E_i=\{y:p_i(y)<L^{-2}\}.
+\]
+Then \(\E w_i^2\le\kappa\) and \(\Pr(E_i)\le\kappa/L^2\).
+Use Lemma~\ref{rev:weighted} with \(R=\sqrt\kappa\).
+For \(y\in C\in\mathcal P_b\), set
+\(A_{b,C}=(\Delta_b^y U)^\dagger\Delta_b^y U\).
+These matrices depend only on \(\gamma\). Thus
+\[
+ M_1=\sum_{b,C}p_C\min(L,p_C^{-1/2})A_{b,C},\qquad
+ A_{b,C}\preceq\bar R_b=\E[R_b\mid\gamma],\qquad
+ \sum_b\bar R_b\preceq4L^2 I .
+\]
+Here conditioning preserves the bound even when intermediate calls
+read more information than the final map retains.
+
+\paragraph{Two changes within the block.}
+For classes \(C,D\) on two rows, the probability of a uniform label
+belonging to both is at most \(\min(p_C,p_D)\).
+If \(p_C\le p_D\) and \(p_D\ge L^{-2}\), then
+\[
+ p_C\le p_C\min(L,p_C^{-1/2})\,p_D\min(L,p_D^{-1/2}).
+\]
+By symmetry this handles either larger class. The mixed difference
+is constant for replacements in the specified classes, so \(M_2\)
+dominates this part of the common-label squared sum.
+
+For \(y\in E_i\cap E_j\) use the actual calls. At each call the
+previous mixed difference propagates by the doubly changed unitary.
+Writing \(O\) for that call and \(W\) for its preceding block prefix,
+the new terms on input \(\xi\) are
+\[
+ (O_{ij}-O_i)(W_i-W)\xi+(O_{ij}-O_j)(W_j-W)\xi .
+\]
+The mixed difference of \(O\) is zero by the address direct sum.
+In the first term summing squares over \(j\) costs at most
+\(4\|(W_i-W)\xi\|^2\). Retaining the condition \(y\in E_i\),
+\eqref{rev:hyb} for the prefix gives
+\[
+ \E_y\sum_i\one_{E_i}(y)\|\Delta_i^y W\,\xi\|^2
+ \le(\kappa/L^2)4L^2\|\xi\|^2 .
+\]
+Exchange \(i,j\) for the other term. Summing the norms over the \(L\)
+calls and squaring costs \(O(\kappa L^2)\|\xi\|^2\) pointwise in \(H\).
+Hence the matrix of the full squared sum has \([q]\) norm
+\(O(q^2\lambda^2\kappa L^2)\). For different \(x\) the difference
+vectors remain orthogonal on every pair of tables by the fixed
+output spaces. Taking the maximum of the matrix norms over \(x\)
+costs at most \((\#x)^{1/q}\le2\), since \(\#x\le2^S\).
+The true input has unit norm on each table, so
+\(J_2\le Cq^2\lambda^2\kappa L^2\).
+
+For a single partition family the same probability comparison
+bounds the corresponding part of \(M_U\) by \(M_1\otimes M_1\),
+now allowing equal row indices. The part with both classes small
+is bounded by
+\(\sum_{i,j}(\kappa/L^2)\bar R_i\otimes\bar R_j
+\preceq16\kappa L^2I\). Lemma~\ref{rev:weighted} at order \(2q\)
+gives the asserted moment bound since \(\kappa\le k\).
+
+\paragraph{An earlier row.}
+Put \(F_x=\Pi_x F\) for the input component, and let \(P_{a,x}^{\rm cl}\)
+average within the class at row \(a\) for control \(x\). Split
+\[
+ Q_a=Q_{a,x}^{\rm c}+Q_{a,x}^{\rm f},\qquad
+ Q_{a,x}^{\rm c}=P_{a,x}^{\rm cl}-P_a,\qquad
+ Q_{a,x}^{\rm f}=I-P_{a,x}^{\rm cl}.
+\]
+Define \(J_{\rm c},J_{\rm f}\) by using each part on \(F_x\) in
+\eqref{p6:eq:J}, summing over \(x\) and including \(b=a\).
+Output orthogonality gives \(J\le2J_{\rm c}+2J_{\rm f}\).
+
+Fix \(x\), its classes and \(H_{-a}\). The vector \(Q_{a,x}^{\rm c}F_x\)
+is constant within the given class of mass \(p\). For a class \(C\)
+at \(b\), the conditional probability of \(H_a\in C\) is at most
+\(\min(1,p_C/p)\le\sqrt{p_C/p}\). When \(p\ge L^{-2}\), sum the
+large classes using \(M_1\) and the remaining union \(E_b\) using
+\(\bar R_b\) with probability at most \(\sqrt\kappa/(L\sqrt p)\).
+For \(p<L^{-2}\) use \(\|A_y^U\|\le4L^2\) and \(w_a=L\). Hence
+\[
+ J_{\rm c}\le\E[(\max_x\|M_{1,x}\|+4\sqrt\kappa L)Z],\qquad
+ Z=\sum_{x,a}w_{a,x}(H_a)\|Q_{a,x}^{\rm c}F_x(H)\|^2 .
+\]
+For each \(x,a\), condition on \(H_{-a}\) and the class of \(H_a\)
+for control \(x\). Both \(w_{a,x}(H_a)\) and \(Q_{a,x}^{\rm c}F_x\)
+are then constant, while \(Q_{a,x}^{\rm f}F_x\) has conditional mean
+zero. The cross term vanishes, so
+\[
+ \E Z\le\sum_{x,a}\E\!\left[w_{a,x}(H_a)\|Q_aF_x(H)\|^2\right].
+\]
+Measure the control together with the same full-row compression for
+all controls.
+The selected total weight is bounded by the maximum over \(x\)
+on this record. Lemma~\ref{rev:scalar} at order \(q\) and the bound
+on \(\#x\) give \(\E Z\le C(qL+t\sqrt\kappa)\).
+Since \(Z\le4LN\,\#x\) and \((4LN\,\#x)^{1/q}=O(1)\), interpolation
+gives the same order for \(\|Z\|_{q/(q-1)}\).
+Hölder's inequality therefore gives
+\[
+ J_{\rm c}\le Cq\lambda L\sqrt\kappa(qL+t\sqrt\kappa).
+\]
+For one fixed family with at most \(k\) classes we may instead use
+the untruncated earlier-row weight \(p^{-1/2}\).
+Its row root mean square is at most \(\sqrt k\). The first moment
+bound is then \(4t\sqrt k\), with pointwise bound \(4N^{3/2}\).
+This gives \(J_{\rm c}\le Cq\lambda ktL\), including zero at \(t=0\).
+
+\paragraph{Records within a class.}
+First fix a control value as a parameter and perform the following
+table measurement on the original \(F\). Measure all classes, then
+compress within each class by sending the uniform direction to
+\(\perp\) and keeping its orthogonal complement in the label space.
+Let \(n_E\) count nonempty labels in a fixed set \(E\) of density \(p\).
+We claim for every positive integer \(m\) that
+\[
+                         \|n_E\|_m\le C(m+t\sqrt p).
+\]
+Let \(D=\operatorname{diag}(\one_E)\) and \(\bar D\) be
+the diagonal of class averages. The one-row effect is
+\[
+ Q^{\rm f} D Q^{\rm f}\preceq2Q(D+\bar D)Q
+\]
+since \(Q^{\rm f}=(I-P^{\rm cl})Q\) and
+\(P^{\rm cl}DP^{\rm cl}\preceq\bar D\) by Cauchy--Schwarz.
+The full-row weight \(2(D+\bar D)\) has maximum at most four and
+root mean square at most \(4\sqrt p\).
+Effects on distinct rows compare under tensor products. Thus the
+\(j\)th falling factorial moment of \(n_E\) is at most \(\E W^j\)
+for the corresponding full-row total \(W\). In the power expansion,
+the number of partitions of \(m\) positions into \(j\) blocks is at
+most \(\binom mj j^{m-j}\) by choosing representatives. Hence
+\(\E n_E^m\le(m+\|W\|_m)^m\), proving the claim by Lemma~\ref{rev:scalar}.
+
+Now measure \(x\) first and then use its table measurement, with
+unnormalized output vectors \(\xi_{x,\gamma,D}\) including the old
+environment. Restoring the dependence on \(x\) implicitly inside the sum,
+\[
+ J_{\rm f}=\sum_{x,\gamma,D}
+ \left\langle\xi_{x,\gamma,D},
+ \left(\sum_b\sum_{C\in\mathcal P_b} n_C(D)A_{b,C}(\gamma)\right)
+ \xi_{x,\gamma,D}\right\rangle .
+\]
+For a fixed class vector the matrices are independent of the remaining
+labels. A nonempty record at \(a\) applies \(Q_a^{\rm f}\) and evaluates
+at that label. The isometries on other rows cancel upon summation.
+
+For this measurement put \(Z_*=\max_C n_C/(q+t\sqrt{p_C})\)
+over all classes and all sets \(E_b\) for the chosen \(x\), with
+\(p_C=|C|/N\). Each family has at most \(N^2+N\) sets.
+The joint probability of a control and a table outcome is at most
+the probability of that outcome with its measurement on the original
+\(F\), since the projections commute. The moment claim and a union
+bound give \(\|Z_*\|_q\le C(\#x\,(N^2+N))^{1/q}=O(1)\).
+For a fixed measurement on \(F\), the class marginal is the original
+product law by pointwise normalization. The same comparison therefore
+bounds the selected \(\|M_{1,x}\|\) in \(L^q\) by \(Cq\lambda L\sqrt\kappa\).
+
+For large classes \(n_C\le Z_*(qL+t)\sqrt{p_C}\), and the remaining
+classes at each \(b\) have total count at most
+\(Z_*(q+t\sqrt\kappa/L)\). Thus the matrix inside the sum is at most
+\[
+ Z_*\big[(qL+t)M_1+4L^2(q+t\sqrt\kappa/L)I\big].
+\]
+Hölder gives \(J_{\rm f}\le C(qL+t)q\lambda L\sqrt\kappa\).
+Combining the estimates for \(J,J_2\) in Lemma~\ref{p6:lem:block}
+proves the vector bound.
+\end{proof}
+
+\subsection{Counting returns to a row}
+\begin{proof}[Proof of Theorem~\ref{rev:interval}]
+For an interval \(I\) let \(\ell\) be its length, \(D\) its support,
+\(f\) its true input after \(n\) calls, \(V\) its circuit, and
+\(\delta_I=\delta(V,f)\). Let \(O\subseteq D\) consist of rows in the
+earlier supports, \(r=|O|\), and \(B=D\setminus O\).
+For any \(K\subseteq[N]\setminus D\) we first show
+\begin{equation}\label{rev:oneend}
+ N\|\delta_I|_{K\times D}\|_2^2\le C(S\ell^2+n(\ell+r)).
+\end{equation}
+Only \(G_{ab}[Q_b,V]Q_af\) remains for these pairs.
+Conditioning on equality as in Lemma~\ref{p6:lem:block} reduces the
+left side to at most
+\(\E\sum_{a\in K,b\in D}\|\Delta_b^{H_a}V Q_a f\|^2\).
+The indices \(b\in O\) contribute at most \(4rn\) by \eqref{p6:eq:energy}.
+
+Fix the table outside \(K\cup B\). The input is independent of \(H_B\)
+and the interval map is independent of \(H_K\). For the new rows use the
+fixed weights
+\[
+ A_y=\E_{H_B}\sum_{b\in B}(\Delta_b^y V)^\dagger\Delta_b^y V
+ \preceq4\ell^2 I,\qquad
+ \sup_{\sigma}\big(\E_y(\tr\sigma A_y)^2\big)^{1/2}\le8\ell ,
+\]
+where \(\sigma\) is a density matrix. For the second inequality
+test a unit vector \(\xi\) and nonnegative \(w\) of root mean square
+at most one. The pairing \(\E_y w(y)\langle\xi,A_y\xi\rangle\)
+is \(X(V\xi)\) on the new rows in Lemma~\ref{rev:weighted}.
+The weight \(w+\E w\) has root mean square at most two. The first
+moment in Lemma~\ref{rev:scalar} bounds the pairing by \(8\ell\).
+Use duality and convexity.
+
+Compress only \(K\). With \(\beta=4\ell^2\) use the potential
+\[
+ \beta\ln\tr\exp\left(\beta^{-1}\sum_{a:D'_a\ne\perp} A_{D'_a}\right)
+\]
+on its records \(D'\). It dominates the largest eigenvalue of the sum,
+hence the required quadratic form averaged over records as in
+Lemma~\ref{p6:lem:weights}. Its initial value is
+\(\beta\ln d\le\beta S\ln2\). By \eqref{p6:eq:trace} and monotonicity
+of the eigenvalues the increment for label \(y\) is between zero
+and \((e-1)\tr\sigma A_y\), with \(\sigma\) the normalized exponential
+before insertion. Its root mean square is \(O(\ell)\).
+The one-row calculation of Lemma~\ref{rev:scalar} bounds the expected
+increase over \(n\) calls by \(O(n\ell)\). This proves
+\eqref{rev:oneend}, also with the coordinates interchanged.
+
+Bisect the ordered intervals by count to form a tree of at most
+\(h_*\) levels. Supports of nodes are unions of their leaf supports.
+At the root use \eqref{rev:oneend} for pairs with one endpoint outside.
+Pairs with both endpoints outside contribute zero. For the remaining
+pairs use the identity for consecutive children
+\[
+                 \delta_I=V_{I_2}\delta_{I_1}+\delta_{I_2}.
+\]
+The second child uses the true intermediate state. Propagation is
+isometric on each ordered pair. Put \(X=D_{I_1}\cap D_{I_2}\).
+On \(X\times X\) retain the parent difference, of squared norm
+at most \(64|X|^2/N\) since \(Q_aQ_b\) on a pointwise unit state
+has pointwise norm at most four. Elsewhere each child pays
+\eqref{rev:oneend} for one endpoint in its support and recurses
+only when both endpoints belong. Removing \(X\times X\) makes
+the two recursive coordinate sets disjoint.
+
+At each depth the lengths sum to at most \(L\).
+The old-row counts sum to at most \(R\), by charging each old row
+to its first leaf in the node. Likewise charge each intersection
+row to its first leaf in the right child, giving \(\sum|X|\le R\).
+Nodes at one depth have disjoint inherited coordinates. Overlapping
+one-end contributions of siblings cost at most twice their squared
+sum. Thus the intersection and one-end costs at that depth, multiplied
+by \(N\), total \(O(R^2+SL^2+(t+L)(L+R))\).
+At leaves apply Theorem~\ref{rev:partition} or for one arbitrary call
+use \(J\le4n,\ J_2=0\) by the address direct sum and \eqref{p6:eq:energy}.
+The squared leaf cost at a depth times \(N\) is at most
+\(Ck(q\lambda(t+L)L+q^2\lambda^2L^2)\).
+Add the norms over depths and square to get the first inequality.
+Alternatively add the individual interval norms directly, using
+\(\sum_j\sqrt{\ell_j}\le\sqrt{mL}\). This gives the second inequality.
+\end{proof}

@@ -1,0 +1,332 @@
+\section{Zero error under input symmetries}\label{zero:sec}
+
+Use the stopping convention of \eqref{am:expected} and natural
+logarithms in the zero-error formulas. For any finite relation,
+$c_k=\overline Q_0(k,k)$ satisfies $c_{k+l}\le c_k+c_l$ by running
+two near-optimal algorithms in succession. Repeating batches of
+size $b$ and reading the remainder gives $\limsup c_k/k\le c_b/b$.
+Hence $\lim c_k/k=\inf_b c_b/b$. We now give formulas using only
+one block for several families, including a choice of reported blocks.
+
+Let $N=|D|>1$, $u=N^{-1/2}\sum_{x\in D}\ket x$,
+$Z_i\ket x=(-1)^{x_i}\ket x$. Suppose a finite group of coordinate
+permutations and fixed bit flips acts transitively on $D$, and its
+permutation representation is multiplicity-free. Thus the commuting
+matrices form a commutative algebra with minimal orthogonal projections
+$\Pi_0=uu^*,\Pi_1,\ldots,\Pi_m$. Set $\sigma_a=\Pi_a/\tr\Pi_a$.
+For real $\theta$ with $\theta_0=0$ put
+\[
+ W_\theta=\sum_a e^{\theta_a}\Pi_a,\qquad
+ h(\theta)=\max_i\ln\|W_\theta^{1/2} Z_i W_\theta^{-1/2}\|^2 .
+\]
+A probability vector $q$ is feasible if
+\begin{equation}\label{zero:target}
+ \sigma(q)=\sum_a q_a\sigma_a=\sum_z Y_z,\qquad
+ Y_z\succeq0,\qquad P_zY_zP_z=Y_z .
+\end{equation}
+Omit empty answer supports. Each $\sigma_a$ has diagonal $1/N$.
+Hence \eqref{zero:target} gives unit work vectors $\tau_x$ supported
+on valid answer slots with hidden marginal $\sigma(q)$ in
+$N^{-1/2}\sum_x\ket x\ket{\tau_x}$, by factoring each $Y_z$.
+Equal hidden marginals permit a free change of purification as in
+Appendix~\ref{exact:transport}. Define
+\[
+ F_q(\theta)=\ln\sum_a q_ae^{\theta_a},\qquad
+ B(q)=\sup_{\theta_0=0,\ \theta\ne0} F_q(\theta)/h(\theta).
+\]
+
+\begin{theorem}[A single-block variational bound]\label{zero:matrix}
+For every feasible $q$ and arbitrary $n=n(k)\ge k$,
+$\limsup_{k\to\infty}\overline Q_0(n,k)/k\le B(q)$.
+For $n=k$ the lower limit is at least
+\[
+ \sup_{\theta_0=0,\ \theta\ne0}
+ \frac{\ln\min_z\lambda_{\min}
+ (P_z W_\theta P_z|_{\operatorname{ran}P_z})}{h(\theta)} .
+\]
+With unrestricted $n\ge k$ the lower bound holds when the supremum
+uses nonnegative $\theta$. For identification and $n=k$ the limit
+equals $B(q)$ with $q_a=\tr\Pi_a/N$.
+\end{theorem}
+
+\begin{theorem}[Choosing words to identify]\label{zero:choose}
+For identification take $q_a=\tr\Pi_a/N$ and put
+\[
+ B_v=\sup_{\theta_0=0,\ \theta\ne0}
+ \frac{F_q(\theta)+\theta\cdot v}{h(\theta)},\qquad
+ R(\rho)=\min_{v\ge0,\ v_0=0,\ \|v\|_1\le\rho} B_v .
+\]
+Along every sequence $n=n(k)\ge k$,
+$\overline Q_0(n,k)/k=R((n-k)/k)+o(1)$.
+If nonnegative $\theta$ suffice for $B(q)$ then $R$ is constant.
+\end{theorem}
+
+Appendix~\ref{zero:proof} proves these theorems. The lower bound
+compresses a positive weight to the support of each exact stopping
+record. For the upper bound we first put most of the mass near the
+desired frequencies of the projections $\Pi_a$. The exact output
+also needs exponentially rare frequencies. A walk on the counts
+of these projections supplies the missing masses.
+
+\subsection{Finding several marks on a fixed slice}
+
+For a word of length $d$ and weight $t$, report any $\ell$ distinct
+marks, $1\le\ell\le t<d$. Put $m=\min(t,d-t)$, $J=\min(\ell,m)$,
+and $\binom d{-1}=0$. Define
+\begin{align*}
+ m_j&=\binom dj-\binom d{j-1},&
+ q_j&=\frac{m_j\binom{t-j}{\ell-j}\binom{d-\ell-j}{t-\ell}}
+                   {\binom dt\binom t\ell}\quad(0\le j\le J),\\
+ s_h&=\frac{2\sqrt{(t-h)(d-t-h)}}{d-2h},&
+ a_h(r)&=2\arsinh\left(\frac{\sinh(r/2)}{s_h}\right)\quad(0\le h<m).
+\end{align*}
+Use $q_j=0$ above $J$, $L_j(r)=\sum_{h<j}a_h(r)$ with $h$ starting
+at zero, and $f(r)=\ln\sum_{j=0}^J q_j e^{L_j(r)}$.
+
+\begin{theorem}[Zero-error partial search]\label{zero:slice}
+For arbitrary $n=n(k)\ge k$,
+\[
+ \lim_{k\to\infty}\overline Q_0(n,k)/k=\sup_{r>0} f(r)/r .
+\]
+Every input requires at least $Jk$ calls almost surely.
+The limits of the quotient at zero and infinity are respectively
+$\sum_{h=0}^{J-1}\Pr_{j\sim q}[j>h]/s_h$ and $J$.
+For $d=2t$ the rate is $\ell$.
+\end{theorem}
+
+The case $\ell=t$ identifies the word. A unique input or an empty
+request needs no queries. We next allow a block to contain several
+fixed slice problems on disjoint coordinates. One call can address
+a superposition of subproblems. Let $\mathcal L$ be a fixed nonempty
+family of subsets of the subproblems. An answer names $L\in\mathcal L$
+and solves every $i\in L$. Use $f_i$ from the corresponding slice.
+
+\begin{theorem}[Choosing subproblems]\label{zero:mix}
+For every sequence $n=n(k)\ge k$, the limiting zero-error expected
+cost per reported block is
+\[
+ V=\min_{\lambda\in\mathcal P(\mathcal L)}
+       \sup_{r>0}\sum_{L\in\mathcal L}\lambda_L
+                   \sum_{i\in L} f_i(r)/r ,
+\]
+where $\mathcal P$ is the probability simplex. Thus
+requiring all subproblems gives $\sup_{r>0}\sum_i f_i(r)/r$.
+\end{theorem}
+
+Appendix~\ref{zero:sliceproof} proves both formulas. The same $r$
+applies to all subproblems, even if their individual quotients
+are maximized at different values.
+
+\subsection{One mark among five positions}
+
+\begin{proposition}[Three costs of identification]\label{zero:five}
+For $d=5$, $t=\ell=1$ let $B_5$ denote the rate of
+Theorem~\ref{zero:slice}. Then
+\[
+ \lim_{\varepsilon\downarrow0}\lim_{k\to\infty}
+ \frac{\overline Q_\varepsilon(k,k)}k=1
+ <B_5=1.0795926984455503\ldots<\frac65
+ <\overline Q_0(1,1)=\frac{29}{24}.
+\]
+Requiring one such answer together with identification of one
+mark among two positions gives rate exactly two.
+\end{proposition}
+\begin{proof}
+The first limit follows from Theorem~\ref{am:main} and
+Corollary~\ref{am:slice}. For one mark requested on a general
+slice put $p=(d-t)/d$, $s=2\sqrt{t(d-t)}/d$ and $x=a_0(r)$.
+The quotient becomes
+\[
+ F(x)/g(x),\qquad F(x)=\ln(1-p+pe^x),\qquad
+ g(x)=2\arsinh(s\sinh(x/2)).
+\]
+For $y=e^x$, $z=e^{g(x)}$ one has $(z-1)^2/z=s^2(y-1)^2/y$,
+so $z\ge1+s^2(y-1)$ by substitution and monotonicity.
+If $d\le4t$, then $p\le s^2$ and the rate equals one by the
+infinite endpoint. Otherwise $F-g\to\ln(p/s^2)>0$ at infinity,
+and $F/g=p/s+p(1-p)x/(2s)+O(x^2)$ at zero, so the supremum
+exceeds both endpoint values.
+
+For five positions $p=s=4/5$. Set $H=F'/g'$. Then
+\[
+ H^2=\frac{4y^2(4y^2+17y+4)}{(1+4y)^2(y+1)^2}<36/25 .
+\]
+After clearing denominators the difference is
+$176y^4-260y^3+788y^2+360y+36>0$ by the negative discriminant
+of the quadratic in the first three terms. Integrate and use
+the two endpoint limits of one. The sign of $(\ln H^2)'$ is that
+of $-28y^3+69y^2+51y+8$, positive at one with a unique positive
+root by the sign rule. Thus $gH-F$ first increases then decreases
+since its derivative is $gH'$. It starts at zero and tends to
+$-\ln(5/4)$ since $H=1+O(e^{-x})$. Its unique positive zero
+maximizes the quotient. Interval evaluation of $F'g-Fg'$ at
+$1.9034999094195684$ and $1.9034999094195685$ gives opposite
+signs, positive first. Bisection and interval evaluation of $F/g$
+give the displayed digits.
+
+For one instance use a uniform hidden input and let $P,Q$ be the
+probabilities of stopping at one and two calls. Zero calls cannot
+suffice. Stopped records identify the hidden word and contribute
+$4/5$ of their mass to $\Pi_1=I-uu^*$. The first query puts at
+most $16/25$ there by address orthogonality. The continuing mass
+on that level is $m_1\le16/25-4P/5$. We have
+\[
+ Z_i\Pi_1 Z_i\preceq(8/11)\Pi_0+3\Pi_1 .
+\]
+In the plane of $u,Z_i u$ starting with $u$, the left diagonal
+is $(16/25,9/25)$ with off-diagonal magnitude $12/25$.
+The difference has diagonal $(24/275,66/25)$ and determinant zero.
+Off this plane and for idle calls the inequality holds directly.
+Apply it only to continuing branches to get
+\[
+ 4Q/5\le(8/11)(1-P)+(25/11)m_1\le(24-28P)/11 .
+\]
+For unbounded free steps first cut off the computation and then
+take increasing limits for timely records. Hence
+$\E T\ge3-2P-Q\ge\max(2-P,(3+13P)/11)\ge29/24$
+by intersection at $P=19/24$. The uniform average lower bounds
+the worst input.
+
+For equality let $s_0$ be uniform in five dimensions,
+$D_0=2s_0s_0^*-I$ and $O_i=I-2\ket i\bra i$ for hidden position $i$.
+After one call apply the common isometry
+\[
+ O_i s_0\longmapsto
+ \sqrt{19/24}\ket{\mathrm{stop}}\ket i+
+ \sqrt{5/24}\ket{\mathrm{go}}O_iD_0\ket i .
+\]
+Distinct left vectors have inner product $1/5$.
+The continuing vectors $2s_0/\sqrt5+\ket i/5$ have cross
+inner product $24/25$, so the Gram matrices agree. On continuation
+apply $O_i$ and then $D_0$ to get $\ket i$. This costs $1+5/24$
+in expectation on each input.
+
+Write $a(r)=F(x)/r$ for five positions with $g(x)=r$, and
+$b(r)=\ln((1+e^r)/2)/r$ for two. Put $u'=1-e^{-r}$. The preceding
+bound on $z$ gives $e^{ra(r)}\le1+5(e^r-1)/4$. Therefore
+\begin{equation}\label{zero:pair}
+ r(a(r)-1)\le\ln(1+u'/4)\le u'/4,\qquad
+ r(b(r)-1)=\ln(1-u'/2)\le-u'/2.
+\end{equation}
+Their sum of quotients is below two at finite $r$ and tends to
+two at infinity. Apply Theorem~\ref{zero:mix}.
+\end{proof}
+
+\begin{proposition}[A fixed mixture beats repeating one target]\label{zero:counter}
+Each block contains five independent five-position words and six
+independent two-position words, each with one mark. Choose either
+A, identifying all five of the first kind, or B, identifying all
+six of the second kind. For the product group,
+\[
+ V=\min_{0\le p\le1}\sup_{r>0}\big((1-p)5a(r)+6p\,b(r)\big)
+ \le90/17<16/3<5B_5=\inf_{q\ {\rm feasible}} B(q).
+\]
+\end{proposition}
+\begin{proof}
+Theorem~\ref{zero:mix} gives the formula. Assign twelve blocks to
+A and five to B per seventeen. By \eqref{zero:pair},
+$60a(r)+30b(r)\le90$ with equality in the limit.
+At $r=\ln4$, $e^x=(15+\sqrt{481})^2/256>21/4$,
+so $B_5>\ln(22/5)/\ln4>16/15$ since $22^{15}>5^{15}4^{16}$.
+For any decomposition \eqref{zero:target} let $\xi$ be the total
+trace of B answers. The product weights of
+Appendix~\ref{zero:sliceproof} have $h=r$ and give
+\[
+ e^{F_q(\theta)}=\tr(W_\theta\sigma(q))
+ \ge(1-\xi)e^{5ra(r)}+\xi e^{6rb(r)}
+\]
+by compression to each answer. If $\xi>0$, let $r\to\infty$
+to get $B(q)\ge6>5B_5$. Otherwise $B(q)\ge5B_5$ directly.
+The target answering A with all unused factors in their initial
+state attains $5B_5$ by the coordinate bounds in that appendix.
+\end{proof}
+
+\section{Exact costs for every number of blocks}\label{zero:finite}
+
+For $S_z=\{x:z\in R(x)\}$ and $x\in S_z$ put
+\[
+ b_z(x)=\min\{\deg p:p(x)=1,\ p|_{D\setminus S_z}=0\},
+ \qquad b_*=\max_x\min_{z\in R(x)} b_z(x).
+\]
+Use multilinear polynomials on the promise.
+
+\begin{proposition}[Degree of a stopping record]\label{zero:degree}
+On every input, any report $(K,(z_j)_{j\in K})$ of positive
+probability at call count $s$ satisfies
+$s\ge\sum_{j\in K}b_{z_j}(x^j)$. Thus
+$Q_0(n,k)\ge\overline Q_0(n,k)\ge kb_*$.
+\end{proposition}
+\begin{proof}
+On polynomials of degree below $b_z(x)$, evaluation at $x$ lies
+in the span of evaluations at invalid inputs, since otherwise a
+separating polynomial contradicts the minimum. Subtract that
+combination from evaluation at $x$ to form a functional, using
+evaluation alone for degree threshold zero. Fix unreported inputs
+and tensor these functionals over reported blocks. Every monomial
+of smaller total degree vanishes under this tensor by one factor.
+On a function supported on valid answers it evaluates at the
+given tuple. The unnormalized amplitudes for the record have
+degree at most $s$ by the query polynomial argument
+of~\cite[Lemma~4.1]{BBC}. Each call raises degree by at
+most one and fixed measurement branches act linearly. Combine
+branches in orthogonal slots. Zero error forces support on valid
+inputs. Apply the functional, first with a finite step cutoff and
+then by increasing limits. Repeat a hardest word in all blocks.
+\end{proof}
+
+For group oracles, Zhandry~\cite{Zgroup} studies homomorphism
+evaluation and Copeland and Pommersheim~\cite{CPcoset} study coset
+identification. The following formula permits multiple valid answers.
+
+\begin{theorem}[Translation relations]\label{zero:affine}
+Let $D=x_0+V$ for $V\le\mathbb F_2^d$, acting on the answers with
+$R(x_0+u)=u\cdot R(x_0)$. For a character $\chi$ let $c(\chi)$ be
+the least number of coordinates whose parity represents $\chi$
+on $V$, and put $S'_z=\{u:z\in R(x_0+u)\}$. For every $n\ge k$,
+\[
+ Q_0(n,k)=\overline Q_0(n,k)=kb_*
+ =k\min_{z,\ 0\ne p,\ \operatorname{supp}p\subseteq S'_z}
+        \max_{\widehat p(\chi)\ne0} c(\chi).
+\]
+\end{theorem}
+\begin{proof}
+Bits and their signs are affine functions of one another.
+The restrictions of degree at most $a$ are exactly the span
+of characters of cost at most $a$. Translating a nonzero supported
+function and its answer moves a nonzero value to any given input
+without changing degree. Apply Proposition~\ref{zero:degree}.
+Normalize an optimizing function to squared norm one and prepare
+its unitary Fourier coefficients. Compute the phases $\chi(u)$
+coherently with shortest parity representations, correcting the
+known signs of $x_0$ and idling on shorter terms. Inverse Fourier
+transformation gives amplitude $p(u+v)$ at $v$. On observing $v$,
+output $v\cdot z$, valid by translation. This costs $b_*$ calls
+per block.
+\end{proof}
+
+For a binary linear map with row space $C$ the cost per block is
+$\min_a\max_{c\in C}|a+c|=d-\max_a\min_{c\in C}|a+c|$.
+Functions supported on the kernel have Fourier coefficients
+constant on cosets of $C$, and a single coset suffices. Complement
+$a$ to obtain the second expression. For an answer within Hamming
+distance $a$ of a full-cube input the cost is $d-a$. Read $d-a$
+bits for the upper bound. Translate the answer to zero, choose
+a maximum-weight point of nonzero value in the support and fix
+its ones. Only the zero word on the remaining coordinates can
+give a nonzero value, forcing degree at least $d-a$.
+
+\begin{corollary}[Threshold and exact weight]\label{zero:boolean}
+On the full cube both $Q_0(n,k)/k$ and $\overline Q_0(n,k)/k$
+equal $\max(a,d-a+1)$ for $\one[|x|\ge a]$, $1\le a\le d$,
+and $\max(a,d-a)$ for $\one[|x|=a]$, $0\le a\le d$.
+\end{corollary}
+\begin{proof}
+For threshold fix the zeros of a weight-$a$ word or the ones of
+a weight-$(a-1)$ word. Each correct output then isolates a corner
+of a cube of dimension $a$ or $d-a+1$, respectively.
+For equality fix either the zeros or the ones at weight $a$.
+The isolated corner has full degree on each remaining cube.
+Apply Proposition~\ref{zero:degree}. The matching one-block
+algorithms of~\cite[Corollaries~1 and~2]{AISexact} use constant
+padding to majority or the middle layer. Run them on $k$ blocks.
+\end{proof}

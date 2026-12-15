@@ -1,0 +1,268 @@
+\section{A tradeoff at every depth}\label{curve:sec}
+
+The address estimate can enter the two-copy recurrence at any depth.
+At the first depth it bounds the response of a block after a true
+prefix. At the second it bounds the response of a smaller block
+inside a two-copy test. Preparing the test for a block of length
+$L$ at order $q$ costs $O(qL)$ queries. A true prefix costs at
+most $T$ queries regardless of the order. This difference accounts
+for the two powers of space below.
+
+Use $a=2-\sqrt2$ from \eqref{p6:eq:parameters} and write $R_+=2+\sqrt2$.
+For $k\ge0$ put
+\[
+ d_k=(R_+^{k+1}+a^{k+1})/2,\quad a_0=1,\quad
+ a_k=2d_{k-1}/d_k\ (k\ge1),\quad
+ b_k=2-a_k-1/d_k,\quad c_k=b_k-a_k .
+\]
+The logarithmic exponent is $g_k=4a_k-(k+7)/d_k$.
+For a size parameter $D\ge2$, $\lambda_D=\ln(2D)$ and $z\ge1$, define
+\begin{equation}\label{curve:def}
+ U_k(T,z)=\lambda_D^{g_k}T^{2+a_k}z^{c_k},\qquad
+ \mathfrak M_D(T,z)=\min\{T^3,\inf_{k\ge1}U_k(T,z)\}.
+\end{equation}
+We use $k=0$ inside the proof. At infinity the parameters
+$(a_k,b_k,c_k,g_k)$ tend to $(a,b,\beta,g)$ of \eqref{p6:eq:parameters}.
+
+\begin{theorem}[Collision tradeoff]\label{curve:main}
+On a uniform square table, for $1\le T\le N$ and each fixed public tape,
+\[
+ |\Xi|+N\C(F_*)^2+N\win\ \lesssim\ \mathfrak M_N(T,z)
+\]
+with an absolute constant, where $z=S$ under peak accounting or $z=s$
+for uniform cut capacity. Here $\Xi$ is the sum in
+Proposition~\ref{path:signed}. The same estimate holds for $z=\bar s$
+under the predetermined schedule of Section~\ref{p6:sec:cumulative}.
+\end{theorem}
+Appendix~\ref{curve:proof} proves the theorem. For example, the terms
+at depths two and three are
+\[
+ \lambda^{39/20}T^{13/5}z^{3/4},\qquad
+ \lambda^{75/34}T^{44/17}z^{55/68}.
+\]
+The former gives $T=\Omega(N^{5/13}z^{-15/52}\lambda^{-3/4})$
+at constant success.
+
+\begin{corollary}[Serial cost and decision problems]\label{curve:transfer}
+Under the respective hypotheses of Corollaries~\ref{cap:square},
+\ref{cap:ed} and~\ref{cap:promise}, take $D=N,n^2,n$, respectively.
+For constant success or advantage,
+$\mathfrak M_D(T,z)=\Omega(D)$ with $z=S$ or $z=B/T$ as in
+Section~\ref{cap:sec}. In particular, simultaneously for all $k\ge1$,
+\[
+ \lambda_D^{g_k} T^{2+a_k-c_k}B^{c_k}=\Omega(D),\qquad
+ z\gtrsim\sup_{k\ge1}\left(\frac{D}{\lambda_D^{g_k}T^{2+a_k}}\right)^{1/c_k}.
+\]
+Under the forward-query hypotheses of Theorem~\ref{ret:types},
+$\delta\lesssim(K/n)\mathfrak M_n(T,z)$, including its permutation
+versus function case with $K=1$.
+\end{corollary}
+The proof in Appendix~\ref{curve:transferproof} uses the same depth
+for every interval in the sum of returns.
+
+\subsection{Where adjacent bounds agree}
+
+Put
+\[
+ \Delta_k=\frac{2^{k+2}}{d_kd_{k+1}},\quad
+ \rho_k=\frac{d_{k+1}-d_k}{2^{k+2}},\quad
+ \gamma_k=(k+7)\rho_k-4-\frac{d_k}{2^{k+2}} .
+\]
+Since $d_0=2,d_1=6$ and $d_{k+2}=4d_{k+1}-2d_k$, we have
+$d_{k+1}=(4-a_k)d_k$. Writing primes for the next depth gives
+\begin{equation}\label{curve:update}
+ a'=\frac2{4-a_k},\qquad b'=1+a'b_k/2,\qquad
+ g'=3(1-a')+a'(g_k+b_k)/2 .
+\end{equation}
+Multiplication by $d_{k+1}$ gives $2d_k$,
+$d_{k+1}+b_kd_k$ and $8d_k-k-8$, respectively.
+The initial difference $a_0-a_1=1/3$ is $\Delta_0$.
+By the first update the difference at the next step is multiplied
+by $2d_k/d_{k+2}$. Subtracting the closed forms now gives
+\[
+ a_k-a'=\Delta_k,\qquad
+ (b'-b_k,c'-c_k,g'-g_k)=\Delta_k(1+\rho_k,2+\rho_k,\gamma_k).
+\]
+Here $\rho_0=1$, $\gamma_0=5/2$ and
+$\rho_{k+1}-\rho_k=d_{k+1}/2^{k+3}>0$.
+The increment of $\gamma_k$ is
+$(k+7)(\rho_{k+1}-\rho_k)+\rho_{k+1}-(d_{k+1}-2d_k)/2^{k+3}>0$.
+
+\begin{corollary}[Breakpoints]\label{curve:break}
+For $T\le z^{3/2}\lambda_D^4$ the minimum in \eqref{curve:def}
+is $T^3$. Otherwise take the first $k\ge1$ with
+$T\le z^{2+\rho_k}\lambda_D^{\gamma_k}$.
+At constant success or advantage in the three problems of
+Corollary~\ref{curve:transfer}, if $z=D^{\sigma+o(1)}$, then
+\[
+ T\ge D^{\tau(\sigma)-o(1)},\qquad
+ \tau(\sigma)=\max\left\{\tfrac13,\sup_{k\ge1}
+                      \frac{1-c_k\sigma}{2+a_k}\right\}.
+\]
+Set $x_0=2/3$, $\sigma_0=2/9$ and, for $k\ge1$,
+\[
+ x_k=(2+\rho_k)^{-1},\qquad
+ \tau_k=(2+a_k+c_k x_k)^{-1},\qquad \sigma_k=x_k\tau_k .
+\]
+Depth $k$ gives the exponent on $[\sigma_k,\sigma_{k-1}]$.
+It suffices to use $1/3$ above $\sigma_0$, and
+$\tau(0)=(4+\sqrt2)/14$. The gain over the maximum from the
+cubic bound and depths $1,\infty$ is strict exactly for $0<\sigma<2/21$.
+\end{corollary}
+\begin{proof}
+The successive ratios are
+\[
+ U_{k+1}/U_k=(z^{2+\rho_k}\lambda_D^{\gamma_k}/T)^{\Delta_k}.
+\]
+The thresholds increase to infinity from $z^{15/4}\lambda_D^{37/4}$
+at $k=1$, above the crossing of $T^3$ and $U_1$.
+At constant success or advantage $T^3\gtrsim D$, so
+$\ln\lambda_D=o(\ln T)$ and $g_k$ is bounded uniformly.
+For $z=T^{x+o(1)}$ the successive lines $2+a_k+c_kx$ cross at $x_k$,
+which decrease strictly to zero. The map
+$x\mapsto x/(2+a_k+c_kx)$ increases on each piece and agrees at
+adjacent endpoints. This gives the asserted intervals, with the
+limit at zero by $a_k\downarrow a$. For $0<x<4/15$ the second
+exponent is below the first, which is below three. At each $x>0$
+the exponents eventually increase strictly to their limit. Thus
+the minimum is strictly below the limit as well. For $x\ge4/15$
+depth one or the cubic bound attains the minimum.
+The first crossing maps to $2/21$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $2+a_k$ & $c_k$ & $g_k$ & $x_k$ & $\sigma_k$ & $\tau_k$\\
+\midrule
+1 & $8/3$ & $1/2$ & $4/3$ & $4/15$ & $2/21$ & $5/14$\\
+2 & $13/5$ & $3/4$ & $39/20$ & $1/5$ & $4/55$ & $4/11$\\
+3 & $44/17$ & $55/68$ & $75/34$ & $8/57$ & $4/77$ & $57/154$\\
+4 & $75/29$ & $191/232$ & $533/232$ & $4/43$ & $8/229$ & $86/229$\\
+5 & $256/99$ & $655/792$ & $461/198$ & $16/271$ & $8/357$ & $271/714$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $\tau(1/12)=75/208$. Solving for space at
+$T=D^{t+o(1)}$ gives $t\ge1/3$ and
+\[
+ z\ge D^{s_*(t)-o(1)},\qquad
+ s_*(t)=\max\left\{0,\sup_{k\ge1}\frac{1-(2+a_k)t}{c_k}\right\}.
+\]
+
+\paragraph{Subpolynomial space.}
+Let $Y=\ln T=\Theta(\ln D)$, $w=\ln z=o(Y)$, $v=\ln\lambda_D$,
+$W=w+v\ln Y$ and $\nu=\ln R_+/\ln(1/a)$. The cubic term eventually
+exceeds $U_\infty$. Since $a_k-a=\sqrt2\,a^{k+1}/d_k$,
+\[
+ \ln\frac{U_\infty}{\mathfrak M_D}
+ =\sup_{k\ge1}\frac{w+(k+7)v-\sqrt2\,a^{k+1}(Y-2w+4v)}{d_k}
+ =\Theta(W^{1+\nu}/Y^\nu).
+\]
+Up to $C\ln Y$ a positive numerator requires $a^k=O(W/Y)$
+and $1/d_k\asymp(a^k)^\nu$. Beyond this range $(w+kv)R_+^{-k}$
+is $o(Y^{-\nu})$ for large fixed $C$. Take the first $k$ with
+$a^k\le cW/Y$ for small fixed $c$. Then $a^k\asymp W/Y$.
+Either $w\ge W/2$ or $W=O((\ln Y)^2)$ and $k\gtrsim\ln Y$, so
+$w+kv\gtrsim W$ in both cases. This gives the lower estimate.
+In particular the ratio tends to one for polylogarithmic space.
+
+\subsection{The scope of the recurrence}
+
+\begin{proposition}[Limit of scalar block estimates]\label{curve:limit}
+Consider uniform capacity $s$ and estimates that retain only the
+length and moment order of each block. In the notation of
+Appendix~\ref{curve:proof}, use the fourth-power bound
+and the scalar address estimate \eqref{curve:seed}, the inner
+inequality \eqref{curve:inner} with the scalar moment bounded by
+the two-copy moment, and the outer estimate \eqref{curve:outer}
+summed in amplitude, with the cubic alternative.
+There is a numerical assignment satisfying all these inequalities
+up to absolute factors with outer value $N\C^2=\mathfrak M_N(T,s)$.
+It works simultaneously for unequal partitions, arbitrary depths
+and higher moment orders. Thus the inequalities cannot imply
+$T^{4-\sqrt2-\varepsilon}S=\widetilde\Omega(N)$ at constant
+success uniformly in space for any fixed $\varepsilon>0$.
+\end{proposition}
+\begin{proof}
+Assign both inner moments the value
+$F(q,L)=\min\{L^4,\inf_{k\ge0}F_k(q,L)\}$, where
+$F_k(q,L)=\lambda^{g_k}q^{b_k}L^{2+a_k}$, and assign the outer
+quantity $G=\mathfrak M_N(T,s)$. These are nondecreasing in their
+arguments. For $q\ge s$, $h(q)=\lceil1000q\lambda\rceil$, we have
+for every admissible length
+\begin{align*}
+ F(q,L)/L^2&\le q\ell\Lambda_\ell+qL\sqrt{F(h(q),\ell)}/\ell^2,\\
+ G/T^2&\le sL\Lambda_L+T\sqrt{F(h(s),L)}/L^2 .
+\end{align*}
+Since square roots preserve infima, we may check each term
+separately. For the fourth power the second terms are $qL$ and $T$, enough since $q\ge\lambda$. For $F_k$ the
+right sides dominate $Au+Bu^{-p}$ with $p=1-a_k/2$ and
+\[
+ (u,A,B)=(\ell,\lambda^3q,\lambda^{(g_k+b_k)/2}q^{1+b_k/2}L)
+ \quad\text{or}\quad (L,\lambda^3s,\lambda^{(g_k+b_k)/2}s^{b_k/2}T).
+\]
+The weighted geometric mean $A^{1-a'}B^{a'}$ eliminates $u$
+since $a'=1/(1+p)$. By \eqref{curve:update} it gives
+$F_{k+1}/L^2$ or $U_{k+1}/T^2$.
+
+Take square roots, multiply by each child length and sum. The
+left sides become $\sqrt F$ and $\sqrt G$ for any partition.
+Higher orders only increase the right sides. With the true prefix
+length in place of $T$, blocks starting after $T/4$ still pay at
+least $\sqrt G/(2T)$ per query. A block starting earlier and
+crossing $T/2$ pays $\Omega(T^{3/2})$ in its first term. The
+individual-query cost $\sum_i\sqrt i$ over the latter half also
+suffices since $G\le T^3$. Thus the assignment works up to absolute
+factors even with these choices.
+At $S=\Theta(\log N)$ and $T=\lceil N^{1/(4-\sqrt2)}\rceil$
+it allows $G\ge N$, whereas
+$T^{4-\sqrt2-\varepsilon}S=N^{1-\varepsilon/(4-\sqrt2)+o(1)}$.
+\end{proof}
+
+\subsection{An attainable scale for interference}
+
+\begin{proposition}[Sharp powers for the interference target]\label{curve:example}
+For integers $256\le k\le r$, $b_0=4r^2$ and $N\ge kb_0$,
+a direct-sum circuit with $T=k+r+1$ and $S=\Theta(k\log N)$ has
+\[
+ \Xi=\Theta(kr^2)=\Theta(T^2S/\log N),\qquad N\win=\Theta(kr^2).
+\]
+In particular $N=kb_0$ gives constant success even for unbounded $r/k$.
+\end{proposition}
+\begin{proof}
+Store the labels at $k$ fixed addresses in $A$. On a disjoint set
+$B$ of $b_0$ addresses run $r$ Grover iterations from the uniform
+state. One query applies the phase for membership in the sample.
+Keep the candidate and always query it once more to XOR the first
+matching sample index into a zero register, with zero for failure.
+Report the two addresses on a match. These are allowed row unitaries.
+The final state depends on the candidates only through their match
+indices. The extra registers use $O(\log N)$ bits and qubits.
+
+For $i\in A,j\in B$, $g_{ij,T}=F_T-F_T^{\bar j}$.
+The last query makes the projection of $F_T^{\bar j}$ onto candidate
+$j$ zero. Given $H_i=H_j$ and the sample, the chance that no other
+candidate matches is at least $(1-1/b_0)^{b_0-1}\ge e^{-1}$.
+For this unique match the success probability is at least $1/4$,
+since $(2r+1)\arcsin(1/(2r))$ lies between one and
+$\sqrt{(2r+1)/(2r-1)}<\pi/2$. Both orders together give
+$U\ge kb_0/(2e)$ in the notation of Section~\ref{path:sec}.
+Subtract $M_0$ once from the total. Since $T\le3r$,
+$\Xi=(U-M_0)/2\ge (k/e-18)r^2\ge kr^2/(2e)$.
+
+In $N\C(F_T)^2$, pairs meeting $A$ and contained in $A\cup B$
+cost at most $32kb_0+16k^2$ by $\|Q_iQ_jF_T(H)\|\le4$.
+For two candidates condition on equality and average the mixed
+difference over two independent replacements. If the common label
+misses the sample and at least one replacement misses, one index
+stays zero across the four corners and the difference vanishes.
+Jensen bounds the total by
+$16b_0(b_0-1)(k/N+(k/N)^2)=O(b_0)$ for these pairs.
+Since unused rows contribute zero, Proposition~\ref{path:signed}
+now gives the upper bound on $\Xi$. Finally the sample is distinct with probability
+at least $1-\binom k2/N\ge7/8$. Given distinctness, exactly one
+candidate matches with probability at least $b_0k/(eN)$.
+The rotation bound and the union bound over cross pairs give
+$7kb_0/(32eN)\le\win\le kb_0/N$.
+\end{proof}

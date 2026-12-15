@@ -1,0 +1,692 @@
+\chapter{Selection and delayed reprogramming}\label{ch:4}
+
+\section{Selecting a row and writing a row}
+A device that repeatedly samples a random-oracle input until its output qualifies returns a row from the oracle that the adversary has already queried. A simulator can choose an input and a qualifying output in advance and write the output when it discloses the input. The disclosed tuples have the same law conditional on successful selection. Earlier quantum queries retain evidence about the old value at the disclosed input. Later queries can detect a change in the distribution of the entire table because the simulator forces a row to qualify.
+
+We determine the optimal size of both effects for any fixed schedule of disclosures. In the long-query regime \(P\ge p^{-1/2}\), a disclosure at time \(P\) contributes \(\sqrt{P/N}\,p^{-1/4}\) in quadrature to the history term. For \(1\le Q\le\min(\sqrt N,p^{-1/2})\), the square-root static term is \(1/(Q\sqrt p)\) times the ordinary static term. Our lower bound for the history term uses a single measurement across query segments. Our static test is monotone in the total number of qualifying rows, so it compares the full weight distributions of the two tables.
+
+A private random permutation can reveal every hit count at the same asymptotic cost as hidden counts. With replacement, the simulator must account for repeated addresses in the public clock. Suppose \(p=1/2\) and each of \(\lfloor 2^{N/2}\rfloor\) specified slices receives one request at slot zero with a private permutation and scan cap \(D_0=N\). Against independent simulated clocks conditioned on feasible counts, one query to the slice with the largest public count gives constant advantage (Proposition~\ref{p4:prop:maxcount}). A simulator with control of the background table matches the joint law of the final table and the records when it writes all selected rows before the first query. We give matching bounds for adaptive disclosure with deterministic deadlines and for adaptive requests on distinct slices under a shared query budget. For a single request with the same stopping-time law in both experiments, the ordinary bound uses the expected query cost. The analogous square-root bound fails by an unbounded factor.
+
+For one issuance on a fixed message, we reduce forgery on another message to forgery without signing access. The reduction uses a public-key sampler for the issuance record and requires the target slice to be independent of the joint public setup, keys and other slices. Under the hypotheses of Corollary~\ref{p4:cor:sig} with exact sampling, take \(p=N^{-1/3}\), \(P=q_H=\lfloor N^{1/3}\rfloor\), \(Q=q_H+1\) and \(T=N^2\). The loss is \(O(N^{-1/4})\) (Section~\ref{p4:sec:sig}). The reprogramming term in the bound of Fallahpour, Fehr and Huang exceeds \(8\) \cite{FFH}.
+
+\paragraph{Related work.}
+One-way-to-hiding relates quantum distinguishability to queries at inputs on which two oracles differ \cite{AHU}. Grilo, H\"ovelmanns, H\"ulsing and Majenz study adaptive reprogramming with fresh random outputs and give a matching single-point construction \cite{GHHM}. For both metrics, Liao, Ge, Xue and Zhou bound the effect of several reprogramming steps by a square-root sum \cite[Theorem~7]{LGXZ}, for which Kudinov gives a direct proof with a sharper constant \cite{Kudinov}. Here the real address is drawn from the qualifying rows of a pre-existing table. Even when all disclosures precede the first query, this selection changes the joint law of the records and the table relative to independent writing.
+
+Beckmann and Majenz bound the cost of switching between independent row distributions using Hellinger distance \cite[Theorem~3]{BM2026}. We use a persistent-table rotation bound after conditioning on a selection priority. The static test uses the quantum polynomial method \cite{BBC}. For two specified weights of order \(Np\), bounded away from \(N\) by a constant fraction of \(N\) and separated by \(N\varepsilon\), the constant-bias query scales of Nayak and Wu are \(1/\sqrt{\varepsilon}\) and \(\sqrt p/\varepsilon\) \cite[Theorems~1.1 and~1.3]{NW}. The corresponding unsaturated bias in Podder, Yao and Ye is of order \(\min(\varepsilon Q^2,\varepsilon Q/\sqrt p)\) with \(Q\) queries \cite[Theorem~1.4]{PYY}. The static term here uses \(M/\sqrt p\) in the linear scale, where \(M=\min(Q,\sqrt N)\). Our test is monotone on the full range of weights and compares the binomial and shifted binomial mixtures.
+
+
+
+\section{Selection on one table}
+Let \(H:[N]\to Y\) have independent rows with law \(\mu\) on a finite alphabet \(Y\). A public predicate \(g:Y\to\{0,1\}\) has qualifying probability \(0<p\le1/2\). Write \(\mu_b=\mu(\cdot\mid g=b)\). The oracle acts by reversible addition of the encoded value to an answer register. A block of queries in parallel counts as one slot per port, with no disclosure inside the block. Local computation and quantum storage are unrestricted.
+
+Fix \(1\le r\le N\) and \(0\le P_1\le\cdots\le P_r\le Q\). The \(i\)th disclosure follows \(P_i\) query slots, with ties in index order. In \(R\), sample the table and let \(K\) be its number of qualifying rows. If \(K\ge r\), sample an ordered uniformly random tuple of distinct qualifying addresses and disclose the pairs \((X_i,Y_i)\), where \(Y_i=H(X_i)\). If \(K<r\), signal failure. In \(L\), sample a uniform ordered tuple of distinct addresses independently of the table and sample independent \(Y_i\sim\mu_1\). At disclosure \(i\), replace \(H(X_i)\) by \(Y_i\) and send the pair. This experiment always returns all records. In \(E\), perform the same writes before the first slot, with the same disclosure schedule. For stopping-time comparisons we use a failure signal at the first request when the table is insufficient. With a fixed schedule the bounds also hold with advance failure notification.
+
+For \(e\in\{1,1/2\}\), let \(\Delta_e(G,G')\) be the supremum over tests of \(\abs{\Pr_G(\mathrm{acc})^e-\Pr_{G'}(\mathrm{acc})^e}\). The exponent acts on the unconditional acceptance probability. Define
+\begin{equation}\label{p4:eq:params}
+\begin{gathered}
+ a=\Pr(\Bin(N,p)<r),\quad M=\min(Q,\sqrt N),\quad
+ h_p(t)=\min(t^2,t/\sqrt p),\quad A^2=N^{-1}\sum_i h_p(P_i),\\
+ B_1=\frac rN\min(Q^2,M/\sqrt p),\qquad B_{1/2}=\frac{rM}{N\sqrt p}.
+\end{gathered}
+\end{equation}
+We call \(A\) the history term and \(B_e\) the static term. The symbols \(\asymp\) and \(O(\cdot)\) use absolute constants unless specified otherwise.
+
+\begin{theorem}[Fixed disclosures]\label{p4:thm:fixed}
+For \(e=1,1/2\),
+\[
+ \Delta_e(R,L)\asymp \min\{1,a^e+A+B_e\}.
+\]
+If \(Q=0\), the advantage is exactly \(a^e\). With an empty disclosure list (\(r=0\)), use the raw oracle in both experiments, which then coincide.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{p4:lem:delay} and \ref{p4:lem:staticUpper} in Appendix~\ref{p4:app:fixed} give the upper bound by comparison with \(E\). When \(r>N/2\), stochastic domination by \(\Bin(N,1/2)\) and symmetry give \(a\ge1/2\), which covers the bound. Testing for failure gives \(a^e\). If \(a<1/16\), Lemma~\ref{p4:lem:history} gives the history lower bound and Lemma~\ref{p4:lem:staticLower} gives the static lower bound against \(E\). Write \(d=\Delta_e(R,L)\). When \(A\ge1\) the history test gives a constant. For \(A<1\), the triangle inequality and Lemma~\ref{p4:lem:delay} give
+\[
+ \min(1,B_e)\lesssim\Delta_e(R,E)\le d+O(A)=O(d).
+\]
+The maximum of the three truncated terms is within an absolute factor of the truncated sum. At zero queries the real successful transcript has the same law as the simulated one. Replacing a branch of probability \(a\) changes the acceptance probability by at most \(a\) and its square root by at most \(\sqrt a\).
+\end{proof}
+
+The static term is present even when \(A=0\). At \(P_i=0\) and \(Q=1\) a test can query a uniformly random row and accept if it qualifies, with rejection on failure. The probability of acceptance in \(R\) is at most \(p\), and in \(L\) it equals \(p+(1-p)r/N\).
+
+\section{Public retry counts}
+\label{p4:sec:counts}
+In \(R_{\rm cnt}\), choose a private uniform permutation of \([N]\) and scan up to \(D_0\le N\) rows. If there are at least \(r\) hits, disclose the first \(r\) successful records together with their hit positions \(J_i\). Report failure otherwise. Failed addresses and values stay private, and the scan exposes no other interaction. In \(L_{\rm cnt}\), use \(L\) with an independent Bernoulli sequence of rate \(p\) and report the positions of its first \(r\) successes.
+
+\begin{theorem}[Counts for a private permutation]\label{p4:thm:counts}
+For \(e=1,1/2\),
+\[
+ \Delta_e(R_{\rm cnt},L_{\rm cnt})\asymp\min\{1,a_{D_0}^e+A+B_e\},
+ \qquad a_{D_0}=\Pr(\Bin(D_0,p)<r).
+\]
+The result also holds for a simulator that samples its counts conditional on \(J_r\le D_0\), when that event has positive probability.
+\end{theorem}
+
+\begin{corollary}[Counts with replacement]\label{p4:cor:clock}
+Presample \(T\) independent uniform addresses independently of the table. The device counts repeated addresses as draws and may stop as soon as it collects the first \(r\) distinct qualifying addresses. Extend the presampled sequence with independent uniform draws to define the clock \(C_j\), the time of the \(j\)th new address for \(1\le j\le N\). Its increments \(C_{d+1}-C_d\sim\Geom((N-d)/N)\) are independent for \(0\le d<N\), with \(C_0=0\). Set \(C_j=+\infty\) for \(j>N\). Define \(D_T=\max\{j:C_j\le T\}\) from all \(T\) presampled addresses, including any suffix unused by the device. The simulator draws this clock independently of the Bernoulli hit indices \(J_i\) and reports \(C_{J_i}\). Then Theorem~\ref{p4:thm:counts} holds with
+\[
+ a_T=\E\big[\Pr(\Bin(D_T,p)<r\mid D_T)\big].
+\]
+It also holds with counts drawn conditional on \(C_{J_r}\le T\), when that event has positive probability. For \(r=1\), \(a_T=\E(1-K/N)^T\) for \(K\sim\Bin(N,p)\).
+\end{corollary}
+
+The proofs are in Appendix~\ref{p4:app:counts}. The first-occurrence clock is necessary for this simulator. For \(r=1\) and \(T\ge2\), the real probability of a first hit on draw two is \((1-1/N)(1-p)p\). An independent geometric count gives \((1-p)p\). With \(p=1/2,\ T=N^2,\ Q=0\), accepting exactly on a first hit on draw two gives probability advantage \(1/(4N)\), while \(a_T\le 2^{-N}+(1-1/N)^{N^2}\).
+
+Publishing a failed address can also change the advantage. With \(r=1,\ D_0=N,\ N\ge2\), test the first failed address on successful records with \(J_1\ge2\). Accept if that row qualifies. The real acceptance probability is zero. A simulator that reports a uniform address distinct from the successful address, independently of the table, gives acceptance probability \(p(1-p)\) with the unconditioned simulated clock.
+
+\section{Matching the final table}
+\label{p4:sec:background}
+Suppose the simulator can generate the background table. Draw \(\tau\sim\Beta(r,N-r+1)\). If \(\tau>p\), generate the real failure branch by drawing \(K\sim\Bin(N,p)\) conditional on \(K<r\), choosing the \(K\) qualifying addresses uniformly and filling all rows with their conditional laws. If \(\tau\le p\), generate all \(N\) background rows independently with qualifying probability \(u=(p-\tau)/(1-\tau)\). Draw the address tuple and values as in \(L\) and write each row at disclosure. Call this experiment \(L^\star\). The interface exposes the selected records without retry counts.
+
+\begin{theorem}[Background adjustment]\label{p4:thm:background}
+If \(P_i=0\) for all \(i\), \(R\) and \(L^\star\) give the same view for all \(r,Q\). For \(1\le r\le Np/8\) and any fixed disclosure schedule,
+\[
+ \Delta_e(R,L^\star)\asymp\min\{1,A\},\qquad e=1,1/2 .
+\]
+\end{theorem}
+\begin{proof}
+The priority representation in Lemma~\ref{p4:lem:staticUpper} gives the joint law of the table and its selected records. It is exactly the law obtained by moving all successful writes in \(L^\star\) to the beginning. This proves the zero-time claim, including failure.
+
+Conditional on \(\tau=t<p\), apply Lemma~\ref{p4:lem:delay} with \(u(t)\) and use \(h_{u(t)}(j)\le\sqrt{p/u(t)}h_p(j)\). The resulting squared distance after averaging is
+\[
+ O(A^2)\,\E\big[\one_{\{\tau<p\}}\sqrt{p/u(\tau)}\big].
+\]
+For \(t\le p/2\), the integrand is at most \(\sqrt2\). For \(p/2\le t<p\), the beta density is \(\rho(t)=(r/t)\Pr(\Bin(N,t)=r)\). Since \(Nt\ge Np/2\ge4r\), the multiplicative Chernoff lower-tail bound gives \(p\rho(t)\le 2r\exp(-cNp)=O(1)\). Also \(\sqrt{p/u(t)}\le\sqrt{p/(p-t)}\), whose integral on this interval is at most \(2p\). The expected squared distance is \(O(A^2)\).
+
+For the lower bound, \(Np\ge8\) and \(a\le\exp(-(7/8)^2Np/2)<1/16\). Use the measurement in Lemma~\ref{p4:lem:history}. The simulator's old and future values agree with probability \(u\sum_y\mu_1(y)^2\le p\) conditional on the background rate. The work-vector bound from that proof holds, and on failure the test outputs a fair bit. The same expectation gap gives the lower bound in both metrics.
+\end{proof}
+
+Take \(p=1/2\) and \(r=\lfloor\sqrt N\rfloor\), with \(P_i=1\). At \(Q=\lceil\sqrt N\rceil\), the unadjusted simulator gives constant ordinary advantage (\(B_1\asymp1\)). The adjusted simulator gives advantage \(\Theta(N^{-1/4})\) for every \(Q\ge1\) and sufficiently large \(N\).
+
+\section{Adaptive disclosure times}
+\begin{theorem}[Deterministic deadlines]\label{p4:thm:deadlines}
+Let a controller request the next item based on its public history, including its classical measurement outcomes. Multiple requests may follow the same slot. Every branch must request item \(i\) by a deterministic deadline \(d_i\), with \(0\le d_1\le\cdots\le d_r\le Q\), unless the game has already terminated. Then Theorems~\ref{p4:thm:fixed}, \ref{p4:thm:counts}, and \ref{p4:thm:background} and Corollary~\ref{p4:cor:clock} hold with \(A_d^2=N^{-1}\sum_i h_p(d_i)\) in place of \(A^2\). The advantages take the supremum over both observers and legal controllers.
+\end{theorem}
+
+For a single request at time \(\tau\), the ordinary bound holds with \(\E h_p(\tau)\) in place of \(h_p(d_1)\).
+
+\begin{proposition}[Expected cost of one request]\label{p4:prop:stop}
+Take \(r=1\) and let \(\tau\le Q\) be the number of queries before the request, with failure reported at that request. For any controller and test,
+\[
+ \abs{\Pr_R(\mathrm{acc})-\Pr_L(\mathrm{acc})}
+ \le C\min\{1,a+B_1+\sqrt{\E_L h_p(\tau)/N}\}.
+\]
+Here \(\E_L h_p(\tau)=\E_R h_p(\tau)\). Fixed request times attain the worst-case order. For the square-root metric there is no absolute \(C\) giving the upper bound
+\[
+ C\big(\sqrt a+B_{1/2}+\sqrt{\max_{G=R,L}\E_G h_p(\tau)/N}\big).
+\]
+This bound fails even for identically distributed stopping times on a Boolean table.
+\end{proposition}
+
+Appendix~\ref{p4:app:adaptive} proves these results. The counterexample uses \(p=n^{-6}, N=n^{12}, Q=n\) and amplifies an unnormalized surviving component. The square-root advantage is \(\Omega(\log n/\sqrt N)\), while \(\E\tau^2=O(\log n)\) makes the displayed bound \(O(\sqrt{\log n/N})\). If a schedule is drawn independently of the table and selection randomness, conditioning on the schedule and applying the \(L^2\) triangle inequality gives an upper bound with \(\E A^2\) in the squared history term.
+
+\section{Adaptive requests on distinct slices}
+\label{p4:sec:distinct}
+Let \(\mathcal M\) be a finite message space. Each name \(m\) has an independent \(N\)-row table \(H_m\) with the same \(\mu\) and \(g\). The observer has a shared budget of \(q\) queries to the combined oracle and makes at most \(s\) requests on distinct names chosen from its classical history, where \(|\mathcal M|\ge s\ge1\). Each real request discloses one uniformly random qualifying row or signals that its slice is empty. Each simulated request performs one independent delayed write in that slice. All scan data are private. The game can stop at the first failure or continue. Set \(k=Np\), \(a_1=(1-p)^N\), \(f_s=1-(1-a_1)^s\) and \(A(t)=\sqrt{h_p(t)/N}\).
+
+\begin{theorem}[A shared query budget]\label{p4:thm:distinct}
+For \(e=1,1/2\), the optimal advantage is
+\[
+ \Delta_e^{\rm distinct}(q,s)\asymp\min\{1,f_s^e+A(q)\}.
+\]
+The implied constants are independent of \(\mathcal M\).
+\end{theorem}
+
+The proof in Appendix~\ref{p4:app:distinct} bounds the total query weight on hidden selected rows across all names, including names chosen after a quantum measurement. It counts excitations generated in the table registers of unrequested slices.
+
+A deterministic request cutoff lets us charge separately for queries that precede or follow it. Define \(M_s=\min(q,\sqrt{sN})\) and
+\[
+ B^{[s]}_1=N^{-1}\min(q^2,M_s/\sqrt p),\qquad
+ B^{[s]}_{1/2}=M_s/(N\sqrt p),\qquad
+ F_e=\min\{1,f_s^e+A(P)+B_e^{[s]}\}.
+\]
+
+\begin{theorem}[A separate request cutoff]\label{p4:thm:cutoff}
+If all requests occur by slot \(P\), \(0\le P\le q\), then
+\[
+ cF_e\le\Delta_e\le C\min\{1,f_s^e+A(q),\,f_s^e+\sqrt{s}\,A(P)+B_e^{[s]}\}.
+\]
+The tight order is \(F_e\) for \(s=1\), for \(P=0\) or \(P=q\), and when \(s\) names are specified in advance and all are requested by \(P\), with adaptive order and timing allowed.
+\end{theorem}
+
+The proof is in Appendix~\ref{p4:app:cutoff}. The case \(P=0\) uses the finite size \(sN\) of the table available after the requests.
+
+\begin{proposition}[Selecting by a public count]\label{p4:prop:maxcount}
+Let \(p=1/2\), and request \(s\) specified slices at slot zero, each using the permutation interface of Theorem~\ref{p4:thm:counts} with \(D_0=N\) and \(r=1\). With independent simulated clocks conditioned on feasible counts, a single query gives an ordinary advantage at least
+\[
+ (1-f_s)\frac{p}{N-1}\E[J_{\max}-1\mid\text{all succeed}]
+\]
+for \(N\ge2\), where \(J_{\max}\) is the largest hit index. For \(s=N\) this is \(\Omega(\log N/N)\). For \(s=\lfloor2^{N/2}\rfloor\) it is \(\Omega(1)\). The same orders are lower bounds in the square-root metric.
+\end{proposition}
+\begin{proof}
+Reject on failure. On successful records, choose the slice with the largest count and query a uniform address other than the one disclosed. The conditional real acceptance probability is \(p(N-J_{\max})/(N-1)\), by the hidden-failure description in Appendix~\ref{p4:app:counts}. The conditional simulated probability is \(p\). On real failure the acceptance probability is zero, which gives the stated bound. The conditional clocks are independent truncated geometric variables. Their tail at integer \(j\le N\) is \((2^{-(j-1)}-2^{-N})/(1-2^{-N})\). For \(s=N\), a union bound and the sum of geometric tails give an \(O(\log N)\) expected maximum, and taking \(j=\lfloor\log_2 N\rfloor\) gives the matching lower bound. For \(s=\lfloor2^{N/2}\rfloor\), the probability of \(J_{\max}\ge\lfloor N/3\rfloor\) tends to one and \(f_s\le s2^{-N}=o(1)\). The square-root gap is at least half the probability gap. Unconditioned clocks give the same lower orders if infeasible counts cause rejection, since their total probability is at most \(f_s\).
+\end{proof}
+
+\begin{corollary}[Slice-by-slice background adjustment]\label{p4:cor:slicebackground}
+Suppose the simulator can generate the whole oracle and \(k\ge8\). Apply the sampler of Theorem~\ref{p4:thm:background} with \(r=1\) independently to each slice. Use its raw conditional table on an empty slice and write the selected record of a nonempty slice only when requested. Against this simulator the optimal test advantage in the shared-budget model is \(\asymp\min\{1,A(q)\}\) for \(e=1,1/2\). For a prescribed list all requested by \(P\), applying the sampler only to that list gives advantage \(O(\min\{1,A(P)\})\) in both metrics.
+\end{corollary}
+
+Appendix~\ref{p4:app:distinct} gives the proof. Adjusting a slice that is never requested can leave a static difference. For example, at \(P=0\), request the first of two slices and query one row of the second. That row qualifies with probability \(p\) in the real game and with probability \(\E u<p\) in the adjusted game.
+
+\section{Tasks with progressively disclosed records}
+\label{p4:sec:bridge}
+Consider a uniform table and a task whose successful transcript \(\pi\) specifies a relation \(D_\pi\subseteq[N]\times Y\). After all disclosures the observer outputs an address \(x\), and the judge tests \((x,H_{\rm final}(x))\in D_\pi\). On failure the real task uses a fixed rule specified as part of the task. In the independent task, the table is static and independent of the transcript of \(L\) pairs and auxiliary fields. These fields include any additional task data or messages specifying the available query budget. Each such field must be generated online from the records already disclosed, the existing public fields and a random tape independent of the table and selection randomness. Both games use the same generation rule. Fields used solely by the final judge may depend on the path disclosed by that time. The private selection work is outside the observer's budget.
+
+\begin{corollary}[Transfer to an independent task]\label{p4:cor:bridge}
+Write \(v_R\) for the optimal real success probability and \(v_I^\circ\) for the optimal independent success probability with the relation
+\[
+ (x,z)\in D_\pi^\circ\quad\Longleftrightarrow\quad
+ \begin{cases}
+ (x,Y_i)\in D_\pi,&x=X_i,\\
+ (x,z)\in D_\pi,&x\notin\{X_1,\ldots,X_r\}.
+ \end{cases}
+\]
+Under the fixed schedule and the online condition above, let
+\(\delta=C\min(1,\sqrt a+A+B_{1/2})\) for an absolute \(C\). Then
+\begin{equation}\label{p4:eq:bridge}
+ (\sqrt{v_I^\circ}-\delta)_+^2\ \le v_R\ \le\
+ \min\{1,(\sqrt{v_I^\circ}+\delta)^2\}.
+\end{equation}
+If the relation's decision on disclosed addresses is independent of the row value, \(D_\pi^\circ=D_\pi\). Add the judge's final table read to \(Q\) when needed, leaving the \(P_i\) unchanged.
+\end{corollary}
+\begin{proof}
+An observer with the independent table can emulate \(L\) by keeping a dictionary of disclosed pairs. At a covered address, swap the answer register with a dummy register prepared in a uniform state fixed by every answer translation. Apply the query, undo the swap and add the disclosed value locally. This takes at most one underlying query per port, including in superposition. The revised relation gives exactly \(L\)'s final decision. The online rule makes the emulation a legal test for Theorem~\ref{p4:thm:fixed} and proves the upper bound in \eqref{p4:eq:bridge}.
+
+For the other direction, run any independent observer inside \(L\). At disclosure \(i\), draw an independent \(Z_i\sim\mu\) and override the supplied oracle on \(X_i\) with \(Z_i\). Call this oracle trajectory \(\widetilde H\). The trajectory \(\widetilde H_0\) obtained by placing all the \(Z_i\) at the start has a static table independent of the path. Both trajectories have identical final tables. After \(j\) disclosures, in either trajectory the remaining addresses are uniform in the unused set conditional on the observer's available prefix and the table it queries. In \(\widetilde H\), the future positions have yet to be used. In \(\widetilde H_0\), the complete static table has law \(\mu^N\) for every address tuple. Online fields preserve this conditional property. Thus the expected query weights on the future set are at most \((r-j)/(N-j)\) on either side. The inner-product bound \eqref{p4:eq:inner} below yields squared distance \(O(\sum_i P_i/(N-r+1))\). Its square root is \(O(A)\) for \(r\le N/2\), since \(h_p(t)\ge t\) for nonnegative integer \(t\). For larger \(r\) the failure term suffices.
+
+Use the same output in the original task. On disclosed rows the underlying \(L\) table contains \(Y_i\), so the original decision equals the \(D_\pi^\circ\) decision against the overridden table. The equivalence on other rows follows from their unchanged values. Theorem~\ref{p4:thm:fixed} now transfers this test to \(R\). Take the supremum in each direction. Both emulations preserve the observer's number of query ports per layer and its number of layers. An independent budget process with a deterministic upper bound can be padded up to that bound for the comparison.
+\end{proof}
+
+For example, on a uniform bit table disclose one row with value \(1\) and require the observer to output its address with a qualifying row. Without the relation change the zero-query observer gives optimal probabilities \(1-2^{-N}\) and \(1/2\) in the two games. The revised independent relation gives probability \(1\). For a task with \(v=v_I^\circ>0\), sufficient conditions for relative error \(o(1)\) are \(a=o(v)\), \(\sum_i h_p(P_i)=o(Nv)\) and \(r^2M^2=o(N^2p\,v)\). These follow by dividing \(\delta\) by \(\sqrt v\). When \(p=N^{-1/3},\ r=1,\ P_1\asymp Q\asymp N^{1/3}\), the conditions hold for \(v\gg N^{-1/2}\).
+
+\paragraph{Early task information.}
+The online condition in Corollary~\ref{p4:cor:bridge} is needed even when both games use the same deterministic rule. For even \(N\), take \(Y=[N]\) uniform and \(g(y)=\one_{\{y\le N/2\}}\). Partition the addresses into pairs \(B_i\), and let \(b(x)\) be the pair index. Use one disclosure after three queries. Reveal \(W=b(X)\) at time zero. Reject when \(Y=W\) and otherwise require output of a qualifying member of \(B_Y\). This relation rejects \(X\), so the revision leaves it unchanged.
+
+In \(E\), query both rows of \(B_W\). The other row qualifies with probability \(1/2\). When exactly one qualifies, the observer learns \(Y\) and uses the third query on the first row of \(B_Y\), choosing the second if the first fails. When both qualify, use a dummy query and output the first row of \(B_Y\) after disclosure. Conditional on \(Y\ne W\), the two success probabilities are \(3/4\) and \(1/2\), respectively. The total probability in \(E\) is \((1-2/N)5/8\). The law of the \(E\) table has density \(2K/N\) with respect to the raw table. Conditional on a nonempty table, both experiments select uniformly among its qualifying rows. Including the empty-table failure, the total variation distance is \(\tfrac12\E|2K/N-1|\le1/(2\sqrt N)\). Hence \(v_R\ge5/8-o(1)\).
+
+In the independent task, replace the two rows of \(B_Y\) for the first three queries with independent persistent copies. Leave the original rows for the judge. Given the path, the observer's output in this comparison is independent of the original rows of \(B_Y\), so success is at most \(1/2\). In the original independent experiment the pre-disclosure query states are independent of \(Y\). The average query weight in \(B_Y\) is \(2/N\). A three-query hybrid gives root-mean-square distance at most \(6\sqrt{2/N}\). Thus \(v_I^\circ\le1/2+O(N^{-1/2})\) for any quantum observer. Counting the judge's read gives \(Q=4,\ P_1=3\), so the expression for \(\delta\) tends to zero while the square-root gap stays bounded away from zero.
+
+\section{One signature on a fixed message}
+\label{p4:sec:sig}
+\begin{corollary}[One-issuance reduction]\label{p4:cor:sig}
+Fix a message \(m_0\) in advance. Let \(U\) comprise all exogenous public setup available before issuance to the signer, attacker, public postprocessing or verifier. The pair \((U,\mathrm{pk})\) is the complete classical public input in both the signing and no-signing games. Write \(\kappa=(U,\mathrm{pk},\mathrm{sk})\), with \(\mathrm{sk}\) comprising the signer's private classical setup data. The \(N\)-row slice of \(m_0\) has independent rows of law \(\mu\) and is independent of the joint tuple consisting of \(\kappa\) and all other message slices.
+
+The attacker, signer, public postprocessing and verifier use separate fresh randomness independent of the setup and table. Any initial private state of the attacker, including quantum workspace, is prepared from \((U,\mathrm{pk})\) with fresh local resources. After setup, the attacker acquires information from its computations and budgeted queries and through the issuance interface specified below. The signer takes \(\kappa\) and the fixed message as input and runs privately with access to the original table. It draws up to \(T\) independent uniform salts with replacement, independently of \(\kappa\) and the table, and succeeds on the first salt satisfying the fixed public predicate \(g(H(x,m_0))\).
+
+On success \(S\), the complete public issuance output is \((X,w)\), or \((X,w,J)\) when the actual draw count \(J\) is public. Here \(X\) is the selected salt and \(w\) comprises all witness bytes. On failure, the complete issuance output is a single failure symbol. Public postprocessing uses the reply, \((U,\mathrm{pk})\), and independent randomness by the same rule on real and simulated replies.
+
+Write \(Y=H(X,m_0)\) and let \(\mathcal H\) denote the full oracle table. The witness obeys
+\[
+ \mathcal L(w\mid S,\kappa,\mathcal H,X,Y)=\nu_\kappa(\cdot\mid X,Y)
+ \qquad\text{almost surely}.
+\]
+If \(J\) is public, require in addition
+\begin{equation}\label{p4:eq:witness}
+ \mathcal L(w\mid S,\kappa,\mathcal H,X,Y,J)=
+ \nu_\kappa(\cdot\mid X,Y)\qquad\text{almost surely}.
+\end{equation}
+A sampler using only \((U,\mathrm{pk})\) and fresh independent randomness makes no hash queries. Its joint output law conditional on \(\kappa\) is that of a uniform \(X\), an independent \(Y\sim\mu_1\) and \(w\sim\nu_\kappa(\cdot\mid X,Y)\). The attacker wins by outputting a valid signature on a message \(m^*\ne m_0\). The verifier takes the candidate and \((U,\mathrm{pk})\) as input and queries only the slice of \(m^*\). The same verification algorithm is used in both games.
+
+The reply is released after \(P\) query slots, where \(0\le P\le Q\). Enforce a total budget of \(Q\) query slots including verification, with rejection on any branch that would exceed it. Let \(\epsilon_{\rm sig}\) be the attacker's winning probability. Write \(\epsilon_{\rm NMA}(\mathcal B)\) for the probability that \(\mathcal B\) produces a valid signature with the same setup and original oracle but without signing access. There is a reduction \(\mathcal B\) within the same total budget such that
+\[
+ \epsilon_{\rm sig}^{\,e}\le\epsilon_{\rm NMA}(\mathcal B)^{\,e}
+   +C\min\{1,a_T^e+A+B_e\},\qquad e=1,1/2 .
+\]
+Here \(r=1,\ P_1=P\), and \(a_T=\E(1-K/N)^T\) for \(K\sim\Bin(N,p)\). If the sampler's joint output law differs from the prescribed law by at most \(\zeta\) in total variation for almost every \(\kappa\), add \(\zeta^e\) to the right-hand side. For public counts the simulator also draws the clock of Corollary~\ref{p4:cor:clock}, either unconditionally or conditional on \(C_{J_1}\le T\) when that event has positive probability.
+\end{corollary}
+\begin{proof}
+Condition on the tuple of \(\kappa\) and all other slices. The tuple fixes the full public input and the query action on every other slice, and the target slice retains law \(\mu^N\). In applying Corollary~\ref{p4:cor:clock}, implement a joint-oracle query by querying the target at its addresses and using the fixed tables locally on other branches. On those branches route the target call to a dummy answer in the translation-invariant state and undo the routing after the call. This uses at most one target query per port and preserves the order of slots. Attacker state before issuance is generated by this circuit from the fixed public input and independent local resources.
+
+The real signer is conditionally independent of the attacker's state immediately before issuance given \(\kappa\) and the full table. For a successful reply, sample \(w\) from \(\nu_\kappa(\cdot\mid X,Y)\) after obtaining the selected record from the single-slice experiment. The witness conditions reproduce the joint law of the table and reply, with the actual \(J\) in the public-count case. They also reproduce its joint law with the attacker's state, by the conditional independence. On failure send the specified symbol. The single-slice test runs the public processing rule and accepts precisely when a new-message candidate verifies. If the count is hidden, the test discards the clock output.
+
+In the delayed experiment the pair is independent of the clock and of the original table, conditional on the fixed tuple. The public sampler uses fresh randomness, so its output conditional on that tuple has the prescribed law conditional on \(\kappa\). Appending the independently generated count gives the simulated reply. The reduction runs this sampler on the common public input and installs the single override at slot \(P\) by the reversible dictionary operation of Corollary~\ref{p4:cor:bridge}. Each simulated query uses at most one original query per port, including in superposition across slices. The reduction rejects outputs for \(m_0\) and forwards the other candidates to the same verifier on the original oracle. The verifier uses the same public input and reads an unchanged slice. The delayed experiment therefore has acceptance probability \(\epsilon_{\rm NMA}(\mathcal B)\) after removing the conditioning. The same reduction works for both metrics and includes verification in its total budget.
+
+For approximate sampling, couple the exact and approximate joint records conditional on \(\kappa\), with disagreement probability at most \(\zeta\). Take this coupling independent of the table and clock given the fixed tuple, and use the same local randomness in both runs. On agreement the two query evolutions and outputs have the same law. Their acceptance probabilities differ by at most \(\zeta\) and their square roots by at most \(\sqrt{\zeta}\). Average the ordinary probability bounds over the fixed tuple. For the square-root bounds use the reverse triangle inequality in \(L^2\) on the square roots of the conditional acceptance probabilities.
+\end{proof}
+
+\paragraph{Additional issuance fields.}
+Take two independent fair-bit slices for \(m_0,m_1\) and a fixed key, with \(T=N^2,\ P=0,\ Q=1\). On the first qualifying salt for \(m_0\), return \(X\) and \(w=0\), together with an extra bit \(B=H(1,m_1)\). A verifier for \(m_0\) checks whether the salt qualifies. The only valid signature on \(m_1\) is its bit at row \(1\), which the verifier reads in one query. The record \((X,Y,w)=(X,1,0)\) has the required law and \(w\) satisfies the witness condition. Given \(B\), the attacker wins on \(m_1\) whenever issuance succeeds. Without issuance, verification uses the entire budget. The no-signing attacker must submit its candidate before querying either slice, so it succeeds with probability at most \(1/2\) on either message. The real probability is at least \(1-a_T\), with \(a_T\le2^{-N}+e^{-N}\), while \(A=0\) and \(B_e=O(1/N)\). The bound thus requires control of the complete issuance output.
+
+\paragraph{Dependence on the count.}
+A witness can be independent of the table given the selected salt and value while still violating \eqref{p4:eq:witness}. For a uniform bit slice, take \(T=N^2\) and set \(z=K/N\). At success, conditional on the table and salt,
+\[
+ \rho_H=\Pr(J=1\mid S,\mathcal H,X)=\frac{z}{1-(1-z)^T}.
+\]
+Choose a witness bit with probability of \(1\) equal to \(\tfrac12+\tfrac12(\one_{\{J=1\}}-\rho_H)\). Averaging over \(J\) makes the witness fair in each successful table and salt. The probability of \(J=1,w=1\) exceeds the probability in an independently appended unconditioned clock by \(\tfrac12\E[z(1-\rho_H)]\), with zero contribution when \(z=0\). Since \(\E z^2=p^2+p(1-p)/N\) and \((1-z)^T\le e^{-N}\) for \(z>0\), the gap at \(p=1/2\) equals \(\tfrac18(1-1/N)+O(e^{-N})\). Conditioning the simulated clock on feasibility moves it by at most \(a_T\le2^{-N}+e^{-N}\). If a new slice has an independent fair verification bit at a fixed salt, submitting its candidate forgery only on this transcript event gives an ordinary forgery gap of \(\tfrac1{16}(1-1/N)+O(e^{-N}+a_T)\) against either appended clock. Here \(P=0,Q=1\), with verification included, so the comparison has \(A=0\) and \(B_e=\Theta(1/N)\). The gap shows why the independent-clock simulation needs a joint condition such as \eqref{p4:eq:witness}.
+
+\paragraph{Comparison and simulation cost.}
+The proof of Fallahpour, Fehr and Huang \cite[Theorem~1 and Figures~3--4]{FFH} likewise uses a public-key sampler with writing at signature time. Substituting one signing query, salt collision probability \(1/N\), per-draw success probability \(p\) and exact sampling into their bound gives the reprogramming term \(8\sqrt{(q_H+1)/N}/p\). For the class in Corollary~\ref{p4:cor:sig}, take \(p=N^{-1/3}\), \(P=q_H=\lfloor N^{1/3}\rfloor\), \(Q=q_H+1\) and \(T=N^2\). Then \(A\asymp N^{-1/4}\), \(B_1,B_{1/2}\asymp N^{-1/2}\) and \(a_T\le e^{-N^{2/3}}+e^{-N}\). Corollary~\ref{p4:cor:sig} gives loss \(O(N^{-1/4})\), while the displayed reprogramming term exceeds \(8\) since \(q_H+1>N^{1/3}\). When the witness publicly determines \(Y\), the test in Lemma~\ref{p4:lem:history} gives this order for distinguishing the full issuance views under the one-row simulation. With the same budget entirely after disclosure, the ordinary full-record advantage in Theorem~\ref{p4:thm:fixed} is \(\Theta(N^{-1/2})\).
+
+If the reduction can generate the entire target slice after receiving the complete public setup, it can sample the table and issuance record jointly in advance. Generate \(C_j,J_1\) as in Corollary~\ref{p4:cor:clock}, with \(D_T\) defined by the full \(T\)-draw sequence. On success at new-address index \(d=J_1\), use the exact sampler with \((U,\mathrm{pk})\) to draw \((X,Y,w)\) and put \(Y\) at \(X\). Choose a uniform \((d-1)\)-subset of the remaining rows for independent \(\mu_0\) values and fill the rest from \(\mu\). On failure, fill a uniform \(D_T\)-subset from \(\mu_0\) and the rest from \(\mu\). Conditional on the tuple of \(\kappa\) and the other slices, Appendix~\ref{p4:app:counts} gives the joint law of the target table and the selection record before adding the witness. The conditional witness law gives the joint law with the complete issuance output, including \(J=C_{J_1}\) when it is public. An explicit table takes \(N\) rows to generate.
+
+\localappendices
+\section{Proofs for one table}
+\label{p4:app:fixed}
+
+For two coupled experiments, place their common random tape in an orthogonal register and purify all operations and outcomes. For normalized joint states the change in square-root acceptance is bounded by their Euclidean distance, by applying the square root of the acceptance effect followed by the reverse triangle inequality. If the states have norms at most one, the probability difference is at most their distance times the sum of their norms. In a comparison on a common tape of excluded mass \(\eta\), that mass contributes at most \(\eta^e\) in metric \(e\). For a mixture of conditional tests, the ordinary difference is bounded by the expectation of the conditional differences, and the square-root difference by the \(L^2\) norm of the conditional square-root differences.
+
+\begin{lemma}[Cost of delaying the writes]\label{p4:lem:delay}
+For \(r\le N/2\), \(E,L\) have coupled final states of squared Euclidean distance \(O(A^2)\), so \(\Delta_e(E,L)=O(A)\) for either metric.
+\end{lemma}
+\begin{proof}
+Before slot \(t\), \(j=\#\{i:P_i<t\}\) records have been disclosed. Let \(F\) be the remaining set of \(m=r-j\) addresses. The delayed-side average query weight \(b_t\) on \(F\) is at most \(m/(N-j)\), by conditioning on the bottom table and disclosed prefix. On the early side, conditional on the entire written table and prefix, the remaining tuple is uniform among the qualifying rows outside the prefix. Every compatible tuple gives the same table likelihood factor \(p^{-r}\) relative to the raw table. The number \(K'\) of remaining qualifying rows has law \(m+\Bin(N-r,p)\). For \(m>0\) it stochastically dominates \(1+\Bin(N-j-1,p)\). Consequently the early-side weight satisfies
+\[
+ c_t\le m\E(1/K')\le\frac m{(N-j)p}.
+\]
+The last inequality follows by integrating the binomial generating function over \([0,1]\). For \(m=0\), both weights vanish.
+
+For a short-time bound, condition on the full \(j\)-item prefix and the bottom table. An auxiliary static table plants only those \(j\) rows and gives the same prefix on schedule. Each of its first \(t-1\) query states is independent of the remaining uniform set. A telescoping expansion gives a root-mean-square distance at most \(2(t-1)\sqrt{m/(N-j)}\) before slot \(t\), since the norm of a single query difference is at most twice the norm of the address projection. Projecting the two states at slot \(t\) onto \(F\) gives \(\sqrt{c_t}\le(2t-1)\sqrt{m/(N-j)}\).
+
+For query unitaries \(U,V\), the operator \(I-U^\dagger V\) is supported on the difference set on both sides. In particular, with query states \(\psi,\phi\) and \(\Pi\) denoting the coupled difference-set projection, the inner product changes by at most
+\begin{equation}\label{p4:eq:inner}
+ |\langle\psi,(I-U^\dagger V)\phi\rangle|
+ \le 2\norm{\Pi\psi}\norm{\Pi\phi}.
+\end{equation}
+The intermediate common isometries preserve inner products. Averaging the query bounds and summing, the final squared distance is at most
+\[
+ \frac C N\sum_{t=1}^Q \#\{i:P_i\ge t\}\min(t,p^{-1/2})
+ \le \frac C N\sum_i h_p(P_i).
+\]
+Here \(N-j\ge N/2\) and \(\sum_{t=1}^P\min(t,p^{-1/2})\le h_p(P)\). 
+\end{proof}
+
+Lemma~\ref{p4:lem:delay} needs a restriction on \(r\). If \(r=N\) and \(N-1\) items are disclosed at slot zero, the final address is known before its disclosure. One earlier query at that address gives an ordinary advantage of at least \(1-p\) with \(A=1/\sqrt N\).
+
+\begin{lemma}[Sensitivity of a persistent table]\label{p4:lem:sensitivity}
+Let side information, fixed rows and auxiliary randomness be sampled independently of a parameter \(z\). On \(n\le N\) specified rows, use independent qualifying probability \(z\). For any \(Q\)-query test with a specified public part of the side information, write \(G(z)\) for its acceptance probability and \(M_n=\min(Q,\sqrt n)\). If \(0\le u\le p\le1/2\), then
+\begin{align}
+ |G(p)-G(u)|&\le C(p-u)\min(Q^2,M_n/\sqrt p),\\
+ |\sqrt{G(p)}-\sqrt{G(u)}|&\le C(p-u)M_n/\sqrt p.\label{p4:eq:rootsens}
+\end{align}
+\end{lemma}
+\begin{proof}
+Independently draw two conditional candidate values for each row. Conditional on those candidates, a query matrix entry is affine in the selected Bernoulli bit. Purifying classical control gives amplitudes of degree at most \(Q\) and a multilinear acceptance polynomial of degree at most \(2Q\) on the Boolean cube. Expectation replaces a monomial of degree \(d\) by \(z^d\). Since \(0\le G(z)\le1\) on \([0,1]\), Markov's polynomial inequality gives \(\|G'\|_\infty=O(Q^2)\).
+
+For the other bound, use a persistent register for every bit. Its initial vector is \(W_z\plainket{0}=\cos\theta_z\plainket{0}+\sin\theta_z\plainket{1}\), where \(\theta_z=\arcsin\sqrt z\). The query is diagonal in the bit registers. The inner product of the two table vectors is \(\cos^n(\theta_p-\theta_u)\), giving distance at most \(\sqrt n|\theta_p-\theta_u|\). Alternatively, conjugate each query by \(W_z^{\otimes n}\) and start from the common all-zero vector. On a given address block the rotations on all other bits cancel. The operator difference per slot is at most \(2|\theta_p-\theta_u|\), and the same persistent bits are reused at all slots. The distance is consequently \(O(M_n|\theta_p-\theta_u|)\). Finally
+\[
+ |\theta_p-\theta_u|\le\sqrt2(\sqrt p-\sqrt u)
+ \le\sqrt2(p-u)/\sqrt p .
+\]
+Use the distance bounds for the acceptance metrics and combine the ordinary bounds.
+\end{proof}
+
+\begin{lemma}[Static comparison]\label{p4:lem:staticUpper}
+\(\Delta_e(R,E)\le C(a^e+B_e)\).
+\end{lemma}
+\begin{proof}
+Give each row an independent uniform priority \(U_x\in[0,1]\), qualify it when \(U_x\le p\) and sample its value from the corresponding conditional law. Select the first \(r\) priorities in order. This produces \(R\) with failure when \(\tau=U_{(r)}>p\). Conditional on \(\tau=t\le p\), the ordered addresses and their values, the unselected priorities are independent uniforms on \((t,1)\). The remaining rows thus have qualifying probability
+\begin{equation}\label{p4:eq:priority}
+ u(t)=\frac{p-t}{1-t},\qquad p-u(t)=\frac{(1-p)t}{1-t}\le t.
+\end{equation}
+The address ordering is independent of the ordered priorities. In \(E\) sample an independent \(\tau\sim\Beta(r,N-r+1)\) and couple the selected records on \(t\le p\). We may fix all records in advance because the tables are static. Use Lemma~\ref{p4:lem:sensitivity}, charging the bad branch \(a^e\). For ordinary acceptance use \(\E\tau=r/(N+1)\). For square-root acceptance use \(\E\tau^2=r(r+1)/((N+1)(N+2))\) and the mixture norm bound. This gives the stated terms.
+\end{proof}
+
+\begin{lemma}[History lower bound]\label{p4:lem:history}
+If \(a<1/16\), there is a scheduled test with probability advantage at least \(c\min(1,A)\). Its square-root advantage is at least half its probability advantage.
+\end{lemma}
+\begin{proof}
+Use query segments of lengths \(1,3,7,\ldots,2^b-1,\ldots\). Repeat the largest length at most \(1/(16\sqrt p)\) once it is reached, with minimum length \(1\) even when this threshold is smaller than \(1\). Keep segments that fit in the budget. Write \(k_\ell\) for the length and \(d_\ell\) for the final query number in segment \(\ell\). Define
+\[
+ F_\ell=\{X_i:P_i\ge d_\ell\},\qquad
+ m_\ell=\#\{i:P_i\ge d_\ell\},\qquad
+ D=N^{-1}\sum_\ell k_\ell^2 m_\ell.
+\]
+In particular a row disclosed just after query \(d_\ell\) is in \(F_\ell\). For integer \(t\ge1\), the complete segments by time \(t\) have sum of squared lengths \(\asymp h_p(t)\). During the increasing part, the sum of completed lengths is at most twice the last length and the next length is at most three times that length. Thus the last completed length is of order \(t\), and the sum of its square and the earlier squares is of order \(t^2\). Once the largest length \(k_*\asymp p^{-1/2}\) is reached, each further \(k_*\) slots add \(k_*^2\), and the first completed segment of that size covers the initial interval before the next repetition. This proves the estimate up to \(t=Q\), even if the last segment is incomplete. Exchanging the sums gives \(D\asymp A^2\). We can assume \(D>0\) and discard segments with \(m_\ell=0\).
+
+In segment \(\ell\), start at the uniform address state. Make \((k_\ell-1)/2\) Grover iterations and one final query to retain the address and the value at the last slot. An iteration computes the answer in a fresh zero register, phases by \(g\), uncomputes with an inverse query and reflects about the uniform address state. Retain each work register. Ignore intermediate disclosures until the final measurement. On a fixed table trajectory the segment uses its own registers and produces a vector \(v_\ell\). For a static table of weight \(K\), the amplitude at any qualifying address with its correct answer and zero work bits is
+\[
+ \frac{\sin(k_\ell\arcsin\sqrt{K/N})}{\sqrt K}.
+\]
+This follows by rotating the uniform superpositions of qualifying and nonqualifying addresses by twice the initial angle in each iteration, with the all-qualifying case given by continuity. For \(1\le K\le16Np\) this amplitude is at least \((23/24)k_\ell/\sqrt N\). At length one the amplitude is \(1/\sqrt N\). At larger lengths, \(\arcsin z\le\pi z/2\) gives \(k_\ell\arcsin\sqrt{K/N}\le\pi/8<1/2\), and we use \(\sin z\ge z(1-z^2/6)\).
+
+For any changing table, the entire work-vector norm at each address is at most \(k_\ell/\sqrt N\). Answer operations and phases preserve each address norm. A uniform reflection replaces the vector \(w_x\) at \(x\) by \(2\sum_z w_z/N-w_x\). Since \(\sum_z\norm{w_z}^2=1\), an address norm increases by at most \(2/\sqrt N\) per reflection. This bound includes work bits left over by writes between a query and its inverse.
+
+Set \(\lambda=\min(1,1/(4\sqrt D))\) and \(D'=\lambda^2D\le1/16\). Add an orthogonal inactive state to the segment register and prepare
+\[
+ w_\ell=\sqrt{1-\lambda^2}\plainket{\perp}+\lambda\plainket{v_\ell}.
+\]
+In an inactive segment, use a controlled swap to send the query to a dummy answer in the uniform, translation-invariant state, and undo the swap afterwards. This works for both query directions. Let \(t_\ell=k_\ell\sqrt{m_\ell/N}\) and \(c_\ell=t_\ell/\sqrt D\). Make the equal superposition of two controlled branches with states
+\[
+ \plainket V=\bigotimes_j\plainket{w_j},
+ \qquad
+ \plainket W=\sum_\ell c_\ell\plainket{\ell}\bigotimes_{j\ne\ell}\plainket{w_j}.
+\]
+The omitted segment uses a fixed blank register and the same dummy queries. The label and active flags control routing, so only one oracle call is used per slot, shared by both branches.
+
+On a successful transcript, let \(J_\ell\) project onto an active record with address in \(F_\ell\), and let
+\[
+ \plainket{s_\ell}=m_\ell^{-1/2}\sum_{X_i\in F_\ell}
+ \plainket{\mathrm{active},X_i,Y_i,0_{\mathrm{work}}}.
+\]
+The map \(T\) from the second branch to the first inserts \(s_\ell\) at label \(\ell\) and applies \(I-J_j\) at each other position. Images of distinct labels lie in orthogonal subspaces, because precisely one segment hits its set. The operator norm of \(T\) is at most one. The acceptance effect is \(\tfrac12(I+\left(\begin{smallmatrix}0&T\\ T^\dagger&0\end{smallmatrix}\right))\). This gives acceptance probability \((1+I_*)/2\), where
+\begin{equation}\label{p4:eq:interfere}
+ I_*=\sum_\ell c_\ell\operatorname{Re}\langle w_\ell|s_\ell\rangle
+                  \prod_{j\ne\ell}(1-\norm{J_jw_j}^2).
+\end{equation}
+On failure output a fair bit, so \(I_*=0\). The test can use that output immediately if the game ends on failure.
+
+On any trajectory \(\sum_j\norm{J_jw_j}^2\le D'\), the products are at least \(1-D'\), and \(|I_*|\le\sqrt{D'}\). On real success with \(K\le16Np\), \(\langle w_\ell|s_\ell\rangle\ge(23/24)\lambda t_\ell\). Markov's inequality and \(a<1/16\) give probability at least \(7/8\) for this event and at most \(1/16\) for a successful larger weight. Hence
+\[
+ \E_R I_*\ge[(7/8)(23/24)(15/16)-1/16]\sqrt{D'}
+             >0.70\sqrt{D'}.
+\]
+In \(L\), the final read of each \(X_i\in F_\ell\) sees its original value. Its contribution to \(\langle w_\ell|s_\ell\rangle\) requires equality with \(Y_i\), which occurs with probability \(\sum_{g(y)=1}\mu(y)^2/p\le p\). Use the pointwise work-vector bound times the equality indicator and bound the product in \eqref{p4:eq:interfere} above by one. This gives \(\E_L I_*\le p\sqrt{D'}\le0.5\sqrt{D'}\), hence probability advantage at least \(0.10\sqrt{D'}\). Since \(\sqrt{D'}=\min(\sqrt D,1/4)\), this proves the result.
+\end{proof}
+
+\begin{lemma}[Static lower bound]\label{p4:lem:staticLower}
+\(\Delta_e(R,E)\ge c\min(1,B_e)\). The test may depend on the table only through the total weight and reject any failed transcript.
+\end{lemma}
+\begin{proof}
+Let \(K_j\sim j+\Bin(N-j,p)\) be the weight after forcing \(j\) rows to qualify. Raw weight is \(K_0\). If \(a\ge1/16\), the failure test suffices. Otherwise \(r(1-a)\le Np\). For \(Q=0\) the claim is immediate. If \(1\le M\le C_0\) for a fixed sufficiently large constant \(C_0\), query one uniform row and test qualification, rejecting on real failure. The probability gap is at least \(r(1-p)/N\), with larger success probability at most \(p+r/N=O(p)\). The square-root gap is \(\Omega(r/(N\sqrt p))\). For the ordinary term, if \(M=Q\) then \(Q^2\le C_0^2\), and otherwise \(Np\ge1-a\) gives \(M/\sqrt p=O(C_0^2)\). These estimates suffice in the bounded-\(M\) range.
+
+For larger \(M\), take \(m=\lfloor cM\rfloor\ge2\) with \(c>0\) a sufficiently small absolute constant, and put \(\eta_m=\sqrt p/m+1/m^2\). For \(x=(1-\cos\theta)/2\) and \(p=(1-\cos\theta_0)/2\), with \(\theta,\theta_0\in[0,\pi]\), define
+\[
+ J_m(t)=\left(\frac{\sin(mt/2)}{m\sin(t/2)}\right)^4,\quad
+ W(x)=J_m(\theta-\theta_0)+J_m(\theta+\theta_0),\quad
+ f(x)=\frac{\int_0^x W(v)\,dv}{\int_0^1 W(v)\,dv}.
+\]
+Take the continuous values at removable singularities. The fourth power is the square of a trigonometric polynomial of degree \(m-1\), as follows by taking the squared modulus of \(m^{-1}\sum_{j=0}^{m-1}e^{ijt}\). The sum of the translates is even in \(\theta\), giving a polynomial in \(x\) of degree at most \(2m-2\). Thus \(f(0)=0\), \(f(1)=1\), \(f'\ge0\) and \(\deg(f)\le2m-1\).
+
+If \(d(t)\) denotes the distance to \(2\pi\mathbb Z\), the sine bounds give \(J_m(t)\le C\min(1,(m d(t))^{-4})\) and \(J_m(t)\ge c_1\) when \(d(t)\le1/m\). The integral uses \(dx=(\sin\theta/2)d\theta\). At either kernel center, \(\sin\theta\le\sin\theta_0+d(\theta\mp\theta_0)\). Integrating the upper bounds on a full period gives \(O(\sin\theta_0/m+1/m^2)=O(\eta_m)\). For a sufficiently small absolute \(\eta>0\), \(\abs{x-p}\le\eta\eta_m\) implies \(\abs{\theta-\theta_0}\le1/m\). This range lies in \(x\le3/4\) and the angle difference is at most \(C|\sqrt x-\sqrt p|\). For \(p\ge1/m^2\) bound the latter by \(|x-p|/\sqrt p\). For \(p<1/m^2\) use \(\sqrt{|x-p|}\). It follows that
+\begin{equation}\label{p4:eq:slope}
+ f'(x)\ge c_2/\eta_m\qquad (0\le x\le1,\ |x-p|\le\eta\eta_m).
+\end{equation}
+
+To implement the test, the Markov--Luk\'acs decomposition \cite[Theorem~1.21.1]{Szego} gives \(f(x)=x\,b(x)^2+(1-x)d(x)^2\) with \(b,d\) of degrees at most \(m-1\). For even actual degree, write \(f=v^2+x(1-x)w^2\), and take \(b=v+(1-x)w,\ d=v-xw\) with these same degree bounds. As \(0\le f\le1\), both real odd polynomials \(z\,b(z^2)\) and \(z\,d(1-z^2)\) have absolute value at most one on \([-1,1]\). A unitary \(U\) prepares a uniform address and queries its value from a fixed input. Use the rank-one input projector and the output projector onto \(g(y)=1\). The only possible nonzero singular value of this projected unitary is \(\sqrt{K/N}\). The complementary output projector gives \(\sqrt{1-K/N}\). Real odd singular value transformation \cite[Corollary~18]{GSLW} implements the respective polynomials on these encodings. Measuring the output projector and the transformation's ancillary flag gives acceptance equal to the square of the transformed value, also at singular value zero. A fair coin between the two encodings gives acceptance \(f(K/N)/2\). Each use of \(U\) or \(U^\dagger\) takes one query and each projection phase is local. The circuit uses \(O(m)\) queries, at most \(Q\) by the choice of \(c\).
+
+To compare mean weights, with \(Z\sim\Bin(N-j-1,p)\), couple the additional forced row by replacing one Bernoulli bit with one:
+\begin{equation}\label{p4:eq:drift}
+ \E f(K_{j+1}/N)-\E f(K_j/N)
+ =(1-p)\E[f((j+Z+1)/N)-f((j+Z)/N)].
+\end{equation}
+Every step is nonnegative. For \(j<c_3N\eta_m\) the means of the endpoints are within \((j+1)/N\) of \(p\). Their standard deviations are at most \(\sqrt{p/N}\). Since \(m\le c\sqrt N\), we have \(1/N\le c^2\eta_m\) and \(\sqrt{p/N}\le c\eta_m\). Choose \(c_3,c\) small enough in terms of \(\eta\). Chebyshev's inequality puts the interval between the two endpoints inside \eqref{p4:eq:slope} with probability at least \(1/2\). Each such step contributes \(\Omega(1/(N\eta_m))\). Since \(N\eta_m\ge c^{-2}\), summation up to \(r\) gives ordinary advantage \(\Omega(\min(1,r/(N\eta_m)))\). Here \(\eta_m^{-1}\asymp\min(M^2,M/\sqrt p)\). If \(Q>\sqrt N\), then \(p\ge1/N\) in this range, since otherwise \(a\ge(1-1/N)^N\ge1/4\) for \(N\ge2\). Thus \(\min(M^2,M/\sqrt p)=\min(Q^2,M/\sqrt p)\). Rejecting real failure can only increase the gap.
+
+For the square-root gap, Markov's polynomial inequality and \(f(0)=0\) show
+\(\E f(K_r/N)\le C\min(1,m^2(p+r/N))\le C'\min(1,m^2p)\).
+Divide the ordinary gap by the sum of the square roots of the two acceptance rates. If \(m\sqrt p\ge1\), the ordinary estimate already has the required order. If \(m\sqrt p<1\), the denominator is \(O(m\sqrt p)\) and \(rm^2/N=O(1)\) since \(r(1-a)\le Np\). Division gives \(\Omega(\min(1,rm/(N\sqrt p)))\), as required.
+\end{proof}
+
+\section{Proofs for retry clocks}
+\label{p4:app:counts}
+Let \(\pi\) be the private uniform permutation. For each fixed \(\pi\), the sequence \(H(\pi(1)),\ldots,H(\pi(N))\) has law \(\mu^N\), so the sequence is independent of \(\pi\). Couple its qualification bits to the simulator's Bernoulli sequence, extending the sequence independently beyond position \(N\). Conditional only on hit positions \(J=j\) with positive probability and \(j_r\le D_0\), the successful addresses are the entries of \(\pi\) at the specified positions. For each ordered tuple \(x\) of distinct addresses,
+\[
+ \Pr\big((X_i,Y_i)_{i=1}^r=(x_i,y_i)_{i=1}^r\mid J=j\big)
+ =\frac{1}{(N)_r}\prod_{i=1}^r\mu_1(y_i),
+ \qquad (N)_r=N!/(N-r)!.
+\]
+Now also fix the successful addresses and values to that tuple. The other entries of \(\pi\) are a uniform permutation of the remaining \(N-r\) addresses. The \(S=j_r-r\) failed scan positions therefore occupy a uniform hidden subset of that size. Given the subset, its rows have independent law \(\mu_0\) and all other undisclosed rows have independent law \(\mu\). The same argument applies when the hit sequence has an independent first-occurrence clock and feasibility requires \(C_{j_r}\le T\).
+
+\begin{lemma}[Hidden failed rows]\label{p4:lem:hidden}
+On \(n>0\) exchangeable rows with arbitrary fixed other rows and side information, compare the independent table to one with a uniform hidden subset of \(S\) rows forced to fail. For \(M_n=\min(Q,\sqrt n)\), the ordinary and square-root differences of any \(Q\)-query test are bounded, respectively, by
+\[
+ C\frac{Sp}{n}\min(Q^2,M_n/\sqrt p),\qquad
+ C\frac{Sp}{n}\frac{M_n}{\sqrt p}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(G_j(z)\) be the acceptance rate with \(j\) uniform rows forced to fail and qualifying probability \(z\) elsewhere. Given weight \(k\), the qualifying set is uniform of size \(k\) and the values have their respective conditional laws. Thus \(G_j(z)=\E b_{\Bin(n-j,z)}\) with the same sequence \(b_k\in[0,1]\) for all \(j\). For \(Z\sim\Bin(n-j-1,z)\) one has \(G_j-G_{j+1}=z\E(b_{Z+1}-b_Z)\). Differentiating the binomial sum gives \(G'_j=(n-j)\E(b_{Z+1}-b_Z)\). Therefore
+\begin{equation}\label{p4:eq:delete}
+ G_j(z)-G_{j+1}(z)=\frac{z}{n-j}G'_j(z).
+\end{equation}
+For \(S\le n/2\), use Lemma~\ref{p4:lem:sensitivity} on the derivative at \(p\), obtained by the left limit in \(z\). For square roots, dividing \eqref{p4:eq:delete} by \(\sqrt{G_j(p)}+\sqrt{G_{j+1}(p)}\) bounds the step by \(2p|(\sqrt{G_j})'(p)|/(n-j)\). If \(G_j(p)=0\), all its supported \(b_k\) are zero and the step vanishes. Summing with \(n-j\ge n/2\) gives both bounds. For \(S>n/2\), compare both sides to their common value at \(z=0\) with Lemma~\ref{p4:lem:sensitivity} and use \(p\le2Sp/n\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{p4:thm:counts}]
+Compare with early writes and the simulated counts. These counts are independent of the table and of the records, so Lemma~\ref{p4:lem:delay} applies. If \(r>N/2\), the real failure term is at least \(1/2\). Otherwise \(n\ge N/2\), and the static comparison on feasible count tapes uses Lemma~\ref{p4:lem:hidden} conditional on the counts, addresses and values. Infeasible tapes cost \(a_{D_0}^e\). Unconditionally \(S=J_r-r\) has negative binomial moments
+\[
+ \E S=\frac{r(1-p)}p,\qquad
+ \E S^2=\frac{r(1-p)+r^2(1-p)^2}{p^2}.
+\]
+Use the first moment for ordinary acceptance and the root second moment for square roots. The feasibility indicator can be kept inside the expectation and then bounded by one. These estimates give \(O(B_e)\).
+
+For the lower bound, failure testing gives \(a_{D_0}^e\). Discarding counts gives exactly \(L\) on the simulated side. On the real side coupling to the unlimited scan changes the transcript on a branch of probability at most \(a_{D_0}\). Theorem~\ref{p4:thm:fixed} and the triangle inequality give a lower bound from its three terms, using the failure test to absorb the coupling cost. Conditioning the simulated clock on feasibility changes its distribution by total variation \(a_{D_0}\). The simulator still has the \(L\) marginal after discarding counts. The same coupling and failure test give the lower bound for this variant.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{p4:cor:clock}]
+After \(d\) distinct addresses, a draw gives a new address with probability \((N-d)/N\). Conditional on this event its identity is uniform among the unused addresses. Thus the order of first occurrences is a uniform permutation independent of the waiting times. The full presampled sequence determines \(D_T\) through the clock, independently of the table and hence of the hit bits in permutation order. The device fails exactly when fewer than \(r\) of the first \(D_T\) bits qualify. On success the public count attached to hit \(i\) is \(C_{J_i}\). For \(r=1\), conditioning on the table gives failure probability \((1-K/N)^T\). Substitute the feasibility event \(C_{J_r}\le T\) into the proof of Theorem~\ref{p4:thm:counts}. The conditional table description and unconditional moments of \(J_r-r\) are unchanged. The proof of the lower bound uses the same comparison when counts are discarded, and the clock conditioning costs at most \(a_T^e\).
+\end{proof}
+
+\section{Proofs for adaptive times}
+\label{p4:app:adaptive}
+\begin{proof}[Proof of Theorem~\ref{p4:thm:deadlines}]
+For the early and delayed experiments, retain orthogonal copies of the controller's classical histories. Requests and replies use common controlled isometries on a coupled tape. Early termination can be padded with dummy queries and a completed private request schedule. For a slot \(t\) put \(j_0=\#\{i:d_i<t\}\), \(m_0=r-j_0\) and \(n_0=N-r+1\). In every live branch the prefix length \(j\) satisfies \(j\ge j_0\). Project in each history onto the remaining set \(F_j\).
+
+On the delayed side, conditional on the raw table and prefix, future addresses are still uniform among unused addresses, so \(b_t\le m_0/n_0\). On the early side, condition on the written table and the available prefix. The controller's operations before the next request depend only on this table and prefix, so conditioning on such a history preserves the uniform completion among the remaining qualifying rows. With \(B\sim\Bin(N-r,p)\), if any item is left there are at least \(1+B\) qualifying addresses outside the prefix. Unconditionally \(c_t\le m_0\E(1+B)^{-1}\le m_0/(n_0p)\).
+
+For the short-time estimate, fix slot \(t\) and use an auxiliary experiment that plants the first \(j_0\) rows initially and writes each later row on request. The controller receives records at its actual request times. At earlier slots, a query in the auxiliary experiment differs from the early experiment only on rows after both the fixed prefix and the currently exposed prefix. Condition on the former and sample the remaining rows on request. The auxiliary query weight on the difference set is at most \(m_0/n_0\). A hybrid from the auxiliary query states gives distance at most \(2(t-1)\sqrt{m_0/n_0}\) at slot \(t\). By the deadline, the auxiliary state's projected weight on the remaining set at that slot is also at most \(m_0/n_0\). Thus \(\sqrt{c_t}\le(2t-1)\sqrt{m_0/n_0}\). The same estimates include independent public counts by conditioning on their tape.
+
+Use \eqref{p4:eq:inner} with history-controlled projections and sum, as in Lemma~\ref{p4:lem:delay}. For \(r\le N/2\) this gives \(O(A_d^2)\) squared distance. The static comparisons condition on externally drawn tables' parameters and records, then run the adaptive controller as the \(Q\)-query test. They therefore use exactly the arguments in Lemma~\ref{p4:lem:staticUpper} and Appendix~\ref{p4:app:counts}. For \(L^\star\), condition on its background parameter and integrate as in Theorem~\ref{p4:thm:background}. For \(r>N/2\), the ordinary models are covered by constant failure probability. The lower bounds all use the fixed controller \(P_i=d_i\).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{p4:prop:stop}, ordinary bound]
+The static comparison of \(R\) and \(E\) costs \(O(a+B_1)\), by the reasoning in the preceding proof. Consider \(E,L\). Let \(k=Np\), and assume \(k\ge1\) since \(a=(1-p)^N\ge e^{-2k}\). Set \(\ell=\min(Q,\lfloor1/\sqrt p\rfloor)\) and \(S_G(j)=\Pr_G(\tau\ge j)\). Before the first request the early table has density \(K/k\) relative to a raw table. The stopped prefix before a request uses only the table. Cauchy--Schwarz gives
+\[
+ S_E(j)\le (\E_{\rm raw}(K/k)^2)^{1/2}\sqrt{S_L(j)}
+         \le \sqrt2\,\sqrt{S_L(j)}.
+\]
+Expand the final \(E,L\) state difference by replacing slot \(j\) on the \(L\) query state. Its new vector has norm at most \(2\sqrt{S_L(j)/N}\), since an unpublished address is uniform on that branch. Its subsequent evolution lies in the orthogonal histories with \(\tau\ge j\).
+
+For histories with \(\tau\le\ell\), write the difference of acceptance probabilities as an inner product of the state difference against the two accepted-state vectors. The acceptance effect commutes with the history projections. Restrict the inner product for each new vector to \(\tau\ge j\). The resulting bound is
+\begin{equation}\label{p4:eq:stopinner}
+ \frac{C}{\sqrt N}\sum_{j\le\ell}
+ \sqrt{S_L(j)}\big(\sqrt{S_E(j)}+\sqrt{S_L(j)}\big).
+\end{equation}
+If \(v=\E_L\min(\tau,\ell)^2\), then \(S_L(j)\le\min(1,v/j^2)\) for \(1\le j\le\ell\). By the earlier estimate on \(S_E\), the sum is at most \(C\sum_{j\ge1}\min(1,v/j^2)^{3/4}\le C'\sqrt v\). Split at \(\sqrt v\), or sum the inverse powers directly for \(v<1\). If \(\ell=Q\), this proves the bound.
+
+For \(\tau>\ell\), now \(Q>1/\sqrt p\), so \(B_1\ge1/k\). Discard the common tapes where the early table weight is outside \([k/2,2k]\). Because that weight has law \(1+\Bin(N-1,p)\), Chebyshev's inequality for large \(k\) and a constant bound for bounded \(k\) give a discarded mass \(O(1/k)\). At slot \(\ell\), on the remaining tapes and histories with no request, the distance is at most \(d_0=(2/\sqrt N)\sum_{j\le\ell}\sqrt{S_L(j)}\). Thereafter the delayed query weight in the difference set is at most \(S_L(j)/N\). In \(E\), conditional on the table, the future address is uniform among its \(K\) qualifying rows. On retained tapes \(K\ge k/2\) and the table density \(K/k\le2\). Thus the early weight is at most \(4S_L(j)/k\). The squared distance on this subexperiment at the end is at most
+\[
+ d_0^2+\frac C{N\sqrt p}\sum_{j>\ell}S_L(j)
+\]
+by \eqref{p4:eq:inner}. Converting to probability multiplies the distance by at most \(\sqrt{S_E(\ell+1)}+\sqrt{S_L(\ell+1)}\). The term involving \(d_0\) is then bounded by \eqref{p4:eq:stopinner} using monotonicity of \(S_G\). For the remaining term use a factor of two. Since \(\min(\tau,\ell)^2\le h_p(\tau)\) and \((\tau-\ell)_+/\sqrt p\le h_p(\tau)\), this gives the claim. In \(R,L\) the original table is queried before the first request and failure is reported at the request, so their stopping-time laws agree. Fixed-time tightness follows from Theorem~\ref{p4:thm:fixed}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{p4:prop:stop}, square-root counterexample]
+Take \(p=n^{-6}\), \(N=n^{12}\), \(Q=n\) and start at the uniform address state \(\plainket u\) of a bit table. Use one phase query with an answer in \(\plainket-\) and a uniform reflection to perform one Grover iteration in each round. At round \(j\), measure a continue bit with continue Kraus operator
+\[
+ M_j=\frac j{j+1}\plainket u\!\plainbra u+I-\plainket u\!\plainbra u .
+\]
+The other Kraus operator is \(\sqrt{1-(j/(j+1))^2}\plainket u\!\plainbra u\). On stopping request the record and reject. After \(n\) continues, request and accept exactly when an address measurement gives the disclosed address, with rejection on failure. The two games query the raw table up to the request.
+
+Let \(z=K/N\). For \(0<z<1\), take the second basis vector to be
+\(\plainket d=(\plainket{\mathrm{good}}-\sqrt z\plainket u)/\sqrt{1-z}\), where \(\plainket{\mathrm{good}}\) is uniform over qualifying rows. The Grover iteration rotates by \(\theta=2\arcsin\sqrt z\) in the \((u,d)\) basis. Let \((a_j,b_j)\) be the unnormalized continue vector, with \((a_0,b_0)=(1,0)\). With rotations replaced by identity the vector is \((1/(j+1),0)\). Each step contracts and the rotation differs from identity in norm by \(2\sqrt z\). A telescoping expansion bounds the vector difference by \(2j\sqrt z\). Hence
+\[
+ \Pr(\tau\ge j\mid z)\le 2/j^2+8(j-1)^2z,\qquad
+ \E\tau^2=O(\log n+n^4p)=O(\log n).
+\]
+The first bound also holds at \(z=0\) by scalar evolution and at \(z=1\) since probability is at most one. The second uses \(\E z=p\) and \(\E\tau^2=\sum_{j=1}^n(2j-1)\Pr(\tau\ge j)\).
+
+For \(p/2\le z\le2p\) and large \(n\) the comparison with identity gives \(a_{j-1}\ge1/(2j)\) and \(a_n\ge0\). The \(d\) component is unchanged by the continue operator, so
+\begin{equation}\label{p4:eq:stopiterate}
+ b_n=\sin\theta\sum_{j=1}^n(\cos\theta)^{n-j}a_{j-1}
+ \ge c\sqrt z\log n,
+\end{equation}
+using \(nz=o(1)\). The final unnormalized amplitude at a qualifying address satisfies
+\[
+ a_n/\sqrt N+b_n\sqrt{(1-z)/(Nz)}\ge c\log n/\sqrt N .
+\]
+The density interval holds with probability \(1-o(1)\) by the binomial variance, so real acceptance is \(\Omega(\log^2 n/N)\). The delayed-side address is independent of the continue state, giving acceptance at most \(1/N\). The square-root advantage is therefore \(\Omega(\log n/\sqrt N)\). Since \(\tau\le n\le p^{-1/2}=n^3\), we have \(h_p(\tau)=\tau^2\). With \(B_{1/2}=n^{-8}\) and \(a\le e^{-n^6}\), the proposed upper bound is \(O(\sqrt{\log n}/\sqrt N)\).
+\end{proof}
+
+\section{Proofs for distinct slices}
+\label{p4:app:distinct}
+
+\begin{lemma}[Hidden selected addresses]\label{p4:lem:degree}
+In the real game, preselect an address \(X_m\) for every slice, uniform among qualifying rows when nonempty and otherwise uniform in the whole slice. Before slot \(t\), the total expected query weight on pairs \((m,X_m)\) in unrequested slices is \(O(1/k)\) when \(k=Np\) exceeds an absolute constant and \(t-1\le cN\sqrt p\) for a sufficiently small absolute \(c>0\).
+\end{lemma}
+\begin{proof}
+Conditional on all tables and the requested prefix, the private address in an unrequested slice has its original conditional distribution given that table. Conditioning further on the name history adds no dependence on the hidden addresses, since only past requested addresses were used to generate the history. A slice with weight at least \(k/2\) thus contributes at most \(2/k\) times its query mass. We bound the total query mass on unrequested slices of weight below \(k/2\).
+
+Presample both candidate values of each row and condition on them. Use the basis
+\[
+ \plainket{0'}=\sqrt{1-p}\plainket0+\sqrt p\plainket1,\qquad
+ \plainket{1'}=-\sqrt p\plainket0+\sqrt{1-p}\plainket1
+\]
+for each table bit, initially \(\plainket{0'}\). In each orthogonal classical history count the \(\plainket{1'}\) bits of unrequested slices. A query can raise the count by at most one, and the upward block has norm at most \(2\sqrt{p(1-p)}\le2\sqrt p\). For a fixed query address, this block is the difference of the two candidate answer unitaries times \(\sqrt{p(1-p)}\). Taking the direct sum over query addresses preserves the norm bound. A classical request can be implemented by a diagonal table-controlled isometry on the named slice and then removing that slice from the count. It cannot increase the count on the remaining bits. The measured name is kept in an orthogonal history. With \(\alpha_j(d)\) the norm at count at least \(d\) after \(j\) queries,
+\begin{equation}\label{p4:eq:degree}
+ \alpha_{j+1}(d)\le\alpha_j(d)+2\sqrt p\,\alpha_j(d-1),
+ \qquad \alpha_j(d)\le\binom jd(2\sqrt p)^d .
+\end{equation}
+The second inequality follows by induction from the all-zero initial count. Choose \(d=\lfloor\gamma k\rfloor\) for a sufficiently small \(\gamma>0\). Then \(\binom jd\le(ej/d)^d\) when \(j\ge d\), so the tail is \(\exp(-\Omega(k))\) for \(j\le cN\sqrt p\) with \(c\) small enough, and zero for \(j<d\).
+
+To bound the overlap of a low-count state with a low-weight table, fix a slice. Let \(D\) count its excited bits and let \(S_+,S_-\) sum the one-bit raising and lowering operators. For its weight operator,
+\[
+ K-kI=(1-2p)D+\sqrt{p(1-p)}(S_++S_-).
+\]
+Between levels \(i,i+1\) the raising matrix has \(N-i\) ones in each column and \(i+1\) in each row. Its operator norm is bounded by the square root of the product. Consequently on levels at most \(b\), \(\|S_+\|\le\sqrt{N(b+1)}\) and \(\|S_-\|\le\sqrt{Nb}\) as restricted operators. The restriction norm of \(K-kI\) is at most \(b+2\sqrt{k(b+1)}\), and it raises the count by at most one. For \(b\le d+\ell\) with \(\ell=\lfloor\gamma k\rfloor\), this bound is at most \(k/4\) by taking \(\gamma\) small and \(k\) sufficiently large. The spectral theorem gives
+\begin{equation}\label{p4:eq:spectral}
+ \|\one_{\{K<k/2\}}\Pi_{\le d}\|
+ \le (2/k)^\ell\|(K-kI)^\ell\Pi_{\le d}\|\le2^{-\ell}.
+\end{equation}
+The low global count implies a low count on the queried unrequested slice. Take the direct sum of \eqref{p4:eq:spectral} over the query name and history, and add the high-count norm from \eqref{p4:eq:degree}. The squared norm on low-weight unrequested slices is exponentially small in \(k\). Combining the two weight regimes proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{p4:thm:distinct}]
+Use independent priorities in every slice as in Lemma~\ref{p4:lem:staticUpper}, with \(r=1\). The minimum \(\tau_m\sim\Beta(1,N)\) is independent of its uniform address \(X_m\). Let \(b_m=\one_{\{\tau_m\le p\}}\) and \(u_m=(p-\tau_m)_+/(1-\tau_m)\). The real table at \(X_m\) uses \(\mu_{b_m}\) and the remaining rows use independent qualifying probability \(u_m\). If \(b_m=1\), use the value at \(X_m\) for the disclosure. If \(b_m=0\), the slice is empty. This produces the joint law for all tables and candidate records before any adaptive choices.
+
+First stop the comparison at the first empty requested slice, retaining the failure flag. In an intermediate game \(D\), use \(u_m\) on all background rows and perform the same successful write at request time. In \(L_f\), use \(p\) on all background rows and the same independent flags \(b_m\), stop at the first zero flag requested, and otherwise write as in \(L\). At empty slices the real value at \(X_m\) can use the same \(\mu_0\) value as \(D\)'s old row. This makes those slices identical on the common tape.
+
+For \(R,D\), query differences are supported on the hidden address in each unrequested slice. In \(D\) the sum of query weights on these addresses is at most \(1/N\). The unrequested address remains uniform given the background rates and tables. The real weight is \(O(1/k)\) by Lemma~\ref{p4:lem:degree}. For the short-time estimate, telescope the first \(t-1\) queries from the \(D\) states, giving distance at most \(2(t-1)/\sqrt N\). Projecting at slot \(t\) gives a second bound \((2t-1)^2/N\) on the real weight. The request is the same history-controlled operation in both games. Using the geometric mean of the two weights in \eqref{p4:eq:inner} yields
+\begin{equation}\label{p4:eq:global}
+ \norm{\psi_R-\psi_D}^2
+ \le \frac CN\sum_{t=1}^q\min(t,p^{-1/2})
+ =O(h_p(q)/N).
+\end{equation}
+Here we may take \(k\) larger than a fixed constant and \(q\le cN\sqrt p\). For bounded \(k\), \(f_s\ge a_1\ge e^{-2k}\) suffices in the theorem. For \(q>cN\sqrt p\) with large \(k\), \(A(q)\) is bounded below by a positive constant, so a constant upper bound suffices.
+
+For the comparison \(D,L_f\), write \(\theta_z=\arcsin\sqrt z\) and use the rotated persistent table representation of Lemma~\ref{p4:lem:sensitivity}. On an address of message \(m\) the query operator changes in norm by at most \(2|\theta_{u_m}-\theta_p|\). Since \(p-u_m\le\tau_m\), including the case \(\tau_m>p\), we have
+\begin{equation}\label{p4:eq:angle}
+ \E|\theta_{u_m}-\theta_p|^2\le C\E\tau_m^2/p=O(1/(N^2p)).
+\end{equation}
+In \(L_f\) the active query state depends on these hidden variables only through the successful flags of requested names. This follows by generating the unlimited \(L\) path and checking independent flags as the names are requested. For a new name the prior law applies. For a requested name conditioned on success, the bound in \eqref{p4:eq:angle} increases by at most \(1/(1-a_1)\), a constant in the relevant range. The squared address amplitudes sum to at most one even for a query in superposition. A telescoping expansion from the \(L_f\) states therefore pays \(O(1/(N\sqrt p))\) root-mean-square distance per slot. The total \(O(q/(N\sqrt p))\) is \(O(A(q))\) in the stated range. For \(q\le p^{-1/2}\) use \(k\ge1\). For larger \(q\) use \(q\le N\sqrt p\).
+
+The \(L_f,L\) coupling fails with probability at most \(f_s\) since every new flag is independent. Its cost is at most \(f_s^e\). To allow continuation on real failure, first compare the stopped tests for \(\{\text{no failure and accept}\}\) and for \(\{\text{a failure occurs}\}\). The latter comparison bounds the real failure probability to power \(e\) by \(f_s^e+O(A(q))\). Adding back the continuation contributes at most that amount to metric \(e\). This proves the upper bounds.
+
+For a lower bound, request \(s\) specified slices at time zero and test for failure. This gives \(f_s^e\). For the history lower bound, request one fixed name after \(q\) queries and apply Theorem~\ref{p4:thm:fixed}. The maximum of these lower bounds matches the truncated sum.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{p4:cor:slicebackground}]
+The slice-by-slice simulator is \(D\). Couple the values at the hidden addresses of empty slices from the beginning. Failures can be followed by further requests because the two games send the same flags on a common history. Equation~\eqref{p4:eq:global} still applies. When \(k\ge8\) is bounded and \(q\ge1\), the short-time estimate alone gives squared distance \(O(q^2/N)\). This is \(O(h_p(q)/N)\) for \(q\le p^{-1/2}\). For \(p^{-1/2}<q\le cN\sqrt p\), use \(q\sqrt p\le ck\), an absolute bound. For \(q>cN\sqrt p\) and \(q\ge p^{-1/2}\), the history term is at least an absolute constant. The short-time estimate covers the remaining smaller \(q\). At \(q=0\) the views match. Apply Theorem~\ref{p4:thm:background} on one fixed slice to get the matching lower bound. For a predetermined list, fix other tables in the analysis and apply the same proof only up to \(P\). All adjusted slices in the list have been requested by then and their query actions agree. At \(P=0\) the views match exactly.
+\end{proof}
+
+\section{Proof of the separate cutoff bound}
+\label{p4:app:cutoff}
+
+\paragraph{Lower bound.}
+The failure test uses \(s\) fixed names. The history test uses one fixed slice with disclosure at \(P\), followed when needed by the remaining mandatory requests at that same time. In the latter case any termination loss is at most \(f_s^e\), which is covered by the failure test. For the static test, disclose \(s\) fixed names at time zero. Concatenate the \(sN\) rows. The real raw weight has law \(\Bin(sN,p)\), and the simulated weight has law \(s+\Bin(sN-s,p)\). The monotone test of Lemma~\ref{p4:lem:staticLower} uses only total weight. If \(f_s<1/16\), then the raw weight is less than \(s\) with probability at most \(f_s\), because such a table has an empty slice. Thus the proof of that lemma with table size \(sN\) and \(s\) forced rows yields the term \(B_e^{[s]}\). Real rejection on any empty slice only improves the gap. If \(f_s\ge1/16\), the failure test alone gives a constant. The three tests prove \(cF_e\).
+
+\paragraph{Static angular estimates.}
+We record two estimates used in the upper bound. On successful flags, independent angles \(\theta_{u_m}\) have common mean \(\bar\theta\in[0,\theta_p]\), variance \(\sigma^2=O(1/(N^2p))\), and \(\theta_p-\bar\theta=O(1/(N\sqrt p))\) by \eqref{p4:eq:angle}. Replacing these random angles with the mean gives ordinary probability cost \(O(q^2\sigma^2)\) in a circuit where angles enter only through rotations around a one-row query. Such rotations may be enabled at chosen addresses or times by the public history. To see this, let \(J\) project the angle register onto the purified vector of its initial distribution. In each query address block, the norm from \(J\) to \(I-J\) is \(O(\sigma)\) by the Lipschitz bound for the rotated query. Applying this to the inverse query also bounds the reverse block. The compression to \(J\) differs from the mean-angle query by \(O(\sigma^2)\), by a second-order Taylor estimate with bounded operator second derivative and zero-mean first-order term. These bounds hold for the direct sum over addresses and histories. All other operations commute with \(J\). The leakage norm after \(q\) queries is at most \(O(q\sigma)\). Its cumulative contribution back into \(J\), together with the diagonal error, is \(O(q^2\sigma^2)\). The acceptance effect acts trivially on the angle register, so leakage contributes only its squared norm to the probability.
+
+Replacing the mean angle by \(\theta_p\) costs \(O(q^2/N)\) in ordinary probability. For this step allow angle \(\alpha\) for original-range queries and \(\beta\) for those whose background rate is being changed, and denote acceptance by \(G(\alpha,\beta)\). Differentiating the products of at most \(q\) query matrices, whose first two derivatives have bounded norm, bounds the entries of the Hessian by \(O(q^2)\). Conjugating all table bits by their diagonal sign operator negates both rotation angles and leaves the initial zero bits and the remaining operations invariant. Thus \(G(\alpha,\beta)=G(-\alpha,-\beta)\) and \(\partial_\beta G(0,0)=0\). On the required range \(|\partial_\beta G|\le Cq^2\theta_p\), and integration uses \(\theta_p=O(\sqrt p)\) and the bound on \(\theta_p-\bar\theta\). The two angular replacements together cost \(O(q^2/N)\) for \(k\ge1\).
+
+\paragraph{A prescribed list.}
+Fix all tables outside the list. Comparing \(R,D\) needs only the \(P\) queries through the cutoff because all writes in the list are then complete. With \(k\) larger than a fixed constant, \eqref{p4:eq:global} gives distance \(O(A(P))\) when this term is small. Otherwise the distance is bounded by a constant. Compare \(D,L_f\) at cost \(O(q/(N\sqrt p))\) by \eqref{p4:eq:angle}. An alternative leaves the table bit rotations in the initial state and uses common query operations. The squared initial-state distance over all \(sN\) background bits is at most \(N\sum_m|\theta_{u_m}-\theta_p|^2\), giving distance \(O(\sqrt{s/k})\). Taking the smaller gives \(O(B^{[s]}_{1/2})\). For the other metric we can also discard tapes with a failed flag at cost \(f_s\). On the remaining tapes the angles are independent conditional on success. The two angular estimates give the \(O(q^2/N)\) bound. For bounded \(k\) the failure term suffices. For larger \(k\), add the failure and history errors to obtain the upper bound.
+
+\paragraph{An arbitrary list.}
+Theorem~\ref{p4:thm:distinct} gives the upper bound with \(A(q)\). For the cutoff-dependent bound, stop at failure. Applying the shared-budget comparison through slot \(P\) to the failure event bounds the real failure probability to power \(e\) by \(f_s^e+O(A(P))\). This suffices to restore continuation at the end. We may take \(k\) larger than a fixed constant and \(\sqrt{s}\,A(P)\) smaller than a sufficiently small absolute constant. The failure term suffices for bounded \(k\), and the bound by a constant suffices if \(\sqrt{s}\,A(P)\) is bounded below by a positive constant. In the remaining range \(P\le cN\sqrt p\), with the constant of Lemma~\ref{p4:lem:degree}. \(P>cN\sqrt p\) implies \(A(P)^2\ge\min(c^2 k,c)\).
+
+Include every request made at the cutoff. Use the rotated real and \(L_f\) representations from the proof of Theorem~\ref{p4:thm:distinct}, embedded in common per-slice registers. For each name \(m\), the two representations have the same \(\mu^N\) law on the raw table before its first request. In either representation, multiplying its initial environment vector by any function \(v(H_m)\) of the raw table gives a vector in a subspace isometric to \(L^2(\mu^N)\). In the rotated representation, multiplication means the conjugated diagonal operator. The map sending each such vector in the \(L_f\) representation to its counterpart in the real representation is an isometry, since the inner product is \(\E_{\mu^N}\overline v w\) in both. It intertwines the raw-table queries, which are linear combinations of its value projections. Extend it to a local unitary \(V_m\) on a common larger environment.
+
+For a fixed subset \(C\subseteq\mathcal M\), let \(R_C\) use the real game there and \(L_f\) elsewhere, and let \(D_C\) use \(D\) there and \(L_f\) elsewhere. Use the common tape from the proof of Theorem~\ref{p4:thm:distinct}, including the hidden address, flag and both conditional row values in each slice. Write \(\psi_{G,t}\) for the state of game \(G\) just before slot \(t\), and \(\psi_C,\psi_0\) for the stopped states of \(R_C,L_f\) at the cutoff. For fixed \(C\), the proof of Theorem~\ref{p4:thm:distinct} applies with query differences for \(R_C,D_C\) supported on the hidden addresses of unrequested names in \(C\). The \(D_C\) query weight on those addresses is at most \(1/N\). Lemma~\ref{p4:lem:degree} can count only unrequested names in \(C\), since the other operations leave their bits untouched. The angular comparison of \(D_C\) to \(L_f\) uses \eqref{p4:eq:angle}. These comparisons apply through any prefix ending at or before \(P\) and give
+\begin{equation}\label{p4:eq:prefix}
+ \norm{\psi_{G,t}-\psi_{L_f,t}}\le C_0 A(P),
+ \qquad G\in\{R_C,D_C\},\quad t\le P.
+\end{equation}
+They also give \(\norm{\psi_C-\psi_0}\le C_0A(P)\) at the cutoff. The rotations used for \(R_C,D_C\) are the same conditional on the rates and therefore preserve their distance when moving between the tape and rotated coordinates.
+
+Now include each name in \(C\) independently with probability \(\rho=1/(2s)\), and let \(\Pi_C\) project onto active queries with names in \(C\). The \(L_f\) trajectory is independent of \(C\), so \(\E_C\norm{\Pi_C\psi_{L_f,t}}^2\le\rho\). By \eqref{p4:eq:prefix} and \(A(P)^2=O(\rho)\),
+\begin{equation}\label{p4:eq:boxmass}
+ \E_C\norm{\Pi_C\psi_{G,t}}^2
+ \le 2\rho+2C_0^2 A(P)^2=O(\rho),
+ \qquad G\in\{R_C,D_C\}.
+\end{equation}
+The projected norms in \eqref{p4:eq:boxmass} are probabilities of query names, so the same bound holds in the purification with independent real table bits used in Lemma~\ref{p4:lem:degree}.
+
+Let \(b_t,c_t\) be the query weights of \(D_C,R_C\) on hidden addresses of unrequested names in \(C\), averaged over \(C\) and the game tape. Uniform hidden addresses in \(D_C\) and \eqref{p4:eq:boxmass} give \(b_t=O(\rho/N)\). In \(R_C\), conditional on the table and history, each hidden address in an unrequested slice is uniform among qualifying rows when the slice is nonempty. Slices of weight at least \(k/2\) therefore contribute \(O(\rho/k)\) to \(c_t\).
+
+For the lower weights use the independent real table bits in \(C\) and put the random choice of \(C\) in an orthogonal register. In that direct sum let \(\alpha_j(d)\) be the norm on counts of at least \(d\) excited bits of unrequested slices in \(C\), after \(j\) queries and the ensuing classical operations. A query raising count zero to one must have its active name in \(C\). Its upward block has norm at most \(2\sqrt p\), so \eqref{p4:eq:boxmass} bounds the norm of this contribution by \(O(\sqrt{\rho p})\). For \(d\ge2\) the first inequality of \eqref{p4:eq:degree} still holds, with the same constant \(2\sqrt p\). Classical requests can only decrease the count, as in Lemma~\ref{p4:lem:degree}. Starting from \(\alpha_0(d)=0\) for \(d\ge1\), the bound for \(d=1\) and Pascal's identity for \(d\ge2\) give
+\[
+ \alpha_j(d)\le C_1\sqrt\rho\,\binom jd(2\sqrt p)^d,\qquad d\ge1.
+\]
+With \(d=\lfloor\gamma k\rfloor\) as in Lemma~\ref{p4:lem:degree}, the high-count norm is \(O(\sqrt{\rho}\exp(-\Omega(k)))\) for \(j\le P\). The projection onto active queries to unrequested names in \(C\) commutes with the count projection. Hence the norm on low counts to which we apply \eqref{p4:eq:spectral} is \(O(\sqrt{\rho})\) by \eqref{p4:eq:boxmass}. Taking the direct sum of that estimate over boxes, query names and histories bounds the squared norm on low-weight queried slices by \(O(\rho\exp(-\Omega(k)))\). Thus \(c_t=O(\rho/k)\).
+
+In the common tape for \(R_C,D_C\), a telescoping expansion from \(D_C\) through the first \(t-1\) slots gives root-mean-square distance at most \(2\sum_{j<t}\sqrt{b_j}=O((t-1)\sqrt{\rho/N})\). Projecting onto the hidden addresses at slot \(t\) gives \(c_t=O(t^2\rho/N)\) as well. Apply \eqref{p4:eq:inner} in the direct sum over boxes and sum its \(2\sqrt{b_t c_t}\) bounds. The mean squared distance from \(R_C\) to \(D_C\) at the cutoff is
+\[
+ O\left(\frac{\rho}{N}\sum_{t=1}^P\min(t,p^{-1/2})\right)
+ =O\big(\rho A(P)^2\big).
+\]
+For \(D_C,L_f\), telescope the angular differences from the \(L_f\) states. Each address block pays a squared cost bounded by a constant times \(\lvert\theta_{u_m}-\theta_p\rvert^2\) on membership of \(m\) in \(C\). The \(L_f\) states and angle tape are independent of that membership. Using the conditional second moment in \eqref{p4:eq:angle} as in the shared-budget proof, the root-mean-square distance is \(O(\sqrt\rho\, P/(N\sqrt p))\). This is \(O(\sqrt{\rho}\,A(P))\) in the same range. The triangle inequality in the direct sum now gives
+\begin{equation}\label{p4:eq:boxprefix}
+ \E_C\norm{\psi_C-\psi_0}^2\le C_2\rho A(P)^2.
+\end{equation}
+
+For history \(h\), write \(S(h)\) for its requested names and \(U(h)\) for the complement. If \(C\cap S(h)=\varnothing\), on that branch the operations involving \(C\) are raw-table queries, and each local intertwining identity applies to the fixed sequence of outcomes of all the other operations. Hence for the unnormalized branches
+\begin{equation}\label{p4:eq:align}
+ \psi_C(h)=V_C\psi_0(h),\qquad V_C=\prod_{m\in C}V_m .
+\end{equation}
+Split the names independently into \(2s\) uniform boxes. For a given box \(C\) and each fixed \(h\), the probability of avoiding \(S(h)\) is at least \((1-1/(2s))^s\ge1/2\). This event is independent of the box membership of names in \(U(h)\). Keep those branches in \eqref{p4:eq:boxprefix} and apply \eqref{p4:eq:align} to the unnormalized \(L_f\) state in each. The sum over all histories satisfies
+\[
+ \E_C\sum_h\norm{(V_{C\cap U(h)}-I)\psi_0(h)}^2
+ \le 2C_2\rho A(P)^2.
+\]
+The product of the history-controlled unitaries \(V_{C\cap U(h)}\) for the \(2s\) boxes is \(V_{U(h)}\). Telescoping the product against the identity and applying the root-mean-square triangle inequality gives distance at most \(2s\sqrt{2C_2\rho}\,A(P)=O(\sqrt{s}\,A(P))\) from \(V_U\psi_0\) to \(\psi_0\). This step requires only the marginal law of each box. Adding the fixed-subset cost for \(C=\mathcal M\) bounds the distance from the real state to \(V_U\psi_0\) by \(O(\sqrt{s}\,A(P))\). The cutoff is the last time for requests, so on unrequested slices the future queries are intertwined and the local coordinate changes can be removed.
+
+On requested slices the query operations after the cutoff differ only in the background rotation away from the written rows. From the \(L_f\) prefix, the hidden angles of the requested slices on successful histories may be drawn at the cutoff independently conditional on their success flags, which are the only information about these angles used by \(L_f\). Equations \eqref{p4:eq:angle} and the angular estimates give \(O(q/(N\sqrt p))\) distance and \(O(q^2/N)\) ordinary probability cost. We also need the cost when using the finite number of background bits on those slices.
+
+Let \(D_{\rm all}\) count all excited bits in the \(L_f\) rotated representation. It is initially zero. Each query has off-diagonal bit block bounded by \(2\sqrt p\), so its commutator with \(D_{\rm all}\) has norm at most \(2\sqrt p\). The expectation at the cutoff is at most \(2P\sqrt p\). For a second bound, track the direct sum of vectors \(\Pi_{1,i}\psi\) where \(\Pi_{1,i}\) projects bit \(i\) onto its excited state. Its squared norm is \(\E D_{\rm all}\). In each query block only the addressed bit has a nonzero commutator, with norm at most \(2\sqrt p\). Expanding the direct-sum vector over all slots gives norm at most \(2P\sqrt p\). Nonquery operations in \(L_f\) leave these bits unchanged, including writes that override the oracle's answer at a disclosed address. Together the bounds give \(\E D_{\rm all}\le C\min(P\sqrt p,P^2p)\).
+
+For fixed history and angles set \(\delta_m=\theta_{u_m}-\theta_p\). The post-cutoff rotation changes can be represented by rotating the \(N\) bits of each requested slice by \(\delta_m\) at the cutoff, and applying an inverse at the end that is invisible to the observer. The generator is a sum of weighted bit raises and lowers. Between excitation counts \(j,j+1\), Cauchy--Schwarz applied to the \(j+1\) source choices for each output set bounds the raising norm squared by \((j+1)N\sum_{m\in S}\delta_m^2\). The lowering bound is its adjoint version. Adjacent levels contribute with multiplicity at most two. Thus the squared norm of the generator on \(v\) is at most
+\[
+ C N\Big(\sum_{m\in S}\delta_m^2\Big)
+     \langle v,(D_{\rm all}+1)v\rangle .
+\]
+The distance under the rotation is at most the norm of the generator on the initial vector, by integrating the one-parameter unitary. Average this squared bound over histories and independent angles using \eqref{p4:eq:angle}. The resulting distance is at most
+\[
+ C\sqrt{(s/k)\big(1+\min(P\sqrt p,P^2p)\big)}
+ \le C\big(\sqrt{s/k}+\sqrt s\,A(P)\big).
+\]
+Combine the minimum of the static bounds with the \(O(\sqrt{s}\,A(P))\) prefix cost and the failure term. This gives the cutoff-dependent upper bound in both metrics. It matches the lower bound for \(P=0\) or \(s=1\). At \(P=q\) the shared-budget upper bound and the lower bound also match.
+
+\clearpage
+\section{Finite calculations}
+\label{p4:app:numeric}
+The script uses exact rational arithmetic for the finite laws and 60-digit decimal arithmetic for the recurrence. It uses no external Python packages.
+
+\paragraph{Private scans.}
+For \(N=1,\ldots,5\) and \(p\in\{1/3,1/2\}\), enumerate all bit tables, all permutations of their addresses and every successful \(r\in[1,N]\). Group by the full table, the ordered successful addresses and the first \(r\) hit positions. For a group with table weight \(K\) and last hit at \(r+S\), the product law from Appendix~\ref{p4:app:counts} has mass
+\[
+ \frac{p^r(1-p)^S}{(N)_r}
+ \frac{\binom{N-K}{S}}{\binom{N-r}{S}}\,
+ p^{K-r}(1-p)^{N-K-S},
+ \qquad (N)_r=\frac{N!}{(N-r)!}.
+\]
+The binomial ratio counts hidden subsets compatible with the table. The enumerated and product masses agree for all \(6{,}846\) successful atoms across the specified parameter values.
+
+\paragraph{Hidden-row identity.}
+For \(n=1,\ldots,11\), \(0\le j<n\) and \(p\in\{1/17,1/3,1/2\}\), evaluate both sides of \eqref{p4:eq:delete} for each indicator sequence \(b_i=\one_{\{i=k\}}\), \(0\le k\le n-j\). All \(1{,}056\) coefficient comparisons agree exactly.
+
+\paragraph{Joint witnesses.}
+For \(N=2,3\), enumerate bit tables and salt sequences of length \(T=N^2\) from Section~\ref{p4:sec:sig}. For each successful table and salt, count the sequences that first hit that salt, and the subset that hit it on draw one. The ratio is \(\rho_H\). Summing the resulting probabilities of \(\{J=1,w=1\}\) and subtracting \(1/4\) gives \(7/120\) at \(N=2\) and \(124928385/1509294488\) at \(N=3\).
+
+\paragraph{Stopping recurrence.}
+At fixed density \(z=p=n^{-6}\), start from \(a_0=1,b_0=0\), take \(c=1-2z,\ s_\theta=2\sqrt{z(1-z)}\), and iterate
+\[
+ a_j=\frac{j}{j+1}(c\,a_{j-1}-s_\theta b_{j-1}),
+ \qquad b_j=s_\theta a_{j-1}+c\,b_{j-1}.
+\]
+The scaled qualifying-address amplitude is \(a_n+b_n\sqrt{(1-z)/z}\). The second moment is \(\sum_{j=1}^n(2j-1)(a_{j-1}^2+b_{j-1}^2)\). These are the two quantities in Table~\ref{p4:tab:stop}, evaluated at fixed density.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrr}
+\toprule
+\(n\) & Amplitude times \(\sqrt N\) & \(\E[\tau^2\mid z=p]\)\\
+\midrule
+32 & 8.1472872 & 6.5028609 \\
+256 & 12.2525810 & 10.6076545 \\
+2048 & 16.4046456 & 14.7597116 \\
+16384 & 20.5626745 & 18.9177404 \\
+\bottomrule
+\end{tabular}
+\caption{The continue-state recurrence at density \(z=n^{-6}\).}
+\label{p4:tab:stop}
+\end{table}

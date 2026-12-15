@@ -1,0 +1,197 @@
+\section{Averaging over the new label}\label{av:section}
+
+Changing one row can affect a search much more for some new labels
+than for others. We first average the squared change over the new
+label. We then use a matrix for each label to control the second
+moment across labels.
+
+Fix a public tape and $1\le L\le N$. Let $U$ be an isometric
+block of at most $L$ queries with entrance dimension $d$ and
+arbitrary internal space. We use $V_{i,y}=\Delta_i^y U$,
+$G_{i,y}=V_{i,y}^\dagger V_{i,y}$ and $A_y=\sum_i G_{i,y}$ as in
+Section~\ref{p6:sec:two}. Put $\bar A=\E_y A_y$. For a family of
+positive matrices $B$ write
+\[
+ \eta_B(H)=\sup_\sigma\left(\E_y(\tr\sigma B_y(H))^2\right)^{1/2},
+ \qquad \eta_U=\eta_{A}.
+\]
+One density matrix serves all labels on a given table. In particular
+$\|\eta_U\|_{2q}^2\le\mathcal D_q(U)=\|\E_y A_y\otimes A_y\|_{[q]}$.
+
+\begin{theorem}[Mean response]\label{av:mean}
+For every real $q\ge1$,
+\[
+ \|\bar A\|_{[q]}\lesssim
+ \min\{L^2,L\sqrt{\lambda(1+\ln d+q)}\}.
+\]
+\end{theorem}
+For $q\ge s(U)$ the linear factor $q$ in \eqref{p6:eq:seed}
+for $\bar A$ becomes $\sqrt{\lambda q}$. Appendix~\ref{av:proof} proves the estimate and gives
+examples for both $q$ and $\ln d$. The inequality
+$\E_y A_y\otimes A_y\preceq4L^2\bar A\otimes I$ still costs two
+powers of $L$. To reduce this cost we use the row degree of a
+matrix upper bound.
+
+\paragraph{Matrix bounds.}
+Let $R(H)$ be an auxiliary isometry from the entrance, independent
+of $y$, using at most $C_0 L$ queries. On a designated output
+register of dimension $d_B$, suppose that for every $H,y$
+\begin{equation}\label{av:dom}
+ 0\preceq B_y(H)\preceq\beta I,\qquad
+ \deg_H B_y\le r,\qquad
+ A_y\preceq R^\dagger(B_y\otimes I)R+c(H)I ,
+\end{equation}
+where $1\le r\le N$ is integral, $\beta\ge0$ and $c(H)\ge0$.
+Degree is entrywise with $y$ fixed. The choice $R=I$ uses the
+original entrance. The matrices may depend on the entire table.
+Write $s_B$ for \eqref{p6:eq:s} with $S=\log_2 d_B$, and
+$u(q)=h(h(q))$ with $h(q)=\lceil1000q\lambda\rceil$.
+
+\begin{lemma}[Table-dependent weights]\label{av:matrix}
+Under \eqref{av:dom}, for integral $q\ge\max\{s(U),s_B\}$,
+\[
+ \mathcal D_q(U)\lesssim_{C_0}
+ 1+qr\lambda^4\beta+qL\big(\|\eta_B\|_{u(q)}+\|c\|_{u(q)}\big).
+\]
+\end{lemma}
+Appendix~\ref{av:proof} proves the lemma by preparing the test
+vector for $U$ before introducing the weights.
+
+\paragraph{Definition of the restricted class.}\label{av:class}
+Fix a constant $C_0\ge1$. For $1\le T\le N$ set
+$L=\lceil T^{4/7}\rceil$. On each public tape partition the circuit,
+independently of $H$, into $\lceil T/L\rceil$ consecutive blocks
+of length at most $L$, with idle padding allowed. We require that
+such a partition exist with the following property. Each block
+admits \eqref{av:dom} on its original entrance ($R=I$), with
+$r\le\sqrt L$, $\beta\le C_0L^2$ and
+\begin{equation}\label{av:classbound}
+ \|\eta_B\|_{u(q)}+\|c\|_{u(q)}
+ \le C_0\big(\|\eta_U\|_{u(q)}+qL\lambda^4\big)
+ \qquad\text{for every integer }q\ge s .
+\end{equation}
+The same $C_0$ works for all sizes, circuits, tapes and blocks in
+the family. Here $S$ is peak space including ports. This definition
+puts a degree bound on $B_y$ and allows $A_y$ to have higher degree.
+
+\begin{corollary}[Moments under a matrix bound]\label{av:close}
+For a block satisfying \eqref{av:dom} with $\beta\le C_0L^2$
+and \eqref{av:classbound} at all integers $q\ge q_0$,
+$q_0\ge\max\{s(U),s_B\}$, we have for such $q$
+\[
+ \mathcal D_q(U)\lesssim_{C_0}\lambda^4 L^2(qr+q^2),
+ \qquad \|\eta_U\|_{2q}\lesssim_{C_0}\lambda^2L(\sqrt{qr}+q).
+\]
+This holds for any allowed $R,r$. In particular if $\deg_H A_y\le r$
+for all $y$, take $B=A$, $R=I$, $c=0$ and $q_0=s(U)$.
+\end{corollary}
+\begin{proof}
+Let $K$ be the supremum of $\mathcal D_j/(L^2\lambda^4(jr+j^2))$
+over integers $j\ge q_0$. It is finite since $\mathcal D_j\le16L^4$.
+Lemma~\ref{av:matrix} bounds the numerator at $q$ by a constant
+times $L^2\lambda^4(qr+q^2)+qL\sqrt{\mathcal D_{u(q)}}$.
+Use $u(q)\le1001^2q\lambda^2$ and
+$q\sqrt{qr+q^2}\le qr+q^2$ to get $K\lesssim_{C_0}1+\sqrt K$.
+This bounds $K$ and hence both moments.
+\end{proof}
+
+\begin{theorem}[Collision search with low-degree matrix bounds]\label{av:time}
+In the class of Section~\ref{av:section}, on each tape,
+\[
+ N\max\{\win,\C(F_*)^2\}
+ \lesssim_{C_0}\min\{T^3,\lambda^4 T^{18/7}S\}.
+\]
+At logarithmic space, constant success requires $T\ge N^{7/18-o(1)}$.
+\end{theorem}
+\begin{proof}
+For a general cap $L$ and common degree bound $r$, sum
+\eqref{curve:outer} of Appendix~\ref{curve:proof} over the true
+prefixes with order $s$.
+Each summand is at most a constant times
+$\sqrt{s\Lambda_L}L^{3/2}+\sqrt T\,\|\eta_U\|_{2h(s)}^{1/2}$.
+Use Corollary~\ref{av:close} with $q_0=s$ at $q=h(s)$,
+square the sum of at most $2T/L$ terms and use Lemma~\ref{p6:lem:output}.
+This gives
+\[
+ \frac{N\max\{\win,\C(F_*)^2\}}{T^2}
+ \lesssim_{C_0}\lambda^4
+ \left(sL+\frac{T}{L}(\sqrt{sr}+s)\right).
+\]
+Now $r\le\sqrt L$ gives $T\sqrt r/L\le T/L^{3/4}\le L$.
+Use $s=O(S)$ and \eqref{p6:eq:baseline}. Averaging preserves the
+success bound.
+\end{proof}
+
+\paragraph{Which searches satisfy the definition?}
+Reading distinct fixed rows into fresh registers gives
+$A_y=2\sum_i\ind_{H_i\ne y}I$ over those rows.
+Consider also a block of Grover iterations controlled by a retained
+sample $x$ of at most $k\le S$ labels, for $T^2\le N$. Each oracle
+step depends on a candidate through membership in $x$. The sample
+register stays unchanged. On each $x$ subspace take
+$B_y=4L^2\ind_{y\in x}I$ and on the whole entrance take
+$c=4\max_x\#\{i:H_i\in x\}$. For $y\notin x$ only old hits can
+change, so these choices give \eqref{av:dom} with $r=1$.
+Convexity gives $\eta_B\le4L^2\sqrt{k/N}\le4L\sqrt k$.
+The exponential moment of each count at parameter $1$ is at most
+$\exp((e-1)k)$. A union bound over at most $2^S$ samples and
+integration give $\|c\|_v=O(S+v)$ for $v\ge1$. Thus
+\eqref{av:classbound} holds even for a full block on one pool.
+The distinction between the two degree conditions already occurs
+with one target. For $j$ consecutive phase iterations on a uniform
+pool of $n\ge2j-1$ candidates, the response to a marked replacement
+has degree $2j-1$ on that sample subspace
+(Appendix~\ref{av:examples}). Thus $j$ of order $L$ can violate
+the direct degree test in Corollary~\ref{av:close}.
+These blocks can be concatenated with sampling at block boundaries
+and with a final verification block of one query, with padding
+to the prescribed partition. The dictionary search below also
+qualifies. The next example excludes some adaptive searches
+with a logarithmic workspace.
+
+\begin{proposition}[A pool selected by a modular sum]\label{av:control}
+For large even $m$ and $N=m^6$ there is a one-dimensional entrance
+block of length $\Theta(m)$ with $\|\eta_U\|_v=O(m+v)$ for $v\ge1$.
+Every bound \eqref{av:dom} on the original entrance with $r<m$
+has $\E\eta_B+\E c=\Omega(m^2)$. An auxiliary $R$ permits degree
+zero with $\eta_B=4m$ and $\|c\|_v=O(m+v)$.
+\end{proposition}
+For example take $T=\lfloor(4m)^{7/4}\rfloor$ along a subsequence
+where $4m$ is a fourth power. The first block of length $4m$ can
+contain this search with idle padding, followed by idle blocks.
+Since $T$ is a multiple of $4m$, the partition is forced and \eqref{av:classbound} fails at $q=s$
+with logarithmic space.
+Even allowing $r\ge m$ on this entrance, any $\E c=o(m^2)$
+forces $r\beta=\Omega(m^3)$, since on an empty selected pool
+(an event of constant probability) $\beta+c\gtrsim m^2$ by the
+construction in Appendix~\ref{av:examples}.
+
+\begin{proposition}[Weights fixed before the table]\label{av:dictionary}
+Let $B$ tend to infinity, $M=B^5$, $N=MB$ and
+$\ln B\le k\le B$ with integer parameters. There are search blocks
+of length $L=\Theta(\sqrt{kB})$ and space $O(k+\log N)$ satisfying
+\eqref{av:dom} and \eqref{av:classbound} on the entrance with $r=1$.
+For each fixed $C\ge1$ there is $c_C>0$ such that any nonempty
+family $\mathcal W$ of nonnegative functions fixed before drawing
+$H$, with $\|w\|_{L^2(y)}\le1$ and $\ln|\mathcal W|\le c_CM\ln B$,
+satisfies with probability $1-o(1)$
+\[
+ \eta_U(H)> CL+C\max_{w\in\mathcal W}\|\E_y w(y)A_y(H)\| .
+\]
+\end{proposition}
+
+\begin{proposition}[Address mass on a rare set]\label{av:rare}
+For $N=B^2$ and a fixed set $Y$ of density $\pi=1/B$, there is
+a logarithmic-space circuit of length $L=\Theta(B^{3/2}\ln B)$.
+Write $W_j$ for the prefix before query $j$ and $\Pi_{j,i}$ for
+its active address projections. With probability $1-O(1/B)$ over
+$H$, one unit input $v=v(H)$ satisfies throughout the last half
+of the queries
+\[
+ R_j(Y;H,v)=\E_y\ind_Y(y)\sum_i
+ \|\Pi_{j,i}W_j(H^{i:y})v\|^2=\Omega(B).
+\]
+Thus even a fixed power of $\ln N$ times $1+\pi^\delta L$ fails
+as a uniform upper bound for any fixed $\delta>1/2$.
+\end{proposition}
+Appendix~\ref{av:examples} gives the three constructions.

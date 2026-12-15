@@ -1,0 +1,993 @@
+\section{Address moments on rectangular tables}\label{ext:sumproof}
+
+\begin{lemma}[A projected entrance]\label{ext:response}
+Use the preparation of Lemma~\ref{p7:response} with $t$ queries,
+$q\ge h_{\rm in}$ computed at the entrance, $P^{-1}\le R^{8q}$,
+and arbitrary space inside $U$. For $1\le L\le N$ put
+\[
+ \ell_L=\Lambda^3\max(1,\Lambda/L),\qquad
+ D_L(q,t)=qL^3\ell_L+tL^{3/2}\Lambda^{1/2}q^{1/4}.
+\]
+Then $J_\pi(g,U)+N\sum_e\|E_e(U)g\|_2^2\lesssim D_L(q,t)$.
+\end{lemma}
+\begin{proof}
+Pad the address set to $m=\max(M,N)$ with zero projections.
+In the Boolean reduction of Theorem~\ref{spec:address} the number
+of bits is now $m$ and $L\le m$. At each bit choose two independent
+labels from $[N]$. Given the bit string and selected table, the
+unused labels remain independent uniform draws. Thus the conditional
+average of the flipped-bit measurement gives exactly the row
+average on the rectangular table. Jensen and $\ln(2m)\le\Lambda$
+give $\|R_W\|_{[v]}\lesssim L\sqrt{\Lambda(v+\ln d_{\rm in}+1)}$
+for each prefix. With $\eta_U$ as in Appendix~\ref{curve:proof},
+the common-input calculation of \eqref{curve:seed} gives
+\begin{equation}\label{ext:scalar}
+ \|\eta_U\|_{v}\lesssim L^{3/2}
+      [\Lambda(v+\ln d_{\rm in}+1)]^{1/4}\qquad(v\ge2).
+\end{equation}
+
+We sharpen \eqref{p7:high} to $C(qL\ell_L+t\eta)$.
+In the proof of Lemma~\ref{p7:weight} use
+$b=\min(1,\Lambda/L)/8$, $\gamma=b/(16\Lambda^2)$.
+The selected-row calculation there holds for $x\le1/2$.
+For $x\in[\gamma,b]$ the binomial mean outside the chosen rows
+is at most $4qLx\le q\Lambda/2$. Its tail above
+$q'=\lceil1000q\Lambda\rceil$ is bounded by
+$(e q\Lambda/(2q'))^{q'}\le e^{-q'}$.
+Thus the same forcing error
+$(12M/x)(4M)^{2q}d_{\rm in}P^{-1}e^{-q'}$ is at most one.
+With $p'=2q+1$ the moment inequality there gives
+$a_{p'}(x)\lesssim(q\Lambda^2/x+t\eta)a_{p'-1}(x)+1$.
+On $|z|\le2b$ the factor $(1+|z|)^{2p'L}$ is still at most
+$e^{C p'\Lambda}$. The Taylor degree $O(p'\Lambda)$ and the
+Chebyshev bound $e^{Cj/\Lambda}$ at zero for degree $j$ therefore
+give a constant loss after taking the $p'$th root. Use
+$\Lambda^2/\gamma=O(L\ell_L)$.
+
+Apply this estimate to $A_{\pi(y)}/(4L^2)$, a degree-$2L$ positive
+contraction by Lemma~\ref{p7:diff}. By \eqref{ext:scalar} and Markov
+we may take $\eta=e\|\eta_U\|_{q'}/(4L^2)$ outside probability
+$e^{-q'}$. Rescaling gives the claimed cost for the averaged stack.
+For the original row, \eqref{p7:revisit} and \eqref{p7:two}
+tested at degree $2q'L$ give $O(q'L^3)$ by \eqref{p7:trace}.
+For $P_i g$ first substitute a fresh row, as in
+Lemma~\ref{p7:response}, so both mixed differences act on the
+same input. H\"older costs $P^{-1/q'}\le e^{8/1000}$. In the
+commutator expansion a single refreshed row costs $J_{\pairId}/N$,
+and the double difference with a shared uniform target costs
+$O(q'L^3/N)$. Since $q'\lesssim q\ell_L$, this proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:sum}]
+We first bound the amplitudes for $M\le N^C$ and $T\le N$.
+Use the nested commutators in Lemma~\ref{p7:joint}.
+For a block of at most $L$ queries choose $q\ge d h_{\rm in}$.
+After multiplying by $N$, its squared increment costs at most
+\begin{equation}\label{ext:inc}
+ C_d(1+T^{d-2}D_L(q,T)).
+\end{equation}
+Refreshing $m$ rows extracts $1/N$ by the sum constraint.
+For $m=1$ fix $d-2$ old labels $\mathbf w$ in both prefix and
+block. The remaining old row $i$ supplies the target
+$t_0-\sum w_l-H_i$. For $j$ fixed rows $A$ prepare
+$2^{-j}f_{A,\mathbf w}$ of \eqref{p7:old} by coherently choosing
+the fixed or a uniform replacement label per row, then projecting
+the choices onto minus states and the replacements onto uniform
+states. For norms at least $R^{-5d}$, $P^{-1}\le4^dR^{10d}\le R^{8q}$
+and $P^{-1/q}=O_d(1)$. Smaller components cost
+$O_d(M^dR^{-10d})$ by the difference norm bound $2^d$ and
+contractivity of any remaining centering. Apply
+Lemma~\ref{ext:response} with $Q_i$ still present and restore
+the squared norms by \eqref{p7:old}. This gives \eqref{ext:inc}.
+For equality with $d=2$ use the commutator part directly.
+
+For $m\ge2$ fix all $d-m$ old rows. The remaining targets are
+uniform with prescribed sum. Equation~\eqref{p7:dep}, H\"older and
+\eqref{p7:old} charge $O_d(1+T^{d-m}q^{m-1}L^{m+1})$.
+The ratio of the second term to $T^{d-2}qL^3$ is $(qL/T)^{m-2}$.
+If $qL>T$ use the individual-query estimate of
+Lemma~\ref{p7:joint} throughout this block. Only $m=1$ occurs
+at a single query, and the last target is unique. The cost is
+$O_d(L^2T^{d-1})$, covered by \eqref{ext:inc}. The same argument
+over the whole circuit yields the $T^{d+1}$ estimate.
+
+Let $u=d\bar h=O_{d,C}(\bar s)$, or $u=dh$ for uniform cuts.
+If $u\ge T^{2/3}\Lambda^{-8/3}$ the individual-query bound suffices.
+Otherwise set
+\begin{equation}\label{ext:balance}
+ L=\left\lceil T^{2/3}u^{-1/2}\Lambda^{-5/3}\right\rceil .
+\end{equation}
+The unrounded value exceeds $\Lambda$ and is at most $T$.
+Choose the cuts of Lemma~\ref{p7:copies} with this cap and multiply
+their orders by $d$. Sum the square roots in \eqref{ext:inc}
+with powers $1/2$ and $1/8$ of the orders. Squaring gives
+\[
+ N\C_d(F_*)^2\lesssim_d (T/L)^2+
+ T^d(uL\Lambda^3+T u^{1/4}\Lambda^{1/2}L^{-1/2}).
+\]
+The terms in parentheses balance at the unrounded length and
+give $O(T^{2/3}u^{1/2}\Lambda^{4/3})$. The equal-pair calculation
+is identical at $d=2$. Use \eqref{p7:readout}, then
+Lemma~\ref{p7:hash} for search alone. For claws join the sides after
+undoing their permutations. To realize $H_j=\pi(H_i)$ from an
+independent table $G$, choose fair independent row colors and
+supply $G_i$ or $\pi(G_i)$ according to the color. The simulated
+table is independent of the colors. A successful ordered pair has
+colors $(0,1)$ with probability $1/4$ and then $G_i=G_j$.
+These operations preserve cut capacities. For $T>N$ use $p\le1$.
+Finally at the stated query count $T^{d+1}\gtrsim N$ and
+$x^{1/2}\gtrsim N^{1/(3(d+1))}/\lambda^{4/3}$.
+Subtract $O(\log N)$ for peak space, or multiply the mean cost
+bound by $T$ for serial cost.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{ext:decision}]
+In Lemma~\ref{p7:gap} the planted and independent fillings agree
+on each proper subset also for $d=2$. For all fixed $d\ge2$,
+$\gamma=\binom nd/N\asymp_d1$ and
+$\zeta\ge1-\binom{n-d}d/N$ is bounded below. Hence
+\eqref{p7:gapestimate} and averaging imply
+$\delta\lesssim_d(\E_{\rm tape}\C_d^2)^{1/2}+(T+1)/n$.
+For claws use the $n^2$ cross edges as candidates, so $\gamma=1$
+and $B_2=2(n-1)$. Exposing the remaining left rows gives
+$\zeta\ge(1-(n-1)/n^2)^{n-1}\gtrsim1$. Each other incident edge
+has probability $1/N$ under either filling by the single-row
+marginals. Tables with one claw have one possible planted edge,
+and tables with none admit all $n^2$ choices in the independent
+experiment. Each row occurs with probability $1/n$, so the
+proper-subset contribution in the proof of \eqref{p7:gapestimate}
+is $O(T/n)$ by \eqref{p7:energy}. The full component is the
+cross-edge part of the equal-pair amplitude. Thus in either problem
+a constant gap forces a constant mean squared component when
+$T<c_{\delta_0,d}n$. Apply Theorem~\ref{ext:sum} on the original
+rows and use the address cost. For larger $T$ both inequalities
+follow directly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:many}]
+We add a sufficient condition to Lemma~\ref{p7:tail}, with the
+same independent entrance and $1\le k\le H_0$, $X\ge k$:
+\[
+ N\ge C_A\Lambda^{4/3}X^{8/3}H_0^{1/2}/k .
+\]
+Put $q=4H_0$, $D_0=\Lambda^{4/3}X^{2/3}q^{1/2}$. This implies
+$X\le N$. If $D_0\ge X$ the $X^3/k^2$ condition suffices.
+Otherwise \eqref{ext:balance} with $X,q$ gives
+$qL\lesssim D_0$ and $D_L(q,CX)\lesssim L^2D_0$.
+
+In \eqref{p7:expand} each predecessor $f=B_{D'}F$ is prepared
+scaled by $4^{-|D'|}$ in $O(X+k)$ queries as in
+Appendix~\ref{p7:tailapp}. The two endpoint choices implement
+$Q_iQ_j/4$ and a reversible equality check supplies the indicator.
+For $\|f\|_2\ge R^{-5H_0}$ the inverse probability is at most
+$16^{H_0}R^{10H_0}\le R^{8q}$. Cauchy--Schwarz over at most $k$
+predecessors, regrouping by $D'$ and Lemma~\ref{ext:response}
+bound the first term of \eqref{p7:expand} by
+$\epsilon\|F_{j-1}(0)\|_2+R^{-2H_0}$ with
+$\epsilon=C\sqrt k L\sqrt{D_0/N}$. The discarded part costs
+at most $2\sqrt k M^{k+1}R^{-5H_0}$.
+For the weighted maximum $W$ and increment $D_*$ there,
+\[
+ D_*\le z\epsilon W+z^kR^{-2H_0}+CzL\sqrt{X/N}\,D_* .
+\]
+Since $L^2X/N\lesssim kL/(C_A Xq)$, fix $z\ge2e^{1+A/2}$
+then take $C_A$ large. Absorb the last term and iterate over
+at most $2X/L$ blocks to obtain
+$\ln W_{\rm end}\lesssim z\sqrt k X\sqrt{D_0/N}+Xz^kR^{-2H_0}\le k$.
+For compact output apply the estimate at fixed independent signs
+indexed by position and record as in Appendix~\ref{p7:tailapp}.
+The length register fits $h_+$, and averaging squares removes
+cross terms between different strings of equal length while
+preserving interference within a string. Equation~\eqref{p7:list}
+on the original output gives $p_k\le e^{-Ak}$.
+
+Use the segmentation of Theorem~\ref{p7:many}, for which $T\ge K$
+at constant success for large $N$. For $K\le H_0$ take the whole
+circuit. Otherwise use $k=H_0$, $m=\lfloor K/k\rfloor$ segments.
+The bounds there are $m2^Se^{-Ak}$ for separate records in
+probability and $m\sqrt{(B_{\rm out}+1)2^Se^{-Ak}}$ for compact
+output in amplitude. The second uses orthogonality at fixed old
+length and Cauchy--Schwarz across lengths. Both contradict constant
+success for large fixed $A$. Thus the new condition fails at
+$k=k_*$, $X\le3\tau k_*$. This gives the stated exponent $5/3$.
+The same cross-color restriction as in Theorem~\ref{p7:many}
+retains at least $\lceil K/4\rceil$ edges with probability at least
+$1/3$ for binary sums, and side tags suffice for claws.
+Finally $H_0\asymp S$ on the stated square tables. At the specified
+budget \eqref{p7:multi} forces $k_*=\Omega(K)$.
+Substitution of $\tau=O((N/K)^{1/3})$ and $k_*\le K$
+in both bounds gives the maximum in the theorem.
+\end{proof}
+
+\section{A moment for two old rows}\label{ext:recordproof}
+
+Assume $M\le C_0N$, $t\le\sqrt N$ and let $F$ be the true state
+after $t$ queries. Use $C_K$ and the resampling variables $Z$
+of Appendix~\ref{p7:common}. A compressed string has counts $n_y$
+of nonempty symbols $y$. We first relate their tails to the
+multiplicity of a single true label.
+
+\begin{lemma}[A multiplicity projection]\label{ext:projection}
+On any subset of the rows let $A_m$ project onto true strings with
+at most $m$ copies of a fixed $y$, and $C$ denote compression there.
+There is an orthogonal projection $\widetilde A_m$ with
+$\widetilde A_m C=C A_m$ such that for every fixed $c>0$,
+\[
+ \left\|\left(e^{c\,{\rm dist}(D,E)}
+ |(\widetilde A_m)_{DE}|\right)_{D,E}\right\|
+ +\|e^{c n_y}\widetilde A_m\|\le e^{C_c(m+1)} .
+\]
+Distance counts different symbols. Constants may depend on $C_0$.
+\end{lemma}
+\begin{proof}
+For one row put $w=C\ket y$ and $P=ww^\dagger$. Sum the tensor
+products with $P$ on at most $m$ positions and $I-P$ elsewhere.
+They are mutually orthogonal and intertwine the true label tests.
+Here $w_y=1-1/N$ and $\|w_{\ne y}\|^2\le2/N$.
+Let $B$ take entrywise absolute values and multiply off-diagonal
+entries by $e^c$. In the split $y$ versus its complement the block
+norms of $B(I-P)+\rho B(P)$ are bounded by
+\[
+ \begin{pmatrix}
+ \rho+O_c(N^{-1})&O_c(N^{-1/2})\\
+ O_c(N^{-1/2})&1+O_c(N^{-1})
+ \end{pmatrix}.
+\]
+The lower block uses identity plus a matrix bounded entrywise by
+a constant times $|w_{\ne y}||w_{\ne y}|^\top$.
+For fixed $0<\rho<1/2$ the norm of this symmetric majorant is
+at most $1+C_c/N$ by the gap between its diagonal entries.
+The first matrix in the assertion is bounded entrywise by
+$\rho^{-m}$ times the tensor product of these nonnegative
+single-row matrices. For the second norm multiply the output row
+$y$ by $e^c$ and take $\rho<e^{-c}/2$. A symmetric majorant still
+has the same gap and off-diagonal orders. Monotonicity of the
+norm under nonnegative domination and $(1+C_c/N)^M=O_{c,C_0}(1)$
+prove both estimates.
+\end{proof}
+
+Choose $m=\lceil C_1\lambda\rceil$ so that the probability of any
+true multiplicity above $m$ is at most $N^{-50}$ by $NC_0^m/m!$.
+Choose $m'=\lceil C_2\lambda\rceil>m+2$ so large that, for every
+$0\le l\le m$,
+\begin{equation}\label{ext:projtail}
+ \|\widetilde A_l\ind_{n_y>m'-2}\|\le N^{-50}.
+\end{equation}
+This follows by taking adjoints in Lemma~\ref{ext:projection} at
+$c=1$. Negative thresholds denote zero projections.
+
+\paragraph{A potential on the sample.}
+Take $s\le N$, an integer $q\asymp s$ with $q\ge h$, and
+$h_1=\lceil C_3q\lambda\rceil$ for a sufficiently large fixed $C_3$.
+Use $0<x\le1/2$ and positive contractions $B_y(G)$ on the entrance
+of dimension $d_{\rm in}\le2^S$ satisfying \eqref{p7:eta} everywhere.
+Write $c_y$ for the count in the unselected true rows. Put
+\[
+ \chi(c)=\min(1,\max(0,2-c/m)),\qquad
+ b(l)=\binom{\min(l,m')}{2}/m',
+\]
+\[
+ W_j=\ln\!\!\sum_{{\rm dist}(G,\widehat H)\le j}
+ \tr\exp\!\left(\sum_y\chi(c_y)b(n_y)B_y(G)\right).
+\]
+Write $U_j$ for the corresponding potential with $n_y$ in place
+of $\chi(c_y)b(n_y)$. All moments below average over sampling and
+replacements and the squared amplitudes in the partially compressed
+basis, with unselected labels kept in the true basis.
+
+\begin{lemma}[Selected pairs]\label{ext:potential}
+For $0\le j_0\le2q$,
+\[
+ \|W_{j_0}\|_{h_1}\lesssim h_1\lambda+
+  t x^{3/2}N^{-1/2}\sqrt{h_1\lambda^2+tx\eta}.
+\]
+\end{lemma}
+\begin{proof}
+At any earlier time $l\le t$, for every integer $a\ge1$,
+\begin{equation}\label{ext:single}
+ \|U_j\|_a\lesssim \ln d_{\rm in}+(j+a+1)\Lambda+lx\eta .
+\end{equation}
+Treat the ball as a direct sum. Its density matrices give
+convex combinations of block expectations, so \eqref{p7:eta}
+persists. The increment for inserting a label lies in $[0,1]$
+and has root mean square at most $(e-1)\eta$ by \eqref{p7:exp}.
+For $0\le k\le a$ take moments of $(U_v+v+1)^k$ at $v=j+a-k$.
+The query estimate following \eqref{p7:exp} and the mean value
+theorem bound their increase at an active selected row by
+$Ck\eta(U_v^-+v+2)^{k-1}$, with a minus denoting an empty active
+row. Removing this row from the sample moves the center at most
+one step and costs $x/(1-x)\le2x$. The new ball of radius $v+1$
+contains the old one for every true label. Extend to all samples
+after removal and sum the orthogonal address projections.
+The expected increase is at most $Ckx\eta$ times the preceding
+moment. At time zero the base is at most
+$\ln d_{\rm in}+C(j+a+1)\Lambda$ by the ball size. Binomial
+induction proves \eqref{ext:single}.
+
+For the pair potential fix all symbols except the selected active
+row $a$. Counts $n_y$ in the next calculation omit that row.
+Its insertion increment $u_y$ at radius $v$ comes from the
+matrix $\chi(c_y)\ind_{n_y<m'}(n_y/m')B_y$ on the direct sum.
+Hence $0\le u_y\le1$, supported on the true label projection
+$J$ for $n_y>0$, $c_y<2m$. With $\sigma$ the Gibbs state before
+insertion, \eqref{p7:exp} gives
+\begin{equation}\label{ext:urms}
+ \E_y u_y^2\lesssim (m'N)^{-1}\sum_y n_y\tr(\sigma B_y)
+                  \le U_v^-/(m'N).
+\end{equation}
+$(n_y/m')^2\le n_y/m'$ on the support, and the mean
+matrix value in a state is bounded by the largest eigenvalue,
+hence by the log trace exponential. Changing one compressed symbol
+changes each exponent matrix in norm by at most two. Adding a true
+row to the outside changes a weight by at most $m'/(2m)$.
+These bounds control the corresponding log traces by monotonicity.
+
+Let $v_k=j_0+2(h_1-k)$ and let $Z_k(l)$ be the expectation of
+$(W_{v_k}+C_4(v_k+1))^k$ at time $l$, with $C_4$ sufficiently
+large. Set $Z_0=1$. Fix $k\ge1$, $v=v_k$ and
+$D_-=W_v^-+C_4(v+1)+1$. The increment $d_y$ of the power is
+at most $kD_-^{k-1}u_y$. In the true basis of row $a$ write $f$
+for the vector projected to that address, with the other selected
+rows compressed. For $D_d=\operatorname{diag}(d_y)$,
+\[
+ \langle Qf,D_dQf\rangle
+ =\langle f,D_df\rangle-2\Rea\langle Qf,D_dPf\rangle
+                         -\langle Pf,D_dPf\rangle .
+\]
+The query preserves the first term, $\|f\|$ and $\|Jf\|$.
+We have $\|D_dPf\|\le kD_-^{k-1}(\E_yu_y^2)^{1/2}\|f\|$ and
+$\|JQf\|\le\|Jf\|+\sqrt{\operatorname{rank}J/N}\|f\|$.
+Use these inequalities before and after the query, then apply
+Cauchy--Schwarz and \eqref{ext:urms}. This gives
+$Z_k(l+1)-Z_k(l)\lesssim k\sqrt{A B}$, where the sums below
+include selected active addresses and remaining symbols:
+\[
+ A=\E\sum D_-^{k-1}\|f\|^2 U_v^-/(m'N),\qquad
+ B=\E\sum D_-^{k-1}
+   (\|Jf\|^2+(\operatorname{rank}J/N)\|f\|^2).
+\]
+
+To bound $A$, remove $a$ so that the enlarged radius $v+2$ and the
+extra shift dominate both potentials for any new outside label.
+Enlarge to all samples and sum over addresses. By \eqref{ext:single}
+at order $a'=\lceil C_5 h_1\lambda\rceil$, the mass of the resulting
+$U_{v+2}$ above $C(h_1\lambda^2+tx\eta)$ is at most $e^{-a'}$. The shifted potentials are polynomially bounded in $N$
+by $s\le N$, the ball size and the bounded insertion cost. Thus
+for large $C_5$ the exceptional contribution to the product moment
+is at most one, absorbed by $Z_{k-1}(l)\ge1$. We get
+\[
+ A\lesssim x(h_1\lambda^2+tx\eta)Z_{k-1}(l)/(m'N).
+\]
+
+For the rank term of $B$ use $\operatorname{rank}J\le|K\setminus\{a\}|$
+and sum over a second selected row $b$. Remove both rows at cost
+at most $4x^2$. To compare powers one may first empty $b$ and add
+one to the base, then use radius $v+2$ and the larger shift.
+The resulting bound is independent of the former symbol at $b$,
+so its isometry cancels in the sum. The free choice of $b$ costs
+at most $M/N$ after the rank denominator.
+For $\|Jf\|^2$ fix $H_a=y$, retain $c_y<2m$ and bound the partner
+indicator by $\sum_{b\in K\setminus\{a\}}\ind_{D_b=y}$.
+Pulling back the symbol at $b$ gives $Q_b$ evaluated at $y$.
+Use $\|(Q_b f_0)(y)\|^2\le2\|f_0(y)\|^2+2\|P_b f_0\|^2$
+for the vector before compression there. In the first term the new
+outside rows have at most $2m+2$ copies of $y$, so at most that
+many choices of $b$ survive at a fixed new sample and true table.
+In the second drop the restriction. The constant $P_b f_0$ pays
+$1/N$ to match, and Jensen restores a free true value at $b$.
+The power bound after removal holds for each such value since
+the center changes in at most two places. Thus this term costs
+$M/N$. Summing over $a$ only after the removals gives
+$B\lesssim x^2(m+1+M/N)Z_{k-1}(l)$.
+
+As $m\asymp m'$, the expected increase is at most
+$Ck x^{3/2}N^{-1/2}\sqrt{h_1\lambda^2+tx\eta}\,Z_{k-1}(l)$.
+The initial moments are at most $(C h_1\lambda)^k$.
+The same binomial induction gives the assertion.
+\end{proof}
+
+\begin{lemma}[Two-row record moment]\label{ext:record}
+For $\lambda\le L\le\sqrt N$, let the positive contractions $B_y$
+have row degree at most $2L$ and satisfy \eqref{p7:eta} outside
+a set of uniform tables of probability at most $e^{-h_1}$. With
+the preceding conventions,
+\[
+ \E\sum_{i<j}G_{ij}
+ \langle Q_iQ_jF,(P_iP_jB_y)_{y=H_i}Q_iQ_jF\rangle
+ \lesssim s\lambda^5 L^2+\lambda t^{3/2}N^{-1/2}\sqrt\eta .
+\]
+\end{lemma}
+\begin{proof}
+Write $Q_{ij}=Q_iQ_j$, $\bar B_{ij,y}=P_iP_jB_y$ and
+$D_{ij}=G_{ij}\ind_{\#\{a:H_a=H_i\}\le m}$.
+Replacing $G_{ij}$ by $D_{ij}$ costs at most $16M^2N^{-50}$
+since the true prefix is pointwise unit. Define
+\[
+ M_Z=\sum_{i<j}Q_{ij}[D_{ij}\bar B_{ij,H_i}(\widehat H)]Q_{ij},
+\qquad
+ S_Z=\sum_{\substack{i<j\\i,j\in K}}
+ Q_{ij}[D_{ij}B_{H_i}(\widehat H)]Q_{ij}.
+\]
+These operators lie between zero and $M^2 I$. For $p'=2q+1$
+put $f_Z=M_Z^q F$ and $a_l(x)=\E_Z\langle F,M_Z^l F\rangle_2$.
+The averaged spectral measure has mass one, so
+$a_{p'-1}=\E_Z\|f_Z\|_2^2\le a_{p'}^{1-1/p'}$ and the restricted
+form is $a_1(0)\le a_{p'}(0)^{1/p'}$.
+
+\paragraph{Controlling the selected pairs.}
+Set the exceptional weights to zero in $W_j$ alone. For
+\[
+ D_0=C(h_1\lambda+t x^{3/2}N^{-1/2}\sqrt{h_1\lambda^2+tx\eta})
+\]
+the expected squared mass of $C_K F$ on $W_{2q}>D_0$ is at most
+$e^{-h_1}$ by Lemma~\ref{ext:potential}. At fixed $Z$ we extend
+$M_Z$ to the compressed space so that
+\begin{equation}\label{ext:conjugate}
+ \widetilde M_Z C_K=C_K M_Z,\qquad
+ \|e^{W_v}\widetilde M_Z e^{-W_{v+2}}\|\le e^{C_6\lambda},
+ \qquad \|\widetilde M_Z\|\le e^{C_6\lambda}.
+\end{equation}
+To construct the extension split each pair by its true common
+label $y$. On the two endpoints use $Q\ket y\bra y Q$ in the
+true basis and conjugate by the row isometry and adjoint on
+selected endpoints. The unselected rows outside the pair stay
+fixed. On the other selected rows use the projection of
+Lemma~\ref{ext:projection} with threshold $m$ less the two endpoints
+and the outside occurrences among the remaining rows.
+The matrix $\bar B_{ij,y}(\widehat H)$ is independent of the
+endpoint values and of the true values on the other selected rows.
+It has norm at most one. These facts give the intertwining identity.
+Fix input and output symbols at the two endpoints. If $l$ other
+compressed symbols change, the output $W_v$ exceeds the input
+$W_{v+2}$ by at most $C(1+l)$, since the center moves at most two
+rows and the outside counts change at most twice. Bound the norm
+of each output component by the nonnegative matrix acting on
+the input component norms. Lemma~\ref{ext:projection} costs
+$e^{O(m+1)}$ for this matrix. Summing over the pair, $y$ and
+at most $(N+1)^4$ endpoint choices proves \eqref{ext:conjugate},
+also with both exponential weights removed.
+
+For the initial part on $W_{2q}\le D_0$ the terminal norm on
+$W_0>2D_0$ is at most $e^{C_6q\lambda-D_0}$ by iteration.
+On its complement use the unweighted norm in \eqref{ext:conjugate}.
+Choosing $C_3$ sufficiently large gives expected squared mass
+at most $e^{-h_1/2}$ on the terminal tail. The exceptional center
+itself also costs at most $e^{-h_1/2}$ since
+$\sup_{Z,H}\|f_Z(H)\|\le(16M^2)^q$ and the event depends only
+on the replacements and the unselected true rows. Compression
+preserves its mass.
+
+For one selected pair fix both true labels to $y$ and compress
+all other selected rows. If $c_y>m$ the restriction kills this
+term. Otherwise $\chi(c_y)=1$. Split the other compressed rows
+at $n_y=m'-2$. On the lower part use contractivity of the
+multiplicity projection, on the upper part \eqref{ext:projtail}.
+It commutes with $B_y^{1/2}$. Bounding the squared norm of the sum by twice the sum of the
+squared norms costs $O(N^{-100})$ in operator norm per pair for
+the upper part.
+Restore the endpoints by the nonempty symbol formula of
+Appendix~\ref{p7:common}. The lower part now counts only strings
+with $n_y\le m'$, where the number of pairs is at most
+$m'\chi(c_y)b(n_y)$ for contributing labels. On a good center
+the sum of these positive weights is bounded in norm by $m'W_0$.
+Thus the compressed quadratic form is bounded by $2m'W_0$
+plus $O(M^2 N^{-100})I$. Using the polynomial bound on $W_0$
+on its tail and $\|S_Z\|\le M^2$ for exceptional centers gives
+\begin{equation}\label{ext:selected}
+ \E_Z\langle f_Z,S_Z f_Z\rangle_2
+ \lesssim (\lambda D_0+N^{-80})a_{p'-1}+e^{-h_1/3}.
+\end{equation}
+
+\paragraph{Forcing both rows into the sample.}
+Use $Z^{ij+}$ to force both selectors to one with fresh independent
+labels. Their average restores $\bar B_{ij,y}$, and the forced law
+has density at most $x^{-2}$. Splitting at $f_{Z^{ij+}}$ gives
+\[
+ a_{p'}\le2x^{-2}\E_Z\langle f_Z,S_Z f_Z\rangle_2+
+ 2\sum_{i<j}\E\|D_{ij}Q_{ij}(f_Z-f_{Z^{ij+}})\|_2^2 .
+\]
+For every common vector $w$,
+\[
+ \sum_{j\ne i}\|D_{ij}Q_iQ_jw\|_2^2\lesssim(m+M/N)\|w\|_2^2 .
+\]
+Expand $Q_j$ on $Q_iw$. The true term counts at most $m$
+partners. The averaged term costs $1/N$ per partner after dropping
+the restriction. Split the difference at $Z^{i+}$. Sum the first
+part over $j$ by this estimate. For the second part enlarge the law
+of $Z^{i+}$ to the original law at cost $1/x$ before summing over
+$i$ with $j$ fixed. As in Lemma~\ref{p7:weight}, subtracting each
+$Z_i$ mean and counting row supports gives
+\[
+ \sum_i\E\|f_Z-f_{Z^{i+}}\|_2^2
+ \le(4/x)(v a_{p'-1}+M\|\Pi^Z_{>v}f\|_{H,Z}^2).
+\]
+Hence the full error is at most $C\lambda x^{-2}$ times the
+parentheses, with $v=2q+h_1$.
+
+Set $b_0=\lambda/(8L)$, $\gamma_0=b_0/(16\lambda^2)$.
+For $\gamma_0\le x\le b_0$ expand $M_Z^qF$ into at most
+$(16M^2)^q$ signed averages by fixing the pairs and expanding
+their centerings. Fix the at most $2q$ endpoints, their sampling
+variables and all labels used in the averages. Outside these rows
+the true multiplicity tests and terminal vector are independent
+of the remaining $Z$. The ordered matrix product uses one common
+resampled table, has degree at most $2qL$ and squared
+Hilbert--Schmidt norm at most $d_{\rm in}$. The tensor identity
+in Lemma~\ref{p7:weight} gives a tail factor at most
+$\Pr[\Bin(2qL,2x-x^2)>h_1]$ because each centered row splits
+with squared weights $(1-x)^2,2x-x^2$. Its mean is at most
+$q\lambda/2$. The bound $(e q\lambda/(2h_1))^{h_1}$ absorbs
+$(16M^2)^{2q}d_{\rm in}$ and leaves
+$\|\Pi^Z_{>v}f\|_{H,Z}^2\le e^{-h_1/2}$.
+The unrestricted degree of the true multiplicity tests therefore
+does not enter the degree in $Z$.
+
+Insert \eqref{ext:selected} and use $a_{p'-1}\le a_{p'}^{1-1/p'}$.
+The exponentially small errors sum to at most one, so
+\[
+ a_{p'}(x)^{1/p'}\lesssim1+\lambda x^{-2}(D_0+v)
+ \lesssim s\lambda^5 L^2+\lambda t^{3/2}N^{-1/2}\sqrt\eta .
+\]
+Here $x^{-1}=O(L\lambda)$ and $h_1=O(s\lambda)$.
+The term $\lambda(t/\sqrt N)\sqrt{h_1\lambda^2/x}$ is covered by
+the first term since $t\le\sqrt N$.
+
+\paragraph{Extrapolation.}
+Extend the selector weights to $1-z,z$. In the ordered product
+for $a_{p'}$ at most $2p'$ endpoints are fixed. All remaining true
+multiplicity indicators are scalars independent of the exterior
+resampling. The exterior average acts once on the matrix product
+as $\prod_i(P_i+(1-z)Q_i)$ over those rows. By row orthogonality
+and the two pointwise unit endpoint vectors, for $|z|\le2b_0$,
+\[
+ |a_{p'}(z)|\le(16M^2)^{p'}(1+2|z|)^{2p'}
+ (1+|z|)^{2p'L}\sqrt{d_{\rm in}}\le e^{C p'\lambda}.
+\]
+Cauchy's estimate permits Taylor degree $l=O(p'\lambda)$ with
+error at most one on $[0,b_0]$. Map $[\gamma_0,b_0]$ to $[-1,1]$.
+At zero each Chebyshev basis value of order $i\le l$ has modulus
+$\cosh(2i\operatorname{arctanh}\sqrt{\gamma_0/b_0})\le e^{Ci/\lambda}$.
+The coefficients are at most twice the interval supremum, so
+the loss is at most $2(l+1)e^{Cl/\lambda}=e^{O(p')}$ since
+$p'\gtrsim\lambda$. Take the $p'$th root and restore the
+initial true multiplicity tail. This proves the lemma.
+\end{proof}
+
+\section{Revisiting a pair and finding a third row}\label{ext:tripleproof}
+
+\begin{lemma}[A revisit with one power of space]\label{ext:revisit}
+With $J_*,J_0^*$ as in Section~\ref{p7:tripsec},
+$\lambda\le L\le\sqrt N$, $t\le\sqrt N$ and $M\le C_0N$,
+\[
+ J_*\le2J_0^*+C(s\lambda L^3+L^4).
+\]
+\end{lemma}
+\begin{proof}
+Fix the target $H_i$ and average the stack with $i,j$ omitted
+over independent replacements $w,z$ at $i,j$. The squared averaged
+part costs at most $J_0^*$ by restoring the omitted components.
+Bound the error by Jensen and expand $Q_iQ_jF=F-P_iF-P_jF+P_iP_jF$.
+We sum squared errors over ordered distinct $i,j,c$, with $c$
+the differenced row.
+
+For $P_jF$ use a fresh value at $j$ before squaring. Conditional on
+equality (probability $1/N$), the input becomes $F(G)$ for a
+uniform table $G$ and target $y=G_i$. Compare the stacks on
+$G^{j:y},G,G^{i:w},G^{i:w,j:z}$ in this order. For the first
+and last changes fix $i$ and the target and sum over $j,c$ using
+the $O(L^4)$ bound in Lemma~\ref{p7:diff}. For the middle change
+count $j$ freely and use \eqref{p7:revisit} and \eqref{p7:trace}
+at order $s$. This costs $O((M/N)(L^4+sL^3))$ in total.
+Exchange the endpoints for $P_iF$. For $P_iP_jF$ the common
+target is independent of $G$. Compare $G^{i:y,j:y}$ and
+$G^{i:w,j:z}$ through $G$. On each path out of $G$, change $i$
+and then $j$. Count $j$ freely for the first change and fix $i$
+for the second. Each costs $O((M/N)L^4)$ by the same fixed-target
+bound.
+
+For $F$ itself change $i$ and then $j$. In the notation of
+\eqref{p7:revisit} with identity permutation these changes are
+$R_{ic}(H,w)$ and $R_{jc}(H^{i:w},z)$ on equality. Use $D_{ij}$
+of Lemma~\ref{ext:record} in place of $G_{ij}$ at cost
+$O(M^2L^2N^{-50})$ by the fixed-row bound and pointwise unit norm.
+For each change let $D$ be the sum of the corresponding positive
+matrix squares weighted by $D_{ij}$ and averaged over replacements.
+For every common test $f$ of degree at most $v$,
+\begin{equation}\label{ext:low}
+ \E f^\dagger Df\lesssim m L^2(L+v)\|f\|_2^2,\qquad
+ \|D(H)\|\lesssim M^2L^2 .
+\end{equation}
+For the first change count at most $m$ partners before applying
+\eqref{p7:revisit}. For the second split at $f(H^{i:w})$.
+On this new input drop the multiplicity restriction, average over
+the old $H_i$ for a factor $1/N$ and sum over $i$ for $M/N$ in
+\eqref{p7:revisit}. For the difference use the fixed-row squared
+stack bound $16L^2$ over $c$, count at most $m$ partners $j$ and
+sum over $i$ by \eqref{p7:energy}. The fixed-row bound also gives
+the pointwise estimate.
+
+Let $\mathcal N$ count the size of each orthogonal row support,
+equivalently the number of nonempty symbols after full compression.
+To handle the multiplicity restriction we prove
+\[
+ \|e^{\mathcal N}D e^{-\mathcal N}\|_{2\to2}\le e^{C(L+\lambda)} .
+\]
+Split each equality by its common label $y$. The projection onto
+at most $m$ occurrences of $y$ costs $e^{O(\lambda)}$ under this
+conjugation by Lemma~\ref{ext:projection}, since nonempty counts
+differ by at most the Hamming distance. Compression intertwines the
+degree weights by the support decomposition. The remaining matrix
+multiplier has degree at most $u=2L+2$ and bounded norm, since
+the endpoints are fixed by indicators and the target is fixed.
+It connects only degrees differing by at most $u$, by degree
+subadditivity for the multiplier and its adjoint. Each fixed
+degree difference has norm at most the original norm by orthogonality
+of its input and output levels. Conjugation therefore costs at most
+$(2u+1)e^u$. The claim follows since there are polynomially many indices.
+
+Set $k=\lceil s\rceil$, $v=\lceil C_7 k(L+\lambda)\rceil$. On the
+constant entrance basis vectors $e_l$,
+\[
+ \sum_l\|\Pi_{>v}D^k e_l\|_2^2
+ \le 2^S\exp(2C k(L+\lambda)-2v).
+\]
+Choose $C_7$ so that twice the pointwise bound in \eqref{ext:low}
+times this expression is at most one. Test $D$ on $D^k e_l$ and
+split at degree $v$. Twice the sum of the two quadratic forms,
+using \eqref{ext:low} on the lower part, gives
+\[
+ \E\tr D^{2k+1}\lesssim mL^2(L+v)\E\tr D^{2k}+1 .
+\]
+If the left side exceeds a sufficiently large constant, absorb the
+additive term and use H\"older on tables and eigenvalues as in
+\eqref{p7:trace}. Otherwise take roots directly. Since
+$2^{S/(2k+1)}=O(1)$ and $L\ge\lambda$ we get
+$\E\|D\|\lesssim s\lambda L^3$. This controls the true input.
+Twice the squared averaged part plus twice the squared error now
+gives the claimed coefficient of $J_0^*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:triple}]
+Take $T\le\sqrt N$, as larger budgets give all three conclusions.
+Section~\ref{p7:tripsec} gives $T\gtrsim N^{3/7}\lambda^{-2/7}$
+independently of space. Write $Y=T^{3/2}/\sqrt N\le\sqrt T$.
+
+\paragraph{Two choices of response.}
+First take $s<N^{1/10}$. For $\lambda\le L\le T$ use
+$B_y=A_y/(4L^2)$ in Lemma~\ref{ext:record}. Averaging the two
+rows at fixed $y$ before substituting $H_i$, Jensen bounds
+$J_0^*/(4L^2)$ by that record form. Lemma~\ref{ext:revisit}
+replaces $s^2\lambda L$ in \eqref{p7:assembly} by $s\lambda L$.
+All terms except the record term are then $O(s\lambda^5 L^2)$.
+Consequently
+\begin{equation}\label{ext:balance3}
+ Np/T^2\lesssim s\lambda^5 L^2+\lambda Y\sqrt\eta .
+\end{equation}
+By \eqref{ext:scalar} at order $h_1\asymp s\lambda$ and Markov,
+$\eta\lesssim\lambda^{1/2}s^{1/4}L^{-1/2}$ suffices outside
+probability $e^{-h_1}$. Alternatively \eqref{p7:moment} at $u=a_*$
+bounds $\|Z_U\|_{[h_1]}$ by $C\lambda^4h_1^{2-u}L^{2+u}$.
+Testing with $\sigma\otimes\sigma$ and using Markov yields
+$\eta\lesssim\lambda^{2+2\alpha}s^{2\alpha}L^{-2\alpha}$
+since $(2-u)/4=\alpha$. Put $A=s\lambda^5$. The two right sides
+of \eqref{ext:balance3} are bounded by $C(AL^2+D L^{-\beta})$ with
+\[
+ (\beta,D)=(1/4,\lambda^{5/4}Y s^{1/8})
+ \quad\text{or}\quad(\alpha,\lambda^{2+\alpha}Y s^\alpha).
+\]
+Choose $L=\lceil\max\{\lambda,(D/A)^{1/(2+\beta)}\}\rceil$,
+at most $T$ for large $N$ by the bound on $Y$ and the query
+lower bound. If the lower cutoff controls, $N/T^2\lesssim s\lambda^7$
+and $T\gtrsim N^{9/20}\lambda^{-7/2}$ suffices for both claims.
+Otherwise $(N/T^2)^{2+\beta}\lesssim A^\beta D^2$.
+In the first case raise to the fourth power to get
+$(N/T^2)^9\lesssim s^2\lambda^{15}T^{12}/N^4$.
+In the other case $A^\alpha D^2=s^{3\alpha}\lambda^{4+7\alpha}T^3/N$.
+These are the two asserted bounds. For $s\ge N^{1/10}$ the query
+lower bound alone suffices, with power surpluses $1/5-1/7$
+and $\alpha(3/10-1/7)$.
+
+\paragraph{Predetermined capacities.}
+Choose the cuts of Lemma~\ref{p7:copies}. Their orders $q_j$
+cover entrances and means, with
+$\sum_j q_j^\theta\lesssim(T/L)\bar s^\theta$ for $0<\theta\le1$
+since $M=O(N)$. Pad shorter blocks at their entrances by idle
+queries with unchanged entrance capacity. For $q_j\le N$ use
+$q_j$ as the space parameter in the record and revisit bounds
+and take the order $q$ to be a sufficiently large constant multiple of $q_j$.
+The second choice of response uses the mean as well.
+For $q_j>N$ use
+$J_*\le4L^2\sum_{i<j}\|B_{\{i,j\}}F\|_2^2\le4L^2\binom T2$
+by counting occupied pairs, covered by the first term since
+$T^2\le N$. Before summing, the amplitude increment times
+$\sqrt N/L$ is bounded by a constant times
+$\lambda^{5/2}Lq_j^{1/2}$ plus, respectively,
+\[
+ \lambda^{5/8}\sqrt Y\,q_j^{1/16}L^{-1/8}
+ \quad\text{or}\quad
+ \lambda^{1+\alpha/2}\sqrt Y\,q_j^{\alpha/2}L^{-\alpha/2}.
+\]
+Sum by concavity, square and use \eqref{p7:readout}.
+This gives both versions of \eqref{ext:balance3} with $\bar s$.
+The same choices of length and large-space argument apply.
+
+\paragraph{A bound using the first moment of selected pairs.}
+For the remaining uniform-capacity assertion one can use
+Lemma~\ref{p7:weightedpairs} directly. In $J_0^*$ replace $V_y$
+by $\prod_i(P_i+(1-x)Q_i)V_y$ and call the resulting polynomial
+$f(x)$. It has degree at most $2L$, is nonnegative and equals
+$J_0^*$ at zero. Markov's polynomial inequality on $[0,1/2]$
+bounds its derivative by $16L^2\max f$, so
+$J_0^*\le2\max_{1/(32L^2)\le x\le1/2}f(x)$.
+Conditioning on selection of both endpoints averages the stack
+to this smoothed, doubly averaged stack. By Jensen, $x^2 f(x)$
+is at most the selected-pair form \eqref{p7:wp} for $A_y$.
+For $A_y/(4L^2)$ take the order in \eqref{ext:scalar} to be a
+large constant multiple of $s$. This gives $\eta\lesssim\lambda^{1/4}s^{1/4}L^{-1/2}$
+outside probability $N^{-30}$. Set exceptional weights to zero
+in the potential. Restoring them after division by $x^2$ costs
+$O(M^2 x^{-2}N^{-30})$ since $\|Q_iQ_j F(H)\|\le4$.
+Thus \eqref{p7:assembly} and \eqref{p7:wp}, using $x^{-1}\le32L^2$,
+give
+\[
+ Np/T^2\lesssim sL^4+s^2\lambda L+
+ \lambda^{5/8}Y s^{1/8}L^{-1/4}+\sqrt\lambda\,T^{5/2}/N .
+\]
+For $s\ge N^{1/20}$ the query lower bound suffices since
+$174/7+3/20>25$. Otherwise choose
+$L=\lceil\max\{(s\lambda)^{1/3},(\lambda^{5/8}Y s^{-7/8})^{4/17}\}\rceil$,
+which is at most $T$ for large $N$. The second term is absorbed
+by the first. If the last term controls, $T\gtrsim N^{4/9}\lambda^{-1/9}$.
+If the cutoff controls the first term, $N/T^2\lesssim s^{7/3}\lambda^{4/3}$
+gives $T\gtrsim N^{53/120}\lambda^{-2/3}$. Both powers exceed $25/58$.
+At balance $(N/T^2)^{17}\lesssim s(\lambda^{5/8}Y s^{1/8})^{16}$
+gives $T^{58}s^3\lambda^{10}\gtrsim N^{25}$.
+\end{proof}
+
+\section{Completing a set of addresses}\label{ext:pathproof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:visits}]
+In the notation of Section~\ref{path:sec}, delete columns in $B$
+at every query to get $F_t^{\bar B}$. For an unordered set $A$ put
+\[
+ g_{A,t}=\sum_{B\subseteq A}(-1)^{|B|}F_t^{\bar B},\qquad
+ h_{A,t}=\sum_{i\in A}\Pi_i(g_{A\setminus\{i\},t}-g_{A,t}).
+\]
+Inclusion and exclusion keeps exactly paths that have visited all
+of $A$, with $g_{\varnothing,t}=F_t$. Write $\Pi_A=\sum_{i\in A}\Pi_i$,
+suppressing time. The address decomposition gives
+\[
+ g_{A,t+1}=V_t[(I-\Pi_A)g_{A,t}+
+                   \sum_{i\in A}\Pi_i g_{A\setminus\{i\},t}].
+\]
+By orthogonality we can sum the squared norms over $|A|=l$
+and telescope in time. Induction from $l=0$ gives for $l\ge1$
+\begin{equation}\label{ext:set}
+ \sum_{|A|=l}\|g_{A,T}\|^2+
+ \sum_{t<T,|A|=l}\|\Pi_A g_{A,t}\|^2
+ \le\sum_{t<T,|B|=l-1}\|g_{B,t}\|^2\le\binom Tl .
+\end{equation}
+Bounding each squared difference by twice the sum of the
+squared norms gives $\sum_{t,|A|=l}\|h_{A,t}\|^2\le4\binom Tl$. The component at $i$ omits $H_i$ because it keeps
+paths missing $i$. Each component therefore has unchanged mean
+square when we condition on the relation on $A$, since every proper
+marginal remains uniform. This applies separately to each ordering.
+
+For nonempty $A$ set $P_{A,0}=0$ and
+\[
+ P_{A,t+1}(z)=V_t[(I-\Pi_A)P_{A,t}(z)+z\Pi_A P_{A,t}(z)+z h_{A,t}].
+\]
+At $z=1$ this gives $g_{A,t+1}$. The exponent counts the completing
+visit and subsequent visits to $A$. It lies between one and
+$lr-l+1$ because $l-1$ different addresses have already been
+visited and any nonzero prefix extends on the same table by
+isometry. At degree one the source is orthogonal to the contribution
+from outside $A$. At higher degrees the two contributions also
+use complementary projections. Summing coefficient squares gives
+\begin{equation}\label{ext:coef}
+ \|P_{A,T}\|_{\rm coef}^2:=
+ \sum_{j\ge1}\|[z^j]P_{A,T}\|^2=\sum_t\|h_{A,t}\|^2,\qquad
+ \|g_{A,T}\|^2\le lr\|P_{A,T}\|_{\rm coef}^2 .
+\end{equation}
+Now $Q_AF_T=Q_Ag_{A,T}$. Each term of the expansion containing
+an average has its independent mean square under conditioning,
+bounded by contractivity and \eqref{ext:set}. For the term without
+averages use \eqref{ext:coef}. The conditional density is $NG_A$
+and ordering costs at most $d!$. This gives the amplitude bound,
+then \eqref{p7:readout} gives search. The gap argument of
+Corollary~\ref{ext:decision} uses this amplitude on the original
+rows and yields the decision assertion, also for cross edges.
+
+For each eligible final string $w$ select a matching $D_w$ of
+size $K$ using its addresses alone. Write $P_w$ for its output
+projection. On a correct string all selected relations hold, so
+\[
+ \sqrt{Kp}\le
+ \left(\sum_w\sum_{e\in D_w}\|G_eP_wF_T\|_2^2\right)^{1/2}
+ \le\C_2(F_T)+3\sqrt{K/N}.
+\]
+Group the centered terms by edge and use orthogonality of the
+output projections. Each remaining term omits a label and each
+string is counted $K$ times. This proves the list bound on the
+whole evolution without a measurement at a segment boundary.
+\end{proof}
+
+\begin{lemma}[Pair count after deleting a column]\label{ext:tail}
+For $M\le C_0N$ and $T\le\sqrt N$ let $f$ be any prefix, possibly
+with one fixed address column deleted at every step. In its unnormalized, fully
+compressed squared mass the count $C_2=\sum_y\binom{n_y}2$ satisfies
+\[
+ \Pr_f\{C_2>C(T^{3/2}/\sqrt N+\lambda^2)\}\le N^{-20}.
+\]
+\end{lemma}
+\begin{proof}
+For $l$ specified rows the mass on a common nonempty symbol is
+at most $4^lN^{1-l}$ since $\|Q_A f(H)\|\le2^l$ by pointwise
+contractivity. For $m=\lceil C_8\lambda\rceil$ the mass of any
+multiplicity above $m$ is at most $N(4C_0)^m/m!\le N^{-30}$.
+Put $L_0=\sum_y\binom{\min(n_y,m)}2$, $U=C_9(T^{3/2}/\sqrt N+\lambda^2)$,
+$D=\min(L_0,U)$ and $\theta=1/m$.
+With the active row empty use superscript minus. For $D^-<U$,
+inserting $y$ changes $D$ by $0\le d_y\le n_y\ind_{n_y<m}$.
+There are at most $T$ occupied rows by degree, so
+$\sum_y d_y^2\le T+2U$. At saturation all increments vanish.
+Since $\theta d_y\le1$, the root mean square increment of
+$e^{\theta D}$ is at most
+$Ce^{\theta D^-}\theta\sqrt{(T+2U)/N}$.
+Apply the query estimate following \eqref{p7:exp}. The empty-row
+potential is at most the original one, so summing over addresses
+increases its expectation by a factor at most
+$1+C\theta\sqrt{(T+2U)/N}$. The deleted-column projection commutes
+with the potential and can only decrease its expectation.
+Starting at one, Markov bounds the mass on $L_0\ge U$ by
+\[
+ \exp\{\theta(CT\sqrt{(T+2U)/N}-U)\}
+ \le\exp\{\theta(C'(T^{3/2}/\sqrt N+\sqrt U)-U)\}.
+\]
+Choose $C_9$ large after $C_8$ to make this at most $N^{-30}$.
+Adding the multiplicity exception proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:visits3}]
+Let $\E_{ij}$ impose equality of $i,j$ alone. Define
+\[
+ A=\sum_{\substack{i<j,\ k\notin\{i,j\}\\t<T}}
+    \E_{ij}\|\Pi_k g_{\{i,j\},t}^{\bar k}\|^2,\qquad
+ g_{\{i,j\},t}^{\bar k}=g_{\{i,j\},t}-g_{\{i,j,k\},t}.
+\]
+This is the squared source for triple completion at $k$ under
+triple equality since the source omits $H_k$. Under equality of
+$i,j$ alone the sources at $i,j$ have their independent means.
+Thus \eqref{ext:coef} bounds the sum of squared triple vectors
+under either conditioning by $O(r(A+T^3))$. In the expansion of
+$Q_iQ_jQ_k g_{\{i,j,k\},T}$ use Jensen for a single average under
+the law equating the remaining two labels, and independence for
+two or more averages. The triple density $N^2G_{ijk}$ and
+\eqref{p7:readout} give
+\begin{equation}\label{ext:trpath}
+ p\lesssim N^{-1}+r(A+T^3)/N^2 .
+\end{equation}
+
+For arbitrary $M$ use the pair polynomial $P_t=P_{\{i,j\},t}$
+and its version $P_t^{\bar k}$ after deleting $k$.
+Write $U_t=P_t-P_t^{\bar k}$ and $P=\Pi_i+\Pi_j$. Subtraction gives
+\[
+ U_{t+1}=V_t[(I-P-\Pi_k)U_t+zP U_t+\Pi_k P_t+z(h_t-h_t^{\bar k})].
+\]
+The source at degree one has no lower coefficient to interfere
+with. Orthogonality and telescoping yield
+\[
+ \sum_t\|\Pi_k U_t\|_{\rm coef}^2
+ \le\sum_t\|\Pi_k P_t\|_{\rm coef}^2+\sum_t\|h_t-h_t^{\bar k}\|^2 .
+\]
+Sum in $\E_{ij}$ over the indices. In the first term sum $k$
+first. Equation~\eqref{ext:coef} and the independent source
+marginals give $O(t^2)$ at each $t$. The difference of sources
+at $i$ is $\Pi_i(g_{\{j,k\},t}-g_{\{i,j,k\},t})$, and likewise
+at $j$. Both omit their respective labels, so their combined
+sum is $O(T^3)$ by the independent triple source estimate.
+Hence the corresponding coefficient sum for $\Pi_k P_t^{\bar k}$
+is $O(T^3)$. Deletion keeps a subset of the original paths.
+Cauchy--Schwarz at $z=1$ over at most $2r$ degrees gives
+$A\lesssim rT^3$ and proves the first bound.
+
+For $M\le C_0N$ take $T\le\sqrt N$ first. The centered part
+$Q_iQ_jg_{\{i,j\},t}^{\bar k}=Q_iQ_j F_t^{\bar k}$ can be counted
+in the compressed basis. Each of the other three terms contains
+an average, so under $\E_{ij}$ it costs at most the independent
+square of $\Pi_k g_{\{i,j\},t}^{\bar k}$, a triple source.
+Writing $C$ for full compression we obtain
+\[
+ A\lesssim T^3+N\sum_{k,t}
+ \langle C F_t^{\bar k},C_2\Pi_k C F_t^{\bar k}\rangle .
+\]
+Lemma~\ref{ext:tail} applies before the commuting address projection.
+Its tail costs $O(NM^3TN^{-20})$ since $C_2\le M^2$.
+Also $\sum_{k,t}\|\Pi_k F_t^{\bar k}\|_2^2\le4T$ by the singleton
+source bound. Thus $A\lesssim T^3+NT(Y+\lambda^2)$ with
+$Y=T^{3/2}/\sqrt N$. Constant success implies
+$T\gtrsim N^{3/7}\lambda^{-2/7}$ by Section~\ref{p7:tripsec}, hence
+$Y\gg\lambda^2$. Since $T^3\le NTY$, \eqref{ext:trpath} yields
+$rT^{5/2}\gtrsim N^{3/2}$. For $T>\sqrt N$ use
+$r\gtrsim N/T^{3/2}\ge N^{3/2}/T^{5/2}$.
+\end{proof}
+
+\section{Algorithms under a visit bound}\label{ext:algproof}
+\begin{proof}[Proof of Proposition~\ref{ext:alg}]
+Jeffery, Magniez and de Wolf~\cite[Theorem~7]{JMdW} use
+$O_d((n/p)^{d/(d+1)})$ rounds of $p$ parallel queries.
+Their walk on $p$ Johnson graphs stores
+$u\asymp n^{d/(d+1)}p^{1/(d+1)}$ rows.
+Test the prescribed residue in the stored data. A fixed witness
+is present with probability $\Omega_d((u/n)^d)$ at stationarity,
+as in their marked-vertex estimate. A marked vertex supplies the
+addresses as well. The vertex and adjacent vertex, their data
+and the walk controls use $O_d(u\log n)$ bits and qubits for the
+stated alphabets. The data test is a table-independent phase.
+The phase estimation registers and even one control per walk
+step fit this bound.
+
+Keep the address tuple during a round and reversibly flag the first
+active port for each distinct address. At that port a single row
+unitary performs all responses for that address. Idle on duplicates,
+then erase the flags. On each projected path the address tuple stays
+fixed within the round, so each address occurs at most once there.
+With $p=\lceil n/r_0^{(d+1)/d}\rceil$ this gives $O(r_0)$ visits
+and $O(n/r_0^{1/d})$ serial queries.
+For independent rows with $n=\lceil N^{1/d}\rceil$, the number of
+witnesses has mean $\binom nd/N=\Theta_d(1)$. Two different sets
+have independent sum tests by fixing all but one private row of
+each. The second moment bound gives constant probability of a
+witness. For claws with $\Omega(\sqrt N)$ rows on each side use
+$\Theta(\sqrt N)$ per side and test only cross edges. The same
+second moment argument and the walk for a two-row witness apply.
+
+\paragraph{Search in fresh blocks.}
+For $u$ distinct targets use a fresh block of $b^2$ addresses
+with $b^2u/N\le C$. A verified match costs $O(b)$ queries with
+probability $\Omega_C(b^2u/N)$. For $u/N\le1/2$ exactly
+one match occurs with probability $b^2(u/N)(1-u/N)^{b^2-1}
+\gtrsim_C b^2u/N$. Round the Grover iteration count for one
+match to the nearest integer and verify. For $b=1$ or density
+above $1/2$ a direct query suffices. Once a block is finished,
+the unqueried blocks remain independent given the history.
+While the target count stays above a fixed fraction of its initial
+value, the number of successes up to the stopping threshold
+dominates a binomial count stopped at the same threshold, by
+coupling each conditional trial to a fresh uniform number.
+
+For $K$ pairs store distinct representatives from $\Theta(T)$
+samples, then use $\Theta(T/b)$ blocks with $b=\lceil KN/T^2\rceil$.
+The expected number of duplicate samples is $O(T^2/N)$ by counting
+pairs. As $T/N\le\sqrt c$, with constant probability there are
+$\Omega(T)$ representatives. Remove each matched representative.
+Since $K/T\le c^{1/3}$ there remain $\Omega(T)$ targets until
+completion. We have $b^2T/N=O(1)$ by $T^3\ge K^2N$.
+A sufficiently large fixed multiple of $T/b$ blocks gives binomial
+mean at least $4K$ since $T^2 b/N\ge K$, hence constant success.
+The row count is $O(Tb)=O(KN/T)=O(c^{1/3}N)$, so choose $c$
+small after fixing the constants. The construction writes complete
+verified records on either tape. For sums use the complementary
+targets, and for claws put samples and candidates on different
+sides of linear size.
+
+For triples first keep $\Theta(T)$ distinct representatives by
+the same sampling argument. Up to integer rounding put
+\[
+ r_0=\max\{N^{3/2}/T^{5/2},N/T^{3/2}\},\quad
+ b_1\asymp\min\{r_0,\sqrt{N/T}\},\quad
+ P_0\asymp T^2 b_1/N,\quad b_2\asymp r_0 .
+\]
+Use $\Theta(T/b_1)$ first blocks of size $b_1^2$ and remove matched
+representatives. Since $b_1^2T/N=O(1)$ and $P_0=o(T)$, the binomial
+comparison gives $P_0$ pairs with distinct labels with constant
+probability for a suitable choice of constants. Keep only these
+pairs and use $\Theta(T/b_2)$ blocks of size $b_2^2$ for a third
+row. Below $\sqrt N$, $P_0\asymp T^{3/2}/\sqrt N$ and above it
+$P_0\asymp\sqrt T$. In both ranges $Tb_2P_0/N\asymp1$ and
+$b_2\lesssim T$, so $b_2^2P_0/N=O(1)$ and the chance of a third
+row is bounded below. We use $O(Tr_0)=o(N)$ addresses.
+Every block search has a hard query cap $O(b_i)$, and all regions
+are disjoint, so the path bounds hold on every table. Keeping the
+samples and verified answers takes $O(T\log N)$ space.
+\end{proof}

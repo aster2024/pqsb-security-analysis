@@ -1,0 +1,1904 @@
+\chapter{Cumulative memory on hash graphs}\label{ch:6}
+
+\section{Memory during a graph search}
+A quantum search over $N$ candidates can evaluate a graph of hashes
+in superposition, mark a match and undo the evaluation. With a unique
+match and cumulative memory $B$ per reversible evaluation, this costs
+$O(B\sqrt N)$. A circuit might save memory by retaining an encoding of
+partial evaluations throughout the search.
+
+On the explicit graphs of Section~\ref{p2:sec:explicit}, any such saving
+is at most a constant factor for recovery of a uniformly planted index.
+Each candidate, or \emph{row}, has an independent random function at
+each vertex. A circuit can query any vertex on any proposed tuple of
+parent labels, in superposition across rows. Between two query rounds
+we count the bits and qubits the circuit can still access, including
+any classical records. We add the widths of the query ports to these
+capacities to obtain the total cost $C$. We also bound the sum $\C$
+of the capacities alone under a restriction on the number of ports.
+
+\paragraph{Evaluation and search.}
+Let $H$ consist of the designated output and its ancestors. For each
+$L$, let $\tau_L$ be the minimum number of deletions that meet all
+paths of $L$ vertices among the strict ancestors. Write
+$A(H)=\max_L L\tau_L$. At $w\ge48\log_2(2Ng)$ and success $2/3$,
+Theorem~\ref{p2:thm:eval} gives $wA(H)/24$ for predicting one output
+bit in a single row and $wA(H)\sqrt N/288$ for recovering the original
+row from its disclosed label. The circuit need never store a completed
+evaluation. If $H$ is $(e,d)$-depth-robust, then $A(H)\ge ed/2$.
+For a public set of density $p\to0$, finding any row whose label lies
+in the set costs $\Omega(wA(H)/\sqrt p)$ at constant success.
+
+The explicit graphs attain the evaluation bound up to constants,
+as well as the planted search bound as $N\to\infty$. Classical and quantum evaluation have the same cost
+order, $\Theta(wg^2/\log g)$ at maximum indegree two and $\Theta(wg^2)$
+before the reduction from logarithmic indegree. Set search on these
+graphs costs $\Theta(wA(H)/\sqrt p)$ when $p\to0$ and $Np\to\infty$.
+The width of a parent tuple matters on general graphs. For one sink
+and unrestricted indegree, the largest ratio of classical evaluation
+cost to $wA(H)$ is $\Theta(g)$ (Proposition~\ref{p2:prop:gap}).
+
+\paragraph{Composition and a single collision.}
+The output prefixes form a hidden word $z$ over $q$ symbols. For
+$w\ge64\log_2(2Ngq)$, Theorem~\ref{p2:thm:compose} lower-bounds the cost
+of a Boolean promise function of $z$ by $wA(H)/8$ times its approximate
+degree in whole symbols. The polynomials in Section~\ref{p2:sec:poly}
+assign nonnegative masses to individual answers on every word. Their
+sum is at most one. We can choose the winning answers separately for
+each word and still approximate the square root of the total winning
+probability with the same error bound. Testing the two reported
+indices for equality of their prefixes adds at most two rows to the
+degree. For $q=N$ this gives $\Omega(wA(H)N^{1/3})$ for finding one
+collision on a random word. We match it on the explicit family of maximum indegree two
+when $N^{1/3}\log_2(2N)=O(wn)$, where $n=\Theta(g/\log g)$.
+
+\paragraph{Precomputation.}
+Suppose an independent relation specifies the winning pairs of rows
+and symbols after the circuit has already queried the graph.
+Suppose $w\ge64\log_2(2Ngq)$ and the graph ends in a chain of $m$
+vertices called exits. Under the path condition \eqref{p2:eq:exit}
+at length $L\ge2$,
+Theorem~\ref{p2:thm:reveal} assigns one classical array to the
+precomputation. Its entries bound the contribution of precomputation to success
+for every relation and every continuation. The state passed to the
+continuation can have arbitrary dimension and the transfer can be free.
+On this explicit family, measure the precomputation budget $P_0$ in units
+of $\Lambda=wLm$, the cost scale of one evaluation. Let
+$\rec=\lfloor wn/\log_2(2Nq)\rfloor$ count the records that fit in
+$wn$ bits. With parallel ports the list algorithm is optimal up to
+constants throughout the polynomial range of Theorem~\ref{p2:thm:match}.
+For arbitrary budgets the guarantee divides the precomputation term by
+$1+\lceil\log_{\rec}\max(1,\min(N,P_0))\rceil$, up to absolute constants.
+This factor is bounded when $\min(N,P_0)\le\rec^a$ for a fixed exponent
+$a>0$ independent of the graph. The matching constants may depend on
+this exponent.
+
+\paragraph{Where the graph enters.}
+We split each output symbol into random shares with prescribed XOR,
+one per vertex of $H$ (Section~\ref{p2:sec:poly}). We assign several
+possible labels to each vertex. On tuples of these labels, the modified
+answer at a vertex depends on its own share alone once the auxiliary
+randomness is fixed. Restoring independent answers away from the
+actual parent tuple recovers the original distribution of tables.
+
+We divide the circuit into pieces of at most $L$ rounds and expand
+their queries. In each term we record which parent labels a piece
+would need at its start. Terms that guess many labels have small
+norm. In an output probability, consider the two amplitudes of a
+cross term. If their combined requirements miss an $L$-vertex path,
+neither amplitude can test a successor of its last vertex in time.
+Averaging over the missing share then removes the dependence on that
+row's symbol. Each row contributing to the degree therefore requires
+at least $\tau_L$ labels across the two amplitudes.
+
+\paragraph{Prior work.}
+Alwen and Serbinenko~\cite{AS} related classical parallel random-oracle
+evaluation to graph pebbling. Alwen, Blocki and Pietrzak~\cite{ABP}
+proved the $ed$ cumulative pebbling bound for depth-robust graphs.
+We use the explicit local expanders of Blocki et al.~\cite{BCLS}
+and the chain replacement for reducing indegree described there.
+Encoding labels can change the cost of answering a later challenge.
+De Rezende, Engstr\"om and Reyzin~\cite{DER} give constructions where
+storing XORs saves space over whole labels. Marszalik~\cite{Mars}
+proves a polynomial separation for a challenge problem on graphs
+of indegree two.
+
+Blocki, Holman and Lee~\cite{BHL} construct quantum circuits for
+evaluation and Grover search from parallel reversible pebblings.
+Footnote~1 of their full version discusses the difficulty of deriving
+a quantum preimage lower bound from reversible pebbling cost.
+Their subsequent Theorem~9~\cite{BHL2} gives cumulative parallel
+reversible pebbling cost at least $e(2d-1)$ on an $(e,d)$-depth-robust
+graph and $2ed$ if deleting all sinks preserves that condition.
+It requires clearing intermediate pebbles. Their Theorem~10 allows
+intermediate pebbles to remain and gives $e(2d-1)$ when all consecutive
+edges are present and deleting the last $d$ vertices leaves an
+$(e,d)$-depth-robust graph. We bound circuit cost directly. The circuit
+can discard information after a measurement or retain an arbitrary
+encoding. The row-degree bound on its joint computation yields the
+$\sqrt N$ factor for recovery of the planted index.
+
+Beame, Kornerup and Whitmeyer~\cite{BKW26matrix} prove quantum
+time--space and cumulative memory lower bounds for matrix problems.
+Beame and Kornerup~\cite[Theorem~6.11]{BK} give a time or cumulative
+memory lower bound for finding $k$ disjoint collisions in a random
+function with range size $n$, at success $2/3$ and
+$\omega(\log^2 n)\le k\le n/8$. The case $k=1$ falls outside that
+range. Hao, Huang and Liu~\cite{HHL} study time--space tradeoffs for
+nested collision finding with short outputs. Our circuit sees the
+internal tables and reports one pair of indices. We adapt the
+polynomial method of Beals et al.~\cite{BBC} to bound degree in terms
+of memory. The collision proof uses Zhandry's random bucketing
+distribution~\cite[Section~3.1]{Zcollision} and the sampling strategy of
+Brassard, H{\o}yer and Tapp~\cite{BHT}. Lemma~\ref{p2:lem:reciprocal}
+gives the interpolation estimate.
+
+\section{Oracle, cost and graph parameters}\label{p2:sec:model}
+All logarithms are to base two unless marked $\ln$. Write $[N]=
+\{1,\ldots,N\}$ and $x_+=\max(x,0)$. Empty sums are zero, empty products are
+identities and $0^0=1$. For a phase without queries we set
+$T=b=Q=0$ and apply its local channel to the input state.
+Fix a public directed acyclic
+graph $G$ on $g$ vertices, with ordered parent sets and a designated
+output $o$. For each row $i\in[N]$ and vertex $v$, independently choose
+a uniform function
+\[
+ H_{i,v}:Y^{|\pa(v)|}\longrightarrow Y,\qquad
+ Y=\mathbb F_2^w,\qquad M=2^w.
+\]
+The sole input at a source is the empty tuple. The true label at $v$ is the function value on
+the true labels of its parents. Write $Z_i$ for the output label.
+A query maps $\ket{i,v,a,b}$ to
+$\ket{i,v,a,b\oplus H_{i,v}(a)}$. In particular the answer always
+has $w$ bits, even when the task uses a short prefix.
+
+\paragraph{Capacity.}
+An algorithm has $T$ parallel query rounds, with $b_t$ simultaneous
+ports in round $t$, $b=\max_t b_t$ and $Q=\sum_t b_t$. Queries in a
+round cannot depend on each other's answers. A control bit can select
+the identity in place of a query on a reserved port. Local channels
+are free and may use measurements. Between queries we compose
+local operations on each side of the cut into a single channel. Given the public
+inputs, the initial state is independent of the tables.
+
+A cut between rounds $t$ and $t+1$ separates the local processing of
+the answers from preparation of the next queries. At this cut the
+accessible system has dimension at most $2^{s_t}$. The circuit fixes $s_t$ in
+advance. It bounds every measurement branch and counts classical
+control and reusable records along with quantum workspace. Capacities
+can differ across cuts. A discarded environment is inaccessible
+thereafter. A qubit counts as one bit of capacity. Write
+\[
+ \C=\sum_{t=1}^{T-1}s_t,\qquad s_0=0,\qquad
+ C=\C+\sum_{t=1}^T \text{bit width of the query ports in round }t.
+\]
+Each port includes the answer register and the full address, with
+one $w$-bit slot per parent of the queried vertex. Its reserved width
+is charged even on a skip. Public constants can be built into the
+circuit. Our polynomial lower bounds use $C\ge\max(\C,Q)$.
+The algorithms count the occupied register width in every query round
+up to a constant factor.
+
+With unlimited free ports, $\C$ alone can vanish. With
+$N\sum_v M^{|\pa(v)|}$ ports, one round reads the entire oracle.
+Local evaluation then costs $\C=0$, and the original planted index can
+be recovered with probability at least $1-(N-1)/M$.
+
+\paragraph{Tasks.}
+For evaluation take $N=1$ and predict the first bit of $Z_1$ or output
+$Z_1$. In planted search draw $I$ uniformly and reveal $t=Z_I$.
+Success means returning $I$, including when other rows have the same
+label. In set search a public $S\subset Y$ has density
+$p=|S|/M\in(0,1)$ and any $i$ with $Z_i\in S$ wins.
+
+For composition take $z_i$ to be the first $d$ bits of $Z_i$,
+$\Gamma=\mathbb F_2^d$, $2\le q=2^d\le M$. The symbols are hidden.
+For a Boolean promise function $F$ on $\Gamma^N$, correctness is
+required separately for each promised $z$, over the tables conditional
+on $z$ and the algorithm's randomness. For collision finding take
+$q=N$ and average over independent uniform tables. The answer must
+be two distinct indices with equal prefixes. A word with no collision
+counts as a failure.
+
+\paragraph{Paths and exits.}
+Let $H$ denote the induced graph on $o$ and its ancestors. Depth counts
+vertices, with depth zero for an empty graph. Set
+\begin{equation}\label{p2:eq:tau}
+ \tau_L=\min\{|D|:D\subseteq V(H)\setminus\{o\},\
+       \dep(H-\{o\}-D)<L\},\qquad
+ A(H)=\max_{1\le L\le g} L\tau_L .
+\end{equation}
+The tables outside $H$ can be fixed as independent auxiliary data.
+
+We will also consider a core of $a$ vertices followed by a chain of
+$m\ge1$ vertices called exits, with $g=a+m$. Exit $j$ takes the
+previous exit label (a fixed start at $j=1$) and the labels of
+a set $A_j$ of core parents. The output is exit $m$. For an integer
+$1\le L\le g$ we require, for every set $D$ of core vertices,
+\begin{equation}\label{p2:eq:exit}
+ \begin{split}
+ \B_L(D)&=\{j:\text{no path of $L$ vertices in the remaining core
+ ends in }A_j\setminus D\},\\
+ |\B_L(D)|&\le |D|,\qquad \Lambda=wLm .
+ \end{split}
+\end{equation}
+Then $\tau_L\ge m$. After fewer than $m$ deletions at least one such
+core path survives, and it lies among the strict ancestors of $o$,
+even if its exit was deleted. Taking $D$ to be the whole core gives
+$m\le a$.
+\section{From capacity to polynomials}\label{p2:sec:poly}
+For each possible answer $a$
+we construct a polynomial $P_a(z)$ such that on \emph{all} words
+\begin{equation}\label{p2:eq:mass}
+ P_a(z)\ge0,\qquad \sum_aP_a(z)\le1.
+\end{equation}
+The row degree of a polynomial is its degree in indicators
+$\one_{z_i=c}$ after products on the same row have been reduced.
+Equivalently, it is the least $r$ for which the polynomial is a sum
+of functions of at most $r$ rows each. For any sets of winning answers
+$S_z$, put $\widehat p(z)=\sum_{a\in S_z}P_a(z)$ and let $p(z)$ be
+the true conditional success probability. We bound
+\begin{equation}\label{p2:eq:approx}
+ \left|\sqrt{p(z)}-\sqrt{\widehat p(z)}\right|\le E .
+\end{equation}
+The same estimate holds with the two probabilities averaged over any
+common law of $z$, by the reverse triangle inequality in $L^2$.
+
+\subsection{Encoding a row by shares}
+Choose $x_{iv}\in\Gamma$ uniformly subject to $\bigoplus_v x_{iv}=z_i$,
+independently across rows. The index $v$ ranges over all vertices of
+$H$ in the general construction and over the exits in the second
+construction. Fix independent background tables $h$ with the original
+unconditioned law. All remaining auxiliary choices are independent
+of the shares. We suppress the row index below.
+
+\paragraph{All vertices.}
+For each $v\ne o$ in $H$ choose one successor $p(v)$ in $H$. Sample
+independent uniform injections $a_v:\Gamma\to Y$ at these vertices.
+At the output draw $a_o(c)$ independently and uniformly among labels
+with prefix $c$. If each parent slot of $v$ contains some
+$a_u(\beta_u)$, set the answer to
+\begin{equation}\label{p2:eq:track}
+ a_v\left(x_v\oplus\bigoplus_{u:p(u)=v}\beta_u\right).
+\end{equation}
+Use $h$ elsewhere. Every parent slot is tested. Call the index of a label in an injection its track. Each vertex
+has a unique path of chosen edges to $o$, so its share contributes
+exactly once to the true output track.
+
+\paragraph{Exits.}
+Sample an independent uniform true label $y_v$ for each core vertex
+and overwrite its background answer at the true parent tuple.
+Use injections at nonfinal exits and the prefix rule at the final
+one. When the core tuple is correct and the preceding slot contains
+$a_{j-1}(c)$, exit $j$ answers $a_j(c\oplus x_j)$. At the first exit
+use $c=0$ and the fixed start. Other inputs use $h$. The true tracks
+are the successive prefix XORs.
+
+\paragraph{Binary experiments.}
+Take $q=2$ for one-bit prediction. For set search sample $a_o(0)$ and
+$a_o(1)$ uniformly from $Y\setminus S$ and $S$, respectively, and use
+independent Bernoulli$(p)$ symbols. In planted search fix $t$, take
+$a_o(0)$ uniform on $Y$ and $a_o(1)=t$ in every row, and use $z=e_I$,
+the word with a single one at $I$. The output pair may coincide since
+$o$ has no successors in $H$. The same choices define probability
+laws for every binary word, with the same auxiliary randomness.
+
+\begin{lemma}[Restoring the tables]\label{p2:lem:shadow}
+Restore each overwritten answer except at the true parent tuple to its
+background value. For each fixed share assignment this gives the
+specified conditional experiment. The root mean square distance of
+purified final states before and after restoration is at most
+\begin{equation}\label{p2:eq:delta}
+ \delta=2\sqrt{\frac{TQ(q-1)}{M-1}}
+ \le 2T\sqrt{\frac{b(q-1)}{M-1}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For fixed shares the true tracks are fixed. All nonoutput true labels
+are independent and uniform. In topological order, each true tuple
+is determined before its table is exposed. Replacing the answer there
+by an independent uniform label preserves the law of the whole table.
+At the output this replacement has the required conditional law.
+For planting, conditional on $t$ the index remains uniform and the
+other rows are unrestricted.
+
+Condition on the shares and the restored tables. The true labels are
+now determined. The unused entries of each nonoutput injection remain
+a uniform sample without replacement from the other $M-1$ labels.
+For an address different from the true tuple, its first differing
+slot must hit an unused entry for the answer to change. A differing
+core slot in the exit construction makes the change impossible.
+Thus each fixed address changes with probability at most
+$(q-1)/(M-1)$.
+
+Use the restored computation as the prefix in a telescoping difference.
+Its input to each query is independent of the unused entries under this
+conditioning. On each orthogonal address block the probability of any
+changed port is at most $b_t(q-1)/(M-1)$ and the norm of the difference
+is at most two. Sum the resulting root mean square bounds and apply
+Cauchy--Schwarz. Local channels are represented by isometries with
+inaccessible environments. All random choices can be stored in a
+probability-weighted orthogonal direct sum.
+\end{proof}
+
+\subsection{What a short computation needs at entry}
+Fix the shares and background tables. The random blocks left to average
+are either the $B=N(|H|-1)$ nonoutput injections, each with $\rho=q$
+labels, or the $B=Na$ core labels with $\rho=1$. Fix all other
+randomness. We include the row index in a vertex name.
+
+Write each port as the background query plus one correction per
+vertex. A correction is the difference of the two answer unitaries
+on the special inputs and zero elsewhere. It includes all tracks of
+that vertex. Disabling any set of whole vertex corrections leaves a
+unitary query. Expand the products across ports and rounds. Each term
+selects at most one correction at each port. In a round let $A$ be
+the selected vertices with random blocks and $P$ the set of
+parents carrying random blocks that the selected corrections test. From the
+empty set at the end, propagate the demand backwards by
+\begin{equation}\label{p2:eq:demand}
+ R=P\cup(R'\setminus A).
+\end{equation}
+A parent tested and generated in the same round belongs to $R$.
+
+\begin{lemma}[Demand estimate]\label{p2:lem:demand}
+For a suffix of parallel rounds let $F_R$ be the sum of its terms of
+entry demand $R$, and $M_I=\sum_{R\supseteq I}F_R$. If the port counts
+are $b_t'$ in the suffix, set $u=\sum_t 2\sqrt{\rho b_t'/M}$. For
+fixed blocks outside $I$ and any input $\xi$ independent of $y_I$,
+\begin{equation}\label{p2:eq:ind}
+ \left(\E_{y_I}\norm{M_I(y)\xi}^2\right)^{1/2}
+ \le u^{|I|}\norm{\xi}.
+\end{equation}
+For a fixed unit input independent of all blocks,
+$\norm{F_R\xi}_{L^2(y)}\le e^{Bu}u^{|R|}$. For an accessible input
+space of dimension at most $2^s$,
+\begin{equation}\label{p2:eq:op}
+ \left(\E_y\norm{F_R(y)}_{\op}^2\right)^{1/2}
+ \le 2^{s/2}e^{Bu}u^{|R|}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The empty suffix gives \eqref{p2:eq:ind} directly. Group the first
+round by $J=P\cap I$. By \eqref{p2:eq:demand}, including $I$ in the
+demand then requires exactly $A\cap(I\setminus J)=\varnothing$ and
+$I\setminus J\subseteq R'$. Let $W_J$ sum the first-round operators
+with the specified $J$ and restriction on $A$. With primes for the
+remaining suffix,
+\[
+ M_I=\sum_{J\subseteq I}M'_{I\setminus J}W_J.
+\]
+No correction in $W_J$ generates or tests a block in $I\setminus J$.
+Hence $W_J$ is independent of those blocks. Enforce the use of each
+parent in $J$ at least once by inclusion and exclusion. Each of the
+$2^{|J|}$ summands disables a set of whole corrections, so
+$\norm{W_J}\le 2^{|J|}$.
+
+In an address block of the first round each vertex in $J$ has at most
+$b'_1$ proposed values. Each must hit one of its $\rho$ labels, and
+the blocks are independent. Outside this event $W_J$ vanishes on the
+address block. Apply the local preparation first, sum squared norms
+over addresses and then apply the local postprocessing. This gives
+\[
+ \norm{W_J\xi}_{L^2(y_J)}\le
+ (2\sqrt{\rho b'_1/M})^{|J|}\norm{\xi}.
+\]
+Fix $y_J$ to apply induction to $W_J\xi$ and average over $y_J$
+afterwards. The triangle inequality gives the binomial expansion of
+$u^{|I|}$. This proves \eqref{p2:eq:ind} for the complete suffix.
+
+Inverting the subset sums gives
+$F_R=\sum_{I\supseteq R}(-1)^{|I|-|R|}M_I$.
+Thus the vector estimate follows from
+$u^{|R|}(1+u)^{B-|R|}\le e^{Bu}u^{|R|}$.
+Sum the squared vector estimates over an orthonormal input basis
+and use the Hilbert--Schmidt norm to obtain \eqref{p2:eq:op}.
+Tensoring with the identity on an old environment preserves the
+operator norm.
+\end{proof}
+
+\begin{lemma}[Path exclusion]\label{p2:lem:path}
+In at most $L$ rounds a term of demand $R$ cannot select a correction
+at the successor of an $L$-vertex path of random blocks disjoint from
+$R$. The successor itself may belong to $R$.
+\end{lemma}
+\begin{proof}
+The last path vertex must be available before the successor test.
+Since it is absent from $R$, recursion~\eqref{p2:eq:demand} forces a
+generation in a strictly earlier round. Apply the same argument to
+that generation and continue along the path. The resulting $L+1$
+rounds have distinct, strictly ordered indices.
+\end{proof}
+
+\subsection{One joint expansion for an arbitrary graph}
+Choose a residue class modulo $L$ among the internal cuts whose
+capacities sum to $S\le\C/L$. These cuts partition the circuit into
+pieces of length at most $L$. We minimize over all $L$ classes.
+We use a linear identity to run all pieces side by side on the same
+fixed tables. At a cut of dimension $d_j$, supply the next piece with
+half of $\ket{\Phi}=d_j^{-1/2}\sum_l\ket{l,l}_{BR}$.
+Contract its reference $R$ and the preceding output $A$ with
+$\bra{\Phi}_{AR}$ at the end. For any old environment,
+\[
+ (\bra{\Phi}_{AR}\otimes I)
+ \left(\sum_l\ket l_A\ket{\xi_l}\otimes\ket{\Phi}_{BR}\right)
+ =d_j^{-1}\sum_l\ket l_B\ket{\xi_l}.
+\]
+The next piece acts on $B$ and commutes with this contraction.
+Thus for a contraction $P$ and $D_0=\prod_j d_j\le2^S$ the sequential
+state is $D_0P\Psi_{\parallel}$. In the parallel circuit the first
+rounds of all pieces coincide, and likewise for later rounds.
+It uses $Q$ ports in total. Its common input $\xi_0$ is independent
+of the blocks. The restoration error in Lemma~\ref{p2:lem:shadow} was
+charged on the sequential computation.
+
+Choose $\lambda>0$, $k=\lfloor S/\lambda\rfloor$ and put
+\begin{equation}\label{p2:eq:joint}
+ u=2\sqrt{\rho LQ/M},\qquad
+ \eta=2^\lambda Bu,\qquad \eps=2e^{Bu}\eta\quad(\eta\le1/2).
+\end{equation}
+Cauchy--Schwarz bounds the sum in Lemma~\ref{p2:lem:demand} by this $u$.
+Keep only terms with $|R|\le k$ at the common input and write
+$V=D_0P\sum_{|R|\le k}F_R\xi_0$. At each fixed $x$ the root mean
+square error from this replacement is at most
+\begin{equation}\label{p2:eq:jointtail}
+ 2^S e^{Bu}\sum_{r>k}^{B}\binom Br u^r
+ \le 2e^{Bu}2^S(Bu)^{k+1}
+ \le 2e^{Bu}\eta^{k+1}\le\eps .
+\end{equation}
+Here $S<\lambda(k+1)$. For larger $\eta$ one can use the first
+expression as $\eps$. Consequently $V/(1+\eps)$ has root mean square
+norm at most one for each $x$. The denominator is independent of $x$.
+
+For a measurement with effects $E_a$, average
+$\langle V,E_a V\rangle/(1+\eps)^2$ over the auxiliary data and
+the shares conditional on $z$. The resulting $P_a$ satisfy
+\eqref{p2:eq:mass}. Applying the square root of the success effect to
+the states and using the triangle inequality gives both
+\begin{equation}\label{p2:eq:jointerror}
+ E=\delta+2\eps\quad\text{in \eqref{p2:eq:approx}},\qquad
+ \sqrt{p(z)}\le(1+\eps)\sqrt{\widehat p(z)}+\delta+\eps .
+\end{equation}
+The second inequality compares directly with the unscaled vector.
+
+\begin{proposition}[Degree on the ancestor graph]\label{p2:prop:general}
+For the all-vertex construction, use \eqref{p2:eq:joint} with
+$\rho=q$, $B=N(|H|-1)$. If $\tau_L>0$, the preceding polynomials have
+\begin{equation}\label{p2:eq:general}
+ \rowdeg P_a\le\lfloor 2k/\tau_L\rfloor,\qquad
+ k\le K=\lfloor\C/(\lambda L)\rfloor .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use the characters $\chi_c(x)=(-1)^{\langle c,x\rangle}$ on
+$\Gamma$. Conditional on the XOR of a row, a product of characters
+averages to zero unless all frequencies in that row agree. For
+two distinct frequencies one can add the same vector to both shares
+to reverse the sign while preserving the XOR. When all frequencies
+equal $c$, the character is $\chi_c(z_i)$.
+
+Consider one cross term in the probability, with demands $R,R'$ in
+its two amplitudes. For fixed auxiliary data each correction uses
+only its own share. A nonconstant row character therefore requires
+every vertex share of that row to occur on at least one side.
+If $H-\{o\}-(R_i\cup R'_i)$ contains an $L$-vertex path, its last
+vertex has a successor in $H$. Lemma~\ref{p2:lem:path} excludes that
+same successor on both sides. Hence each surviving nonconstant row
+uses at least $\tau_L$ vertices of $R\cup R'$. There are at most
+$2k$ such vertices in total. Each character of a symbol is linear
+in its indicators, which gives \eqref{p2:eq:general}.
+\end{proof}
+\subsection{Operator approximation for a chain of exits}\label{p2:sec:exitop}
+For exits we can approximate each piece separately. We need a contraction
+for every assignment of labels because a later piece can receive an
+input state that already depends on the tables.
+
+\begin{proposition}[Degree for exits]\label{p2:prop:exit}
+Under \eqref{p2:eq:exit} put
+\begin{align}
+ B&=Na,\quad u=2L\sqrt{b/M},\quad
+ h_*=\sqrt q\,Bu,\quad \eta=2^{\lambda/2}h_*\le1/2,\quad 0<\lambda<w,
+ \label{p2:eq:exitpar}\\
+ E&=2T\sqrt{b(q-1)/(M-1)}+4T e^{Bu}\eta,\qquad
+ K=\lfloor\C/(\lambda L)\rfloor .\label{p2:eq:exiterr}
+\end{align}
+There are polynomials satisfying \eqref{p2:eq:mass} and
+\eqref{p2:eq:approx} with $\rowdeg P_a\le\lfloor 2K/m\rfloor$.
+Before averaging, the approximating circuit is a contraction of
+share degree at most $K$, where share degree counts nonzero frequency
+coordinates in the character expansion of each matrix entry.
+\end{proposition}
+\begin{proof}
+Take the same residue-class cuts. In a piece with input capacity $s$,
+the terms of fixed demand $R$ can use only the exits in
+$\bigcup_i\{i\}\times\B_L(R_i)$ by Lemma~\ref{p2:lem:path}. This is a
+single set for the entire sum $F_R$, of size at most $|R|$.
+Thus taking a maximum over $x$ inside the mean square in
+\eqref{p2:eq:op} costs a factor at most $q^{|R|/2}$ after the square
+root, by summing squares over assignments on this set.
+
+Let $U$ be the piece on the modified tables,
+$k_s=\lfloor s/\lambda\rfloor$, $V=\sum_{|R|\le k_s}F_R$ and
+$e(y)=\max_x\norm{U-V}_{\op}$. Use $\rho=1$ in the demand estimate.
+Then
+\begin{equation}\label{p2:eq:operr}
+ \norm{e}_{L^2(y)}
+ \le 2^{s/2}e^{Bu}\sum_{r>k_s}h_*^r
+ \le 2e^{Bu}\eta^{k_s+1}\le 2e^{Bu}\eta .
+\end{equation}
+The operator $V/(1+e(y))$ is a contraction within $2e(y)$ of $U$
+and has share degree at most $k_s$. Its denominator is independent
+of the shares. This replacement is made after the complete suffix
+recursion.
+
+The piece inputs have total capacity at most $\C/L$, including the
+free initial input. Degrees add under multiplication. The telescoping
+error in root mean square norm is at most $4T e^{Bu}\eta$ by
+\eqref{p2:eq:operr}, also when the pieces share the same labels.
+Add Lemma~\ref{p2:lem:shadow} and average the output probabilities as
+before. Each nonconstant row character needs all $m$ shares, and
+probabilities have share degree at most $2K$.
+\end{proof}
+
+\section{Evaluation and search}\label{p2:sec:search}
+\subsection{From row degree to search cost}
+\begin{lemma}[Search from row degree]\label{p2:lem:search}
+Suppose \eqref{p2:eq:mass} holds and $\rowdeg P_i\le D-1$ on binary
+words, for $D\ge1$. The average winning mass for set search is at most
+$D^2p$, and that for planted search is at most $D^2/N$.
+\end{lemma}
+\begin{proof}
+Let $f(u)=\E_{z\sim\mathrm{Bern}(u)^N}\sum_i z_i P_i(z)$.
+After multilinearization it has degree at most $D$, lies in $[0,1]$
+on $[0,1]$ and vanishes at zero. Put $g_0(x)=1-2f((1-x)/2)$.
+At nodes $x_j=\cos(j\pi/D)$, $0\le j\le D$, the Lagrange basis
+derivatives at $1$ have signs $(-1)^j$ by the product formula.
+Their absolute values sum to $T_D'(1)=D^2$, since
+$T_D(\cos\theta)=\cos(D\theta)$ interpolates the alternating signs.
+Thus $f'(0)=g_0'(1)=\sum_iP_i(e_i)\le D^2$.
+
+For $x_1<x<1$ the nonzero-index basis functions have signs
+$(-1)^{j-1}$. Since $g_0(1)=1$ and $|g_0(x_j)|\le1$, interpolation
+gives $g_0(x)\ge T_D(x)$ there and at the endpoints. Hence
+$f(p)\le\sin^2(D\arcsin\sqrt p)\le D^2p$ until
+$p=\sin^2(\pi/(2D))$. Beyond this point $D^2p\ge1$.
+\end{proof}
+
+\begin{theorem}[Prediction and search]\label{p2:thm:eval}
+Suppose $w\ge48\log(2Ng)$. With success at least $2/3$,
+\[
+ \begin{array}{ll}
+ N=1,\ \text{prediction of the first output bit}
+       & C\ge wA(H)/24,\\
+ N\ge2,\ \text{recovery of the planted index}
+       & C\ge wA(H)\sqrt N/288 .
+ \end{array}
+\]
+For set search with $p\to0$ and success bounded away from zero,
+$C=\Omega(wA(H)/\sqrt p)$. All three bounds hold for $\C$ alone
+when $b\le 2^{w/2}$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{p2:prop:general} for $q=2$ and $\tau_L>0$.
+If $2K<\tau_L$, the two prediction masses are constant in the bit,
+so the average correct mass is at most $1/2$. Let $s$ denote search
+success and set $r=1/\sqrt N$ for planting or $r=\sqrt p$ for set
+search. By \eqref{p2:eq:jointerror} and Lemma~\ref{p2:lem:search},
+\begin{align}
+ \sqrt{p_{\rm bit}}&\le (1+\eps)/\sqrt2+\eps+\delta
+                  &&(2K<\tau_L),\label{p2:eq:fbit}\\
+ \sqrt{s}&\le (1+\eps)(1+\lfloor2K/\tau_L\rfloor)r+\eps+\delta .
+ \label{p2:eq:fplant}
+\end{align}
+For planting this holds for each disclosed $t$ and hence also on
+average. In either search experiment,
+\begin{equation}\label{p2:eq:general-search}
+ \C\ge\frac{\lambda L\tau_L}{2}
+ \pos{\frac{\sqrt{s}-\eps-\delta}{(1+\eps)r}-1}.
+\end{equation}
+
+Put $X=Ng$. The bounds are immediate if $A(H)=0$, so take $g\ge2$.
+First consider $\C<wX^2$ and $b\le2^{w/2}$. For $C<wX^2$ the port
+restriction follows from $wX^2\le2^{w/2}$. A one-dimensional cut
+leaves a fixed accessible state. The oracle is read-only, so we may
+delete everything up to the last such cut. The remaining circuit
+has the same success and no greater cost. Each remaining internal
+cut costs at least one bit and $T\le1+\C\le2wX^2$.
+
+Take $\lambda=w/12$ in \eqref{p2:eq:joint}. Using $Q\le Tb$, $B\le X$
+and $L\le g$ gives
+\[
+ \eta\le4\sqrt w\,X^{5/2}2^{-w/6}
+ \le\frac{4\sqrt{48}\,X^3}{(2X)^8}<1/256,\qquad
+ \delta\le6wX^2 2^{-w/4}
+ \le\frac{288X^3}{(2X)^{12}}<1/1000 .
+\]
+Both expressions decrease in $w$ in this range, and $\log(2X)\le X$.
+Thus $\eps\le2e^\eta\eta<1/100$. Equation~\eqref{p2:eq:fbit} forces
+$2K\ge\tau_L$. For planting use
+\[
+ \frac{\sqrt{2/3}-0.011}{1.01}-\frac1{\sqrt2}>\frac1{12}.
+\]
+Maximizing over $L$ gives the two numerical bounds. They also hold
+for costs at least $wX^2$ since $A(H)\le g^2$.
+
+For set search let $s\ge s_*>0$. A match must exist on a successful
+run, so $s_*\le1-(1-p)^N\le Np$. Thus $N\to\infty$ and
+$1/\sqrt p\le\sqrt{N/s_*}$. Costs at least $wX^2$ already suffice
+for the lower bound. In the smaller cost range the displayed bounds
+on $\eta,\delta$ tend to zero uniformly in $L$. Hence the bracket
+in \eqref{p2:eq:general-search} is at least $\sqrt{s_*}/(2\sqrt p)$
+eventually. Take $L$ maximizing $L\tau_L$.
+\end{proof}
+
+\subsection{Depth and exit conditions}
+\begin{corollary}[Depth and path retention]\label{p2:cor:depth}
+Under the hypotheses of Theorem~\ref{p2:thm:eval}, suppose $H$ has
+depth at least $d_0\ge1$ after deletion of any set of at most $e$
+vertices. The prediction and planted search bounds are at least
+$wed_0/48$ and $wed_0\sqrt N/576$, respectively.
+Suppose instead that $G$ has $g\ge2$ vertices in topological order,
+all consecutive edges and output $g$. If every deletion of $r\le e$
+vertices leaves a path on at least $g-cr$ vertices, with
+$1\le e\le g$ and $c\ge1$, the prediction and planted search bounds are at least
+$weg/(192c)$ and $weg\sqrt N/(2304c)$.
+\end{corollary}
+\begin{proof}
+For $d_0\ge2$ removing $o$ loses at most the last vertex of a surviving
+path. Thus $\tau_{d_0-1}\ge e+1$ and
+$A(H)\ge(d_0-1)(e+1)\ge ed_0/2$. For $d_0=1$,
+$\tau_1=|H|-1\ge e$. In the second case $H=G$.
+Use $r_0=\min(e,\lfloor g/(4c)\rfloor)$ and $d_0=\lceil3g/4\rceil$.
+Then $d_0-1\ge g/2$ and $\tau_{d_0-1}\ge r_0+1\ge e/(4c)$.
+\end{proof}
+
+The ancestor restriction matters. A chain on $2h+1$ vertices together
+with an isolated output has depth at least $h$ after one deletion.
+The output takes one source query. For a graph on $g=a^2$ vertices,
+$a\ge4$, put in all forward edges of spans $1$ and $a$ and take output
+$g$. In the row-major $a$ by $a$ square a column survives intact
+after $r\le\lfloor a/4\rfloor$ deletions. Go down the column, using
+$a$ unit steps between consecutive intact rows and a single long
+edge otherwise. At most $2r$ adjacent row pairs are affected, so the
+path has at least $1+a(a-1-2r)\ge a^2/4$ vertices. The resulting
+bounds are $\Omega(wg^{3/2})$ and $\Omega(wg^{3/2}\sqrt N)$ at
+indegree two. Appendix~\ref{p2:app:span} explains why the stronger
+path retention hypothesis behaves differently at fixed indegree.
+
+\begin{corollary}[Finite bounds for exits]\label{p2:cor:finite}
+In \eqref{p2:eq:exitpar}--\eqref{p2:eq:exiterr} take $q=2$ and let
+$D=1+\lfloor2K/m\rfloor$. For set and planted search, respectively,
+write $r=\sqrt p$ and $r=1/\sqrt N$. Then success $s$ satisfies
+\begin{equation}\label{p2:eq:set}
+ \sqrt s\le Dr+E,\qquad
+ \C\ge\frac{\lambda Lm}{2}\pos{\frac{\sqrt s-E}{r}-1}.
+\end{equation}
+For the asymptotic bounds take $\lambda=w/2$ and $\liminf s>0$.
+If $p\to0$ and $\eta\le1/2$ in \eqref{p2:eq:exitpar}, set search
+requires $\C=\Omega(wLm/\sqrt p)$. For $N\to\infty$ and
+$TNaL\sqrt b\,2^{-w/4}=o(1)$, planted search requires
+$\C=\Omega(wLm\sqrt N)$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{p2:lem:search} to Proposition~\ref{p2:prop:exit} and use
+$D\le1+2\C/(\lambda Lm)$. The vanishing condition in the planted
+case gives $E=o(1)$ and hence the claim by \eqref{p2:eq:set}. For
+fixed $N$ guessing already gives planted success $1/N$. The same
+error estimate proves the set bound under the vanishing condition.
+Appendix~\ref{p2:app:set} proves it under $\eta\le1/2$ by controlling
+the total degree contributed by the first omitted terms across pieces.
+\end{proof}
+
+\subsection{The largest gap for classical evaluation}
+For a graph $H$ with the unique sink as output, let $C_{\rm cl}(H,w)$ be the
+minimum total cost of classical randomized evaluation at success
+at least $2/3$, with one row. The same comparison applies if the
+algorithm need only predict the first bit.
+
+\begin{proposition}[Unrestricted indegree]\label{p2:prop:gap}
+For $g\ge2$ and $w\ge48\log(2g)$,
+\[
+ \max_{\substack{|H|=g\\ H\ \mathrm{has\ one\ sink}}}
+ \frac{C_{\rm cl}(H,w)}{wA(H)}=\Theta(g).
+\]
+The maximum has the same order for first-bit prediction.
+\end{proposition}
+\begin{proof}
+Every vertex reaches the sink, so $A(H)\ge\tau_1=g-1$.
+In topological order, compute each label once and retain it.
+Each of the $g$ rounds uses $O(wg)$ bits including the port.
+
+For $g\ge3$ put $h=\lfloor(g-1)/2\rfloor$ and $a=g-1-h$.
+Take $a$ sources and $h$ middle vertices, each with all sources as
+parents. The sink reads all middle labels. Among its strict ancestors
+$\tau_1=a+h$ and $\tau_2=h$, since every cover must meet a matching
+of size $h$ and deleting the middle layer meets every edge.
+Longer paths are absent, so $A(H)=g-1$.
+
+Each query to the middle layer or sink uses at least $wh$ bits for
+parent slots. If $C<wh^2$, every classical execution makes fewer
+than $h$ such queries. Fix the random coins and a complete transcript
+of addresses and replies of positive probability. Conditional on this
+transcript the unqueried table entries retain their independent uniform
+law. Replay with the fixed coins follows exactly the transcript
+whenever the entries it reads agree with the replies.
+
+Reveal all source labels and take the first middle vertex whose table
+was never queried. The transcript determines this vertex. Its true
+label is uniform because its input is now fixed and its table is still
+independent. The sink addresses in the transcript propose fewer than
+$h$ values in the corresponding slot. Thus the probability that the
+true sink address was queried is at most $h/M$. Reveal all middle
+labels. On a miss the unqueried sink entry is uniform. Averaging over
+hits and misses bounds the probability of a correct first bit by
+\[
+ \frac12+\frac{h}{2M}<\frac23 .
+\]
+Consequently $C\ge wh^2$ for either task. At $g=2$ Theorem~\ref{p2:thm:eval}
+gives the required constant lower bound on the ratio.
+\end{proof}
+The factor $h$ per query in this example comes from the parent slots
+charged to $C$. The inter-round sum $\C$ omits these slots.
+
+\section{An explicit family and its evaluation cost}\label{p2:sec:explicit}
+\begin{theorem}[Matching evaluation and search costs]\label{p2:thm:explicit}
+There are explicit graphs of maximum indegree two, indexed by
+sufficiently large powers of two $n$, with $g=\Theta(n\log n)$,
+satisfying \eqref{p2:eq:exit} with $Lm=\Theta(gn)=\Theta(g^2/\log g)$.
+For $w\ge48\log(2Ng)$, evaluation at success $2/3$ costs
+$\Theta(\Lambda)$, classically and quantumly, and quantum planted
+search at constant success costs $\Theta(\Lambda\sqrt N)$ as $N\to\infty$.
+For $p\to0$ and $Np\to\infty$, quantum set search at constant success
+costs $\Theta(\Lambda/\sqrt p)$. The construction before reducing
+indegree has maximum indegree $O(\log n)$ and satisfies the same
+statements with $Lm=\Theta(g^2)$.
+\end{theorem}
+\begin{proof}
+Use the graph of Blocki et al.~\cite[Theorems~4.1 and 4.2,
+Corollary~4.5]{BCLS}, with $\delta=1/16$ and $\gamma=1/3>2\delta$.
+Its maximum indegree is $O(\log n)$. Since
+$(1+\gamma)/(1-\gamma)=2$, deleting $r\le n/8$ vertices leaves a
+path containing at least $n-2r$ vertices. Set $m=n/8$, $L_0=n/4$.
+Pair the last quarter of the topological order consecutively, giving
+exit $j$ the parents $3n/4+2j-1$ and $3n/4+2j$ in the core.
+If $r<m$, each surviving path vertex in this quarter has position at
+least $3n/4+1-2r>L_0$ on the long path. A bad exit costs two omitted
+vertices out of at most $2r$. For $r\ge m$ the exit condition is
+automatic. The unreduced graph has $g=n+m$ and $L=L_0$.
+
+Take $\Delta=\Theta(\log n)$ at least two and at least the maximum
+base indegree. Replace every base vertex by a chain of $2\Delta$
+vertices, with the incoming edges from parent tails entering distinct
+positions among the first $\Delta$. For each exit add a private
+collector chain of length $\Delta$ in the core. Connect the two
+parent tails to different positions of this chain. The exit reads the
+collector tail and the preceding exit (the fixed start at $j=1$). The new parameters are
+\begin{equation}\label{p2:eq:size}
+ g=2\Delta n+\Delta m+m,\qquad L=\Delta n/4,\qquad
+ Lm=\Delta n^2/32 .
+\end{equation}
+If deletions damage $r_0$ base chains and $r_1$ collectors, remove
+the corresponding $r_0$ base vertices. For $r_0<m$, a surviving
+path reaches a parent in all but at most $r_0$ pairs. For $r_0\ge m$
+the exit condition already holds. Each intact base chain contributes
+at least $\Delta$ vertices to its lift. Losing at most $r_1$ more exits
+leaves at most $r_0+r_1$ bad exits, bounded by the number deleted.
+
+For a clean row query, retain the tail of every base chain in
+topological order. Store the intermediate labels of one chain,
+copy its tail, then reverse its queries with all parent tails still
+present. Do the same for the collectors and retain all exit labels.
+XOR the desired output into the target and reverse the computation.
+The unreduced graph retains all vertex labels. Either schedule
+uses $O(g)$ serial query rounds and $O(wn+\log N)$ bits or qubits
+including ports. Addresses can be routed coherently. For
+$w\ge\log(2Ng)$ this costs $O(wng)=O(\Lambda)$.
+
+For planting, the chance of another match is at most
+$(N-1)/M\le1/(2g)$ under this last width condition. It tends to zero
+when $N/M\to0$, in particular under the theorem's width condition
+as $N\to\infty$. On a unique match, $O(\sqrt N)$ Grover iterations
+suffice~\cite{Grover,BBHT}. In set search the observed marked fraction
+divided by $p$ converges in probability to one by the binomial variance
+bound. Using $\lfloor\pi/(4\arcsin\sqrt p)\rfloor$ iterations gives
+success tending to one by the rotation calculation in
+Section~\ref{p2:sec:collision}. Each iteration computes, marks and
+uncomputes in $O(g)$ serial query rounds.
+
+For evaluation and set search apply Theorem~\ref{p2:thm:eval} with
+$\tau_L\ge m$. For planted search at any fixed positive success,
+\eqref{p2:eq:general-search} gives $\Omega(wLm\sqrt N)$ as $N\to\infty$.
+For $C<w(Ng)^2$ the uniform error bounds in that proof
+vanish and the bracket is $\Omega(\sqrt N)$. Larger costs already
+give the claim.
+\end{proof}
+\section{Composition with a promise function}\label{p2:sec:compose}
+Write $\adeg(F)$ for the least row degree of a real polynomial
+approximating $F$ within $1/3$ on its promise. Write $d_{\rm b}(F)$
+for the least such degree when the polynomial must also lie in
+$[0,1]$ off the promise. The width condition for this theorem and the disclosure results is
+\begin{equation}\label{p2:eq:width}
+ D_{\rm par}=2Ngq,\qquad w\ge64\log D_{\rm par},\qquad
+ g\ge2,\quad N\ge1,\quad q\ge2 .
+\end{equation}
+
+\begin{theorem}[Approximate degree]\label{p2:thm:compose}
+Under \eqref{p2:eq:width}, every circuit computing $F$ with error at most
+$1/3$ for each promised word under the conditional table law satisfies
+\[
+ C\ge\frac{wA(H)}8\adeg(F),\qquad
+ C\ge\frac{wA(H)}{24}d_{\rm b}(F).
+\]
+For graphs satisfying \eqref{p2:eq:exit} it also satisfies
+\[
+ C\ge\frac{\Lambda}{4}\adeg(F),\qquad
+ C\ge\frac{\Lambda}{12}d_{\rm b}(F).
+\]
+\end{theorem}
+\begin{proof}
+Every promise function extends to a Boolean function of row degree at
+most $N$ by interpolation with word indicators. Thus assume
+$C\le wg^2N$ since $A(H),Lm\le g^2$ whenever defined. Put $D=D_{\rm par}\ge8$, so $T,b,Q\le wD^2$.
+For exits take $\lambda=w/2$. From $NaL\le D^2$,
+\[
+ Bu\le 2\sqrt w D^3 2^{-w/2},\qquad
+ \eta\le 2\sqrt w D^{7/2}2^{-w/4}.
+\]
+For general graphs take $\lambda=w/4$ in \eqref{p2:eq:joint}. There
+$B\le D$ and $q,L\le D$, so $\eta\le2\sqrt w D^3 2^{-w/4}$.
+In either case $\eta<1/2$ and $e^{Bu}\le2$. Using $1/(M-1)\le2/M$
+in \eqref{p2:eq:exiterr} or \eqref{p2:eq:jointerror} gives
+\begin{equation}\label{p2:eq:small}
+ E\sqrt q\le20w^{3/2}D^6 2^{-w/4}
+ \le10240D^{-17/2}<1/30 .
+\end{equation}
+The middle inequality evaluates the decreasing function of $w$ at
+$64\log D$ and uses $\log D\le D$.
+
+Let $u(z)$ be the polynomial mass of acceptance. It lies in $[0,1]$
+on every word. By \eqref{p2:eq:approx}, its distance from the true
+acceptance probability is at most $2E$. Since
+$10240\cdot8^{-17/2}<1/48$, the promise error is less than
+$1/3+2/48=3/8<2/5$.
+
+The affine map $u\mapsto(5u-1)/3$ sends $[0,2/5]$ into
+$[-1/3,1/3]$ and $[3/5,1]$ into $[2/3,4/3]$. It gives an
+approximant on the promise with no increase in degree. For the range
+condition use $B_3(u)=3u^2-2u^3$. This map increases from zero to
+one on $[0,1]$, satisfies $B_3(1-u)=1-B_3(u)$ and has
+$B_3(3/8)=81/256<1/3$. Hence
+\[
+ \max\{\adeg(F),d_{\rm b}(F)/3\}\le\rowdeg u .
+\]
+For each $\tau_L>0$, Proposition~\ref{p2:prop:general} bounds the degree
+of the corresponding $u$ by $8\C/(wL\tau_L)$. Choose $L$ maximizing
+$L\tau_L$ when $A(H)>0$. The general bounds follow from nonnegativity at $A(H)=0$.
+For exits Proposition~\ref{p2:prop:exit} bounds the degree by
+$4\C/\Lambda$. Since $C\ge\C$, these estimates give all four claims.
+\end{proof}
+
+\section{Finding a single random collision}\label{p2:sec:collision}
+\begin{theorem}[Collision finding]\label{p2:thm:collision}
+Let $q=N=2^d\to\infty$ and $w\ge64\log(2N^2g)$. Finding a pair of
+distinct indices with equal output prefixes with success bounded away
+from zero requires $C=\Omega(wA(H)N^{1/3})$. On the indegree-two
+family of Theorem~\ref{p2:thm:explicit}, if $N^{1/3}\log(2N)=O(wn)$,
+the optimal cost is
+\[
+ \Theta\left(\frac{wg^2}{\log g}N^{1/3}\right).
+\]
+The algorithm has success tending to one. The general lower bound
+holds without the storage condition.
+\end{theorem}
+
+\subsection{A polynomial for the reported pair}
+Identify $\Gamma$ with $[N]$. Using the output masses of either
+proposition, define
+\begin{equation}\label{p2:eq:win}
+ W(z)=\sum_{i\ne j}P_{ij}(z)\one_{z_i=z_j},\qquad
+ D_* = 2+\lfloor 2K/m\rfloor
+\end{equation}
+for exits. For general graphs replace $K,m$ by $k,\tau_L$ with
+$\tau_L>0$. The test uses at most two additional rows, since it equals
+$\sum_c\one_{z_i=c}\one_{z_j=c}$. Thus $\rowdeg W\le D_*$.
+We have $0\le W\le1$ everywhere and $W=0$ on permutations.
+
+Following~\cite[Section~3.1]{Zcollision}, place the $N$ positions independently
+in $r$ uniform buckets. Label the occupied buckets by a uniform
+injection into $[N]$. This is defined also for $r>N$. A prescription
+on $k'$ positions with $l$ distinct labels has probability
+\begin{equation}\label{p2:eq:bucket}
+ \frac{(r)_l}{r^{k'}(N)_l}
+ =\frac{x^{k'-l}\prod_{a=0}^{l-1}(1-ax)}{(N)_l},\qquad x=1/r,
+\end{equation}
+where $(r)_l$ denotes the falling factorial. The prescribed equality
+pattern admits $(r)_l$ ordered choices of distinct buckets. Conditional
+on the buckets, the specified labels have probability $1/(N)_l$.
+A constant monomial averages to itself. Thus the mean of $W$ is a
+polynomial $p(x)$ of degree at most $D_*$, bounded between zero and
+one at all positive integer reciprocals. As $r\to\infty$ all buckets
+are distinct with probability tending to one, giving $p(0)=0$.
+At $r=N$ we can label the buckets by a random permutation in advance,
+so $p(1/N)$ is the desired average under independent symbols.
+
+\begin{lemma}[Reciprocal interpolation]\label{p2:lem:reciprocal}
+If $\deg p\le D$, $D\ge1$, $p(0)=0$ and $0\le p(1/r)\le1$ for every
+positive integer $r$, then $p(1/N)\le\min(1,30D^3/N)$.
+\end{lemma}
+\begin{proof}
+Let $a_j=8D^3/j^2$, $r_j=\lceil a_j\rceil$ for $1\le j\le D$.
+The magnitude of the derivative of $8D^3/t^2$ on $[1,D]$ is at
+least 16, so the nodes are distinct. Interpolate at $0,1/r_j$.
+For $0\le x\le1/r_1$, the absolute contribution of node $j$ is at most
+\[
+ xr_j\prod_{l\ne j}\frac{r_j}{|r_j-r_l|}.
+\]
+Before rounding the product is
+\[
+ \prod_{l\ne j}\frac{l^2}{|l^2-j^2|}
+ =\frac{2(D!)^2}{(D-j)!(D+j)!}
+ =2\prod_{i=1}^j\left(1-\frac{2i-1}{D+i}\right)
+ \le 2e^{-j^2/(2D)} .
+\]
+The first equality follows by factoring $|l-j|(l+j)$.
+Rounding adds at most one to a numerator and subtracts at most one
+from a denominator. By $-\ln(1-u)\le2u$ for $0\le u\le1/2$, the
+logarithmic increase is at most
+\[
+ \frac{D}{a_j}+2\sum_{l\ne j}\frac1{|a_j-a_l|}
+ =\frac{j^2}{8D^2}+\frac{j^2}{4D^3}
+      \sum_{l\ne j}\frac{l^2}{|l^2-j^2|}
+ \le\frac{3j^2}{8D},
+\]
+using $l^2/|l^2-j^2|\le l\le D$. Each rounded product is therefore
+at most two. Since $\sum_{j\ge1}j^{-2}\le1+1/4+\int_2^\infty t^{-2}dt
+=7/4$, we obtain $|p(x)|\le 2x(14D^3+D)\le30xD^3$.
+If $1/N>1/r_1$ then $N<8D^3$ and the bound follows from $p(1/N)\le1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{p2:thm:collision}, lower bound]
+If $A(H)=0$ the general bound is immediate. For success $s$ the
+preceding lemma and \eqref{p2:eq:approx} give
+\begin{equation}\label{p2:eq:collfinite}
+ \sqrt s\le E+\sqrt{\min(1,30D_*^3/N)},\qquad
+ \C\ge\frac{\lambda Lm}{2}
+ \pos{\left(\frac{N(\sqrt s-E)_+^2}{30}\right)^{1/3}-2}
+\end{equation}
+for exits. In the general version use $\tau_L$ for $m$ and
+\eqref{p2:eq:jointerror} for $E$. As in Theorem~\ref{p2:thm:compose},
+either $C>wg^2N$ or \eqref{p2:eq:small} gives $E=o(1)$ with
+$\lambda=w/2$ for exits and $w/4$ for general graphs. Maximize over
+$L$ and use \eqref{p2:eq:size} for the explicit family.
+\end{proof}
+
+\subsection{Sampling and searching the remaining rows}
+\begin{proof}[Proof of Theorem~\ref{p2:thm:collision}, upper bound]
+Compute and store the first $k=\lceil N^{1/3}\rceil$ prefixes.
+Return a pair if the sample contains one. Otherwise, if $s=N-k=0$,
+return failure. For $s>0$, each remaining row independently matches
+the sample with probability $p=k/N$. Let $H'$ be the number of matches,
+$\theta=\arcsin\sqrt p$ and $j=\lfloor\pi/(4\theta)\rfloor$.
+Use $j$ Grover iterations on the uniform state of the remaining rows.
+
+Conditional on $H'$, write $\alpha=\arcsin\sqrt{H'/s}$. In the good
+and bad uniform directions the initial coordinates are
+$(\sin\alpha,\cos\alpha)$. Negating the good component and reflecting
+about the initial state gives the matrix
+\[
+ \begin{pmatrix}\cos(2\alpha)&\sin(2\alpha)\\
+ -\sin(2\alpha)&\cos(2\alpha)\end{pmatrix}.
+\]
+Recompute the measured row's prefix to recover and check the partner.
+Define $G_s(h)=\sin^2((2j+1)\arcsin\sqrt{h/s})$ for $s>0$,
+with $G_0(0)=0$ for the failure branch. The exact success probability is
+\begin{equation}\label{p2:eq:exact}
+ 1-\frac{(N)_k}{N^k}+\frac{(N)_k}{N^k}
+ \E_{H'\sim{\rm Bin}(s,k/N)}G_s(H').
+\end{equation}
+At $N=2$ the sample is the whole word and two of the four words
+succeed. For $s>0$ the endpoints give $G_s(0)=0$ and $G_s(s)=1$.
+Since $sp\sim k\to\infty$ and $\operatorname{Var}(H')\le sp$,
+$H'/(sp)\to1$ in probability. As $p\to0$, $\alpha/\theta\to1$
+in probability and $|(2j+1)\theta-\pi/2|\le\theta$. The bounded
+conditional success converges to one in mean.
+
+The sample occupies $O(k\log(2N))$ bits throughout the search.
+Reversible comparison can scan its slots locally. Using the clean
+evaluation schedule and charging the longest branch gives total cost
+\[
+ O\bigl(g(k+\sqrt{N/k}+1)(wn+\log N+k\log(2N))\bigr)
+ =O(\Lambda N^{1/3}).
+\]
+\end{proof}
+\section{Search after an independent disclosure}\label{p2:sec:reveal}
+Let the prefixes be independent uniform symbols. A circuit may query the
+oracle before disclosure. Then a relation $R\subseteq[N]\times\Gamma$ is drawn
+independently of the tables and the precomputation and made public.
+The circuit must now return an $i$ with $(i,z_i)\in R$. It may use
+the oracle and the entire state from precomputation. The two cost bounds are
+$C_0,C_1$, with internal cut sums $\C_0,\C_1$. The state transfer may
+be free or charged once offline. We allow arbitrary transfer dimension.
+Write $P_0=C_0/\Lambda$, $T_0=C_1/\Lambda$, and let $\memoryOPT(C_0,C_1)$
+be the supremum of the average success over such algorithms for the
+given law of $R$.
+
+For a nonnegative array $f=(f_i(y))$ with $y\in\Gamma$, take
+$\norm{f_i}_2^2=q^{-1}\sum_y f_i(y)^2$. Define
+\begin{align}
+ \F_P&=\left\{0\le f\le1:\ \sum_i\norm{f_i}_2\le P,\
+                    \sum_i\norm{f_i}_\infty\le P^2\right\},\label{p2:eq:budget}\\
+ h_R(f)&=\min\left(1,\sum_i\E_y f_i(y)\one_R(i,y)\right),&
+ \Phi(P)&=\max_{f\in\F_P}\E_R h_R(f).\label{p2:eq:offline}
+\end{align}
+Here $y$ is uniform. Sort the densities $p_i=\E_y\one_R(i,y)$ in
+decreasing order as $p_{(j)}$. Put
+\begin{equation}\label{p2:eq:online}
+ U_R(T)=\min\left(1,\sum_{j=1}^{\min(N,\lceil(1+T)^2\rceil)}p_{(j)}\right),
+ \qquad \Psi(T)=\E_R U_R(T).
+\end{equation}
+At $T=0$, $U_R(0)$ is the success probability of the best single guess.
+
+\begin{theorem}[One array for all continuations]\label{p2:thm:reveal}
+Assume \eqref{p2:eq:exit}, \eqref{p2:eq:width} and $L\ge2$. For every
+precomputation there exists $f\in\F_{P_0}$ such that for
+\emph{every} fixed $R$ and every continuation within budget $C_1$,
+\begin{equation}\label{p2:eq:all}
+ \Pr[\mathrm{success}\mid R]\le c\bigl(h_R(f)+U_R(T_0)\bigr)
+\end{equation}
+with an absolute constant $c$. In particular
+$\memoryOPT(C_0,C_1)=O(\min\{1,\Phi(P_0)+\Psi(T_0)\})$.
+\end{theorem}
+
+The proof in Appendix~\ref{p2:app:transfer} treats the first
+$\lfloor L/2\rfloor$ rounds after disclosure separately. A large state
+can contain partial information about many labels. To bound the exits that a circuit can use in
+those rounds, we track the nonconstant Fourier
+coordinates of the core labels at disclosure. In each component of
+this decomposition, the cost before disclosure limits how many exits
+can be reached immediately. Two different weights on the frequencies
+of the shares convert that limit into the two constraints in
+\eqref{p2:eq:budget}. Later pieces of the circuit pay for their own
+input capacities.
+
+\section{Algorithms for revealed relations}\label{p2:sec:alg}
+\begin{theorem}[Matching range and general guarantee]\label{p2:thm:match}
+Use the family of maximum indegree two under \eqref{p2:eq:width}. Put
+\[
+ \rec=\left\lfloor\frac{wn}{\log(2Nq)}\right\rfloor,\qquad
+ H_*=1+\left\lceil\log_{\rec}\max(1,\min(P_0,N))\right\rceil .
+\]
+With parallel ports,
+\begin{equation}\label{p2:eq:allrange}
+ \memoryOPT(C_0,C_1)=\Omega\left(\min\{1,\Phi(P_0)/H_*+\Psi(T_0)\}\right).
+\end{equation}
+If $\min(N,P_0)\le\rec^a$ for any fixed $a>0$, then
+\[
+ \memoryOPT(C_0,C_1)=\Theta\left(\min\{1,\Phi(P_0)+\Psi(T_0)\}\right)
+\]
+with constants allowed to depend on $a$. Serial queries suffice
+when $\min(N,P_0)\log(2Nq)=O(wn)$. These statements include zero
+queries after disclosure and either convention for charging the transfer.
+\end{theorem}
+
+After disclosure the algorithm can search among the densest rows.
+Before disclosure it can use the weights $f_i(y)$ to sample a list of
+true records $(i,z_i)$ for later comparison with $R$. Different records
+may require different sampling rates. Appendix~\ref{p2:app:lists} groups
+them by weight relative to a proposal distribution. For groups of
+large expected mass a quantum walk grows several lists together.
+For each fixed word $z$, conditional on the list lengths, the records
+are independent samples from the corresponding group distributions
+for $z$. We partition the rates so
+that each parallel copy uses $O(wn)$ bits of list storage, charged
+during every graph query.
+
+\localappendices
+\section{Proof of the bound for every continuation}\label{p2:app:transfer}
+The first piece after disclosure needs a separate argument. Charging its input by
+\eqref{p2:eq:op} would introduce the full transfer capacity. We instead
+record which core labels can influence this piece, and charge those
+exits to the array fixed before disclosure. If $C_0\ge\Lambda N$ take $f_i=1$ everywhere.
+For $C_1\ge\Lambda N$ every array works since $U_R(T_0)$ alone suffices. In either
+case the right side covers the probability of existence of a match.
+Henceforth both budgets are less than $\Lambda N$.
+
+\subsection{Core labels at disclosure}\label{p2:sec:active}
+Set $J=\lfloor L/2\rfloor$, so $J\ge L/3$ and $2J\le L$.
+We use the exit construction. Fix the background and exit maps,
+denoted collectively by $\alpha$. Represent the $B=Na$ core labels
+$\mathbf Y$ by inaccessible registers, each initialized to
+$\ket u=M^{-1/2}\sum_{v\in Y}\ket v$. The oracle is controlled by
+their computational bases. Vector norms now include the mean square
+over these labels. Initially fix the shares $x$.
+
+Apply the joint expansion of Section~\ref{p2:sec:poly} to the offline
+computation only, cutting modulo $J$ at internal cuts of total
+capacity $S_0\le\C_0/J$. For $Q_0$ ports before disclosure put
+\[
+ k_0=\lfloor4S_0/w\rfloor,\qquad
+ u_0=2\sqrt{JQ_0/M},\qquad
+ \eta_0=2^{w/4}Bu_0,\qquad \eps_0=2e^{Bu_0}\eta_0.
+\]
+Use \eqref{p2:eq:jointtail} with single core labels, keeping demands
+$|D|\le k_0$ at the common input. Contract the cut systems and divide
+by $1+\eps_0$. The resulting state $\psi(x)$ has norm at most one
+and error at most $2\eps_0$ for each $x$ when $\eta_0\le1/2$.
+Lemma~\ref{p2:lem:path} and
+\eqref{p2:eq:exit} restrict the exit shares in each term to
+$\bigcup_i\{i\}\times\B_L(D_i)$. Thus
+\begin{equation}\label{p2:eq:k0}
+ \deg_x\psi\le k_0,\qquad k_0/m\le12P_0 .
+\end{equation}
+
+Decompose each core register orthogonally as
+$\mathbb C\ket u\oplus\ket u^\perp$. Call a vertex active in the
+second summand, and index the joint summands by the active set $S$.
+For each row start at $C_i^{(0)}=S_i$ and close synchronously under
+the parent rule,
+\[
+ C_i^{(r+1)}=C_i^{(r)}\cup\{v:\pa(v)\subseteq C_i^{(r)}\},\qquad
+ \A_i(S_i)=\{j:A_j\subseteq C_i^{(J-1)}\},
+\]
+where $v$ ranges over core vertices. We ignore the preceding exit
+slot in defining $\A_i$.
+
+\begin{lemma}[Accessible exits]\label{p2:lem:active}
+Every $S$ in the support of $\psi$ satisfies
+$\sum_i|\A_i(S_i)|\le k_0$.
+\end{lemma}
+\begin{proof}
+Choose one retained term with nonzero projection onto $S$, and call
+its entry demand $D$. The term depends only on core labels generated
+or tested by its corrections. A tested label never generated earlier
+belongs to $D$. Consequently $S$ is contained in the union of $D$
+and the generated vertices. Cut contractions act away from the core
+registers.
+
+If $j\notin\B_L(D_i)$, choose a path $v_1,\ldots,v_L$ disjoint
+from $D_i$ ending in $A_j$. None of $v_{J+1},\ldots,v_L$ can be
+generated in $J$ parallel rounds, by the strict order argument of
+Lemma~\ref{p2:lem:path}. They are all absent from $S_i$. Vertex $v_{J+r}$
+can enter the closure no earlier than step $r$. Since $L-J\ge J$,
+$v_L$ is absent at step $J-1$. Thus $\A_i(S_i)\subseteq\B_L(D_i)$.
+The same term witnesses this for every row, and \eqref{p2:eq:exit}
+bounds the sum by $|D|$.
+\end{proof}
+
+\subsection{The first piece after disclosure}
+If there are at most $J$ rounds after disclosure, put them all in the first
+piece. Otherwise choose internal cuts modulo $J$ of minimum total
+capacity. Apply Proposition~\ref{p2:prop:exit}'s piece replacement with
+$\lambda=w/2$ to every piece \emph{after} the first. Their product
+$V_1$ is a contraction pointwise in $(x,\mathbf Y)$, with share degree
+\begin{equation}\label{p2:eq:k1}
+ k_1/m\le 2\C_1/(wJm)\le6T_0 .
+\end{equation}
+The first piece includes any local
+decoding, even with zero queries.
+
+For one full tuple of parallel addresses let $T_v$ collect all proposals
+for core parent $v$ across the ports. Its size is at most $b<M$.
+Let $U_v$ rotate $\ket u$ to the uniform vector on $Y\setminus T_v$
+in their real plane and fix its orthogonal complement. Use the identity
+for an empty set. The inner product is $\sqrt{1-|T_v|/M}$, so
+$\norm{U_v-I}\le\sqrt{2|T_v|/M}$. With $U=\bigotimes_v U_v$ replace
+the entire parallel query $O$ by $U^\dagger O U$, in direct sum over
+the address tuples. This changes its norm distance by at most
+$2\sqrt2 B\sqrt{b/M}$. Denote the resulting first piece by $W_R$.
+
+On the input summand $S$, the dependence of $W_R$ on row $i$ is
+confined to shares in $\A_i(S_i)$. To see this, expand the whole
+round before conjugating its terms. A product testing $v$ is diagonal
+on its core register and has right support in the coordinate space
+of $T_v$, even if another port generates $v$ simultaneously. The common
+conjugation makes that product annihilate $\ket u_v$ at input.
+For a vertex neither generated nor tested, the two rotations cancel.
+Insert the active-set decomposition between rounds. A newly active
+vertex must have been generated with all parents active before the
+round. Local channels leave the core registers alone. After $r$ rounds
+the active set is therefore contained in the closure at step $r$,
+which proves the assertion for every exit test up to round $J$.
+
+For the error estimate, first replace the later pieces with an
+unchanged prefix and a contractive suffix. The core registers still
+encode a uniform average in the unchanged prefix, as required by
+\eqref{p2:eq:operr}. Next replace the first piece and finally the
+state at disclosure. Both later maps are now contractions on the entire
+space. Including restoration, the norm error is at most
+\begin{equation}\label{p2:eq:ec}
+ E_C=E+2\eps_0+2\sqrt2 JB\sqrt{b/M},
+\end{equation}
+where \eqref{p2:eq:exiterr} uses $L$ and the total rounds and maximum
+ports of the two phases. $Q_0\le wg^2N$ and
+$T,b\le2wg^2N$. For $D=D_{\rm par}$ we have
+$Bu_0\le2\sqrt w D^{5/2}2^{-w/2}$. The estimates of
+\eqref{p2:eq:small} with the extra factor of two in the budgets give
+$b<M$, $\eta,\eta_0\le1/2$ and
+$E_C\sqrt q=O(w^{3/2}D^6 2^{-w/4})=O(1)$.
+
+\subsection{Two bounds for low-degree states}\label{p2:sec:comm}
+Now let $x$ be uniform and use normalized vector-valued $L^2(x)$.
+The core registers and environments are part of the vector space.
+In row $i$ partition frequencies $\nu\in\Gamma^m$ into orbits under
+addition of a constant vector $(c,\ldots,c)$. In each orbit $\sigma$
+choose the representative $r_\sigma$ with strict majority zero if
+possible, and any representative otherwise. The orbit subspace
+consists of functions
+\[
+ \chi_{r_\sigma}(x_i)\varphi(z_i),\qquad
+ \chi_r(x_i)=\prod_j\chi_{r_j}(x_{ij}).
+\]
+This identification with $L^2(\Gamma)$ is isometric. Multiplication
+by $h(z_i)$ acts by the same matrix $D_h$ in every orbit. Let $P_i$
+project onto constants in this logical coordinate, $Q_i=I-P_i$.
+Define the orbit invariant
+$a(\nu)=1-\max_c|\{j:\nu_j=c\}|/m$ and $K_i=\omega(a)P_i$, with
+\begin{equation}\label{p2:eq:weights}
+ \omega_{\pre}(a)=(1-8a)_+,\qquad
+ \omega_{\post}(a)=\min(1,(2-4a)_+).
+\end{equation}
+Both weights are $8$-Lipschitz and vanish for $a\ge1/2$.
+The image of $K_i^\pre$ has row weight less than $m/8$.
+The operator $K_i^\post$ fixes every frequency of row weight at most
+$m/4$. Both fix the initial constant function. Write $D_{i,y}$ for
+multiplication by $\sqrt q\,\one_{z_i=y}$. Then
+$\norm{D_{i,y}K_i}\le1$ since $D_{i,y}$ takes the unit constant
+to a unit vector.
+
+\begin{lemma}[Commutators]\label{p2:lem:comm}
+Let $V(x)$ be a pointwise contraction of share degree at most $k$,
+acting by multiplication. For each row let $A_i$ be a Hermitian
+contraction on its logical coordinate, identical in every orbit.
+For either weight in \eqref{p2:eq:weights}, put $A=\sum_i\omega(a_i)A_i$.
+With $[A,V]=A_{\rm out}V-VA_{\rm in}$, absolute constants satisfy
+\begin{align}
+ \norm{[A,V]}&\le c_0 k/m,\label{p2:eq:comm}\\
+ \sum_i\norm{[D_{i,y_i}K_i,V]\xi}^2
+ &\le c_1(k/m)^2\norm{\xi}^2\quad\text{for arbitrary choices of }y_i .
+ \label{p2:eq:square}
+\end{align}
+\end{lemma}
+\begin{proof}
+A character in $V$ shifts $l_i$ coordinates in row $i$ with
+$\sum_i l_i\le k$. If the translated representative still has strict
+majority zero and started with it, the map of logical coordinates
+is the identity. Its spectral displacement is at most $8l_i/m$ by
+the Lipschitz bound. If the majority switches, the old zero count
+and the new majority count sum to at most $m+l_i$, since their
+intersection lies in shifted positions. The two weights sum to at
+most $8l_i/m$ by their value at $1/2$. If one endpoint lacks a
+strict majority, its weight vanishes and the Lipschitz bound suffices.
+The last two cases allow any map between the logical coordinates.
+In a tensor product of row eigenbases, $V$ therefore connects only
+eigenvalues of $A$ at distance at most $8k/m$.
+
+Round the eigenvalues of $A$ to the nearest multiple of $1/H$,
+giving $A^{(H)}$. For unit vectors, matrix elements of
+$e^{itHA^{(H)}}V e^{-itHA^{(H)}}$ are trigonometric polynomials
+of modulus at most one and degree $d'\le8Hk/m+1$.
+Their derivatives are bounded by $(1+2e)d'$. Multiplying
+by $e^{id't}$ gives a polynomial of degree at most $2d'$ on the
+unit circle. Its modulus outside the disk is at most $|z|^{2d'}$
+by the maximum principle on the reversed polynomial. Apply Cauchy's
+estimate at a point of the unit circle with radius $1/(2d')$,
+then differentiate the prefactor. Degree zero is immediate.
+Differentiate at zero, divide by $H$ and let $H$ tend to infinity
+to obtain \eqref{p2:eq:comm}.
+
+Split $D_{i,y_i}P_i$ into Hermitian real and imaginary parts, both
+of norm at most one. Apply \eqref{p2:eq:comm} to each sum with independent
+random signs on the rows. The second moment eliminates cross terms,
+giving \eqref{p2:eq:square}.
+\end{proof}
+\begin{lemma}[Weights before disclosure]\label{p2:lem:budget}
+For fixed $\alpha$ set $p=k_0/m$, $K_i=K_i^\pre$ and
+$g_i(y)=\norm{D_{i,y}(I-K_i)\psi}^2$. Then
+\[
+ 0\le g_i(y)\le4,\qquad
+ \sum_i\norm{g_i}_\infty\le c_1p^2,\qquad
+ \sum_i\norm{g_i}_2\le c_2p .
+\]
+\end{lemma}
+\begin{proof}
+Write $\psi=V_0\xi_0$ with $\xi_0=1$ and $V_0$ pointwise
+multiplication by the vector $\psi(x)$. This is a contraction by
+the joint normalization. Thus $\norm{D_{i,y}\psi}\le1$, and the
+same norm bound for $D_{i,y}K_i\psi$ gives the first inequality.
+Choose a maximizing $y_i$ separately in each row. Since $K_i$
+fixes $\xi_0$ and $D_{i,y_i}$ commutes with $V_0$,
+\eqref{p2:eq:square} gives the second bound.
+
+For the third, choose $h_i\ge0$ with $\norm{h_i}_2\le1$ and put
+$D_i=D_{h_i}$. Define, orbit by orbit,
+\[
+ B_i=(1-\omega)D_i+\omega Q_iD_iQ_i,\qquad B_{\rm obs}=\sum_i B_i .
+\]
+Then
+\[
+ B_i-(I-K_i)D_i(I-K_i)=\omega(1-\omega)P_iD_iP_i\succeq0 .
+\]
+The matrix $Q_iD_iQ_i-D_i=-P_iD_i-Q_iD_iP_i$ has norm at most two
+since $\norm{D_iP_i}\le1$. It acts identically in each orbit.
+Subtracting $\sum_iD_i$, which commutes with $V_0$, leaves a sum
+to which \eqref{p2:eq:comm} applies. Also $B_{\rm obs}\xi_0=0$. Hence
+\[
+ \sum_i\E_y h_i(y)g_i(y)
+ \le\langle\psi,B_{\rm obs}\psi\rangle
+ =\langle\psi,[B_{\rm obs},V_0]\xi_0\rangle\le2c_0p .
+\]
+Take $h_i=g_i/\norm{g_i}_2$ on nonzero rows and zero elsewhere.
+\end{proof}
+
+\subsection{Charging the first piece to the array fixed before disclosure}\label{p2:sec:finish}
+\begin{proof}[Completion of the proof of Theorem~\ref{p2:thm:reveal}]
+Let $\Pi_i$ project onto the core summands with $|\A_i(S_i)|\ge m/8$
+and set $a_i^*=\norm{\Pi_i\psi}^2$. By Lemma~\ref{p2:lem:active},
+\[
+ \sum_i a_i^*\le8p,\qquad \sum_i a_i^*\le64p^2 .
+\]
+For the second inequality all these masses vanish if $p<1/8$,
+and otherwise the first inequality suffices. For each row decompose
+\[
+ \psi_i^{\rm low}=(I-\Pi_i)K_i^\pre\psi,\qquad
+ \beta_i=\psi-\psi_i^{\rm low}
+ =(I-K_i^\pre)\psi+\Pi_i K_i^\pre\psi .
+\]
+The core projections commute with the share operators. Expand the
+low part by input active set $S$. Each frequency has weight less
+than $m/8$ in row $i$, and $W_R$ can use fewer than $m/8$ more
+shares in this row on that summand. A product of characters has
+support contained in the union of the supports. Summing over $S$
+therefore preserves
+\begin{equation}\label{p2:eq:transfer}
+ (I-K_i^\post)W_R\psi_i^{\rm low}=0 .
+\end{equation}
+
+Write $\bar g_i=\E_y g_i(y)$. We have
+$\norm{D_{i,y}\beta_i}^2\le2(g_i(y)+a_i^*)$ and
+$\norm{\beta_i}^2\le2(\bar g_i+a_i^*)$ by averaging.
+The isometry $W_R$ commutes with $D_{i,y}$. Equation~\eqref{p2:eq:transfer}
+and $\norm{D_{i,y}K_i^\post}\le1$ imply
+\begin{align*}
+ \norm{D_{i,y}(I-K_i^\post)W_R\psi}^2
+ &\le2\norm{D_{i,y}\beta_i}^2+2\norm{\beta_i}^2\\
+ &\le b_i(y):=4\bigl(g_i(y)+\bar g_i+2a_i^*\bigr).
+\end{align*}
+All entries on the right are determined before disclosure. They
+are at most 40 and satisfy $\sum_i\norm{b_i}_2=O(P_0)$ and
+$\sum_i\norm{b_i}_\infty=O(P_0^2)$ by Lemma~\ref{p2:lem:budget} and
+\eqref{p2:eq:k0}. By convexity, for a sufficiently large absolute
+constant $c_3$ the array $f_i(y)=\E_\alpha b_i(y)/c_3$ belongs to
+$\F_{P_0}$.
+
+Put $\xi=W_R\psi$, $\xi'=V_1\xi$, $K_i=K_i^\post$ and
+$e_i(y)=\norm{[D_{i,y}K_i,V_1]\xi}^2$. Commuting $D_{i,y}$ past
+$V_1$ and using \eqref{p2:eq:k1} and \eqref{p2:eq:square} gives
+\[
+ \norm{D_{i,y}(I-K_i)\xi'}^2\le2b_i(y)+2e_i(y),\qquad
+ \sum_i\max_y e_i(y)=O(T_0^2).
+\]
+Let $F_i$ be the mutually orthogonal output projections after an
+isometric measurement dilation and put $d_i=\norm{F_i\xi'}^2$,
+so $\sum_i d_i\le1$. They act on the algorithm registers. Splitting
+by $K_i$ gives
+\[
+ \norm{D_{i,y}F_i\xi'}^2\le2d_i+4b_i(y)+4e_i(y).
+\]
+The left side is also at most one by the pointwise norm bound on
+$\xi'(x)$. Multiply by $\one_R(i,y)$, average over $y$ and sum over
+$i$ to obtain the success mass. For the first
+$s=\min(N,\lceil(1+T_0)^2\rceil)$ densest rows use the bound one
+on the left, giving at most their density sum. If the sum reaches
+one the result follows. For the remaining rows the $d_i$ and $e_i$
+terms together cost $O((1+T_0^2)p_{(s+1)})=O(U_R(T_0))$, with a
+missing density taken as zero. Average the $b_i$ term over $\alpha$
+and cap the total mass at one. This gives $O(h_R(f)+U_R(T_0))$.
+
+The true probability is at most twice the approximating mass plus
+$2E_C^2$ by \eqref{p2:eq:ec}. Every nonempty $R$ has $U_R(T_0)\ge1/q$,
+which absorbs the error. An empty relation has zero success. Taking
+expectations proves the theorem.
+\end{proof}
+
+\section{Proof of the algorithms for revealed relations}\label{p2:app:lists}
+\paragraph{Search after disclosure.}
+For a prepared state of good mass $x=\sin^2\theta$ choose the number
+of Grover iterations uniformly from $0,\ldots,r-1$ as in randomized
+search~\cite{BBHT}. The average success is at least
+$c\min(1,r^2x)$ and conditional on success the record has its original
+conditional distribution. The rotation in Section~\ref{p2:sec:collision}
+preserves the good direction. For $\theta\le\pi/(4r)$ use
+$\sin u\ge2u/\pi$ on the angles $(2j+1)\theta$ and average the squares.
+For $\pi/(4r)\le\theta\le\pi/4$ the geometric sum gives
+\[
+ \frac12-\frac{\sin(4r\theta)}{4r\sin(2\theta)}\ge\frac14 .
+\]
+For $\theta>\pi/4$ replace $\theta$ by $\pi/2-\theta$ and the minus
+sign by a plus. This gives at least $1/2$ for complementary angle
+at most $\pi/(4r)$ and at least $1/4$ otherwise, with endpoints
+evaluated directly.
+
+Search the $s=\min(N,r^2)$ densest rows in uniform superposition.
+If a match exists the conditional success is at least a constant.
+Its existence probability is
+\[
+ 1-\prod_{j\le s}(1-p_{(j)})
+ \ge(1-e^{-1})\min\left(1,\sum_{j\le s}p_{(j)}\right).
+\]
+Use $O(r)$ clean row queries with $r=\lfloor c'T_0\rfloor$ for a
+small constant $c'$, or guess the densest row for bounded $T_0$.
+Reducing the number of top rows by a constant factor loses at most
+that factor in their density sum. This attains $\Omega(U_R(T_0))$.
+
+\paragraph{Building lists before disclosure.}
+We first give the list construction in units of clean row queries.
+Appendix~\ref{p2:sec:parallel} then counts the registers retained during
+their implementation.
+\begin{lemma}[Lists with bounded storage]\label{p2:lem:list}
+Let $D\ge1$ be an integer with $D=O(N)$, $f\in\F_D$ and
+$S=1+\sum_i\E f_i\le1+D$. With $O(D)$ clean row queries and
+$O(S\log(2NqD))$ additional bits or qubits, an algorithm
+returns a list of true records $(i,z_i)$. For each fixed word $z$
+there is a set of regular records determined by $z,f$ and the fixed
+design parameters. Conditional on $z_i=y$, each positive-weight
+record is regular with probability at least $1/2$. For any relation
+$R$ the probability, on that word, of a list hit is at least
+\begin{equation}\label{p2:eq:hit}
+ c\min\left(1,\sum_{i:\,(i,z_i)\ {\rm regular}}
+                 f_i(z_i)\one_R(i,z_i)\right).
+\end{equation}
+\end{lemma}
+
+\subsection{Grouping records and sampling light groups}
+\noindent\textit{Proof of Lemma~\ref{p2:lem:list}.}
+Choose a distribution with
+$\pi_i\ge(\norm{f_i}_2/D+\norm{f_i}_\infty/D^2)/2$.
+The two budgets leave enough mass. Ignore rows of zero probability.
+For every positive record let $r(i,y)=f_i(y)/\pi_i\le2D^2$.
+Assign it to the first power $b_j=2^j$, $j\ge0$, at least $r(i,y)$.
+Let $f_{ij}$ be the restriction of $f_i$ to group $j$ and write
+\[
+ \widehat\mu_j=\sum_i f_{ij}(z_i),\quad
+ \mu_j=\E\widehat\mu_j,\quad
+ \widehat\rho_j=\widehat\mu_j/b_j,\quad \rho_j=\mu_j/b_j .
+\]
+Start with amplitudes $\sqrt{\pi_i}$, query the word, compute the
+group, and coherently accept with probability $f_i(z_i)/(b_j\pi_i)$,
+rejecting zero weights. The accepted part is
+\begin{equation}\label{p2:eq:group}
+ \sum_j\sqrt{\widehat\rho_j}\ket j\ket{v_j},\qquad
+ \ket{v_j}=\sum_i\sqrt{f_{ij}(z_i)/\widehat\mu_j}\ket{i,z_i}.
+\end{equation}
+Omit zero-mass groups. Local rotations can be controlled by the
+record, so the preparation and its inverse take a constant number
+of queries. Since $b_j\le1+2r(i,y)$ on its group,
+\begin{equation}\label{p2:eq:second}
+ \sum_j b_j^2\rho_j\le\sum_i\E f_i+
+ 2\sum_{i:\pi_i>0}\norm{f_i}_2^2/\pi_i\le D+4D^2\le5D^2 .
+\end{equation}
+
+Call a group light for $\mu_j<16$, heavy otherwise. A record is
+regular if the total mass is at most $64S$ and its group satisfies
+$\widehat\mu_j\le64$ when light or
+$\mu_j/2\le\widehat\mu_j\le2\mu_j$ when heavy. Conditional on one
+record in the group, the total conditional mean is at most $S$,
+and a light group's conditional mean is less than 17. For a heavy
+group the mean changes by at most one and the conditional variance
+is at most $\mu_j$, by independence and the unit bound on each
+summand. The probability that the total mass exceeds $64S$ is at most $1/64$.
+The group failure probability is at most $17/64$ or
+$\mu_j/(\mu_j/2-1)^2\le16/49$, respectively. Their sum is below $1/2$.
+
+For each light group use \eqref{p2:eq:group} with acceptance in that
+group as the good event and $r=\lceil\sqrt{b_j}\rceil$ in randomized
+search. A record is obtained with probability at least
+$c\min(1,\widehat\mu_j)$ and has the conditional distribution of
+$\ket{v_j}$. If the regular matching mass in group $j$ is $x_j$,
+the hit probability is at least $cx_j/64$. The geometric sum of
+the query counts is $O(D)$ since $b_j\le4D^2$.
+
+Run the light groups independently given the word, keeping the first
+$\lceil8192S\rceil$ records. To bound overflow, consider all independent
+results before imposing the limit. By $|\sin(k\theta)|\le k|\sin\theta|$
+for positive integers $k$, the probability of obtaining a record in
+a group is at most $4r^2\widehat\rho_j\le16\widehat\mu_j$.
+If the total mass condition holds, the expected count is at most
+$1024S$. Even conditional on a particular group hitting, the other
+groups have expected count at most $1024S$. Overflow then requires
+those other groups to fill at least the slot budget. Both overflow
+probabilities are at most $1/8$. If $v$ is the sum of the regular
+hit probabilities, the unrestricted hit probability is at least
+$1-e^{-v}$. Overflow and a hit together have probability at most
+$\min(1,v)/8$ by the preceding estimates and a union bound. This
+gives $\Omega(\min(1,\sum_{\rm light}x_j))$ using $O(S)$ slots.
+When the total mass condition fails all regular masses are zero.
+
+\subsection{Growing the heavy lists together}
+Allocate one ordered
+list per heavy group with a common limit $d_*=\lceil256S\rceil$ on
+the total number of records. Let $L_j$ append $\ket{v_j}$ to list
+$j$, giving zero when full. Its adjoint contracts the last record
+against $\bra{v_j}$ and gives zero on an empty list. Use coefficient
+zero for groups with $\widehat\mu_j=0$. Define
+\begin{equation}\label{p2:eq:walk}
+ A=\sum_{\rm heavy}\frac{b_j\sqrt{\rho_j\widehat\rho_j}}{3D}L_j,
+ \qquad B_{d_*}=(A+A^\dagger)/2 .
+\end{equation}
+A unitary $U_A$ using a constant number of queries has $A$ as its
+block between zero auxiliary states. Prepare \eqref{p2:eq:group},
+append the accepted heavy record under control of its group, retain
+the group index, and project that index onto the vector with entries
+$b_j\sqrt{\rho_j}/(3D)$. Its norm is at most one by \eqref{p2:eq:second},
+so one unused coordinate completes a unit vector. The projection is
+implemented by inverse preparation in the zero block. Route rejection,
+light groups and full lists to orthogonal failure flags. Given the
+group, the previous list and appended record can be recovered by
+removing the last entry. Thus the successful append is an isometry
+on its domain and extends to a reversible operation. Group tags and
+empty flags allow compact storage with local reversible permutations.
+
+Make the Hermitian unitary
+$\mathcal U=\left(\begin{smallmatrix}0&U_A\\ U_A^\dagger&0\end{smallmatrix}\right)$
+and let $P$ project onto the extra qubit in the plus state and all
+auxiliaries zero. Identifying its range with the list space gives
+$P\mathcal U P=B_{d_*}$. Consider the ideal evolution
+$\exp(i6DB_{d_*})$ from empty lists. The subspace spanned by
+\begin{equation}\label{p2:eq:product}
+ \ket{(l_j)_j}\bigotimes_j\ket{v_j}^{\otimes l_j},
+ \qquad \sum_j l_j\le d_*
+\end{equation}
+is invariant, since appending and contracting raise and lower
+lengths. Thus for any polynomial of $B_{d_*}$, conditional on the
+lengths, the record state is exactly the product in \eqref{p2:eq:product}.
+
+Remove the length limit temporarily. In length coordinates
+$6DB_\infty$ is a sum of nearest-neighbor adjacency operators on
+separate half-lines, with coefficients
+$t_j=\sqrt{\mu_j\widehat\mu_j}$. Its evolution factors by group.
+Under the total mass condition Cauchy--Schwarz gives
+\[
+ 6D\norm{B_\infty},\ 6D\norm{B_{d_*}}\le
+ 2\sum_j\sqrt{\mu_j\widehat\mu_j}\le16S .
+\]
+The powers through $d_*$ agree on the empty lists since a step adds
+at most one record. The integral Taylor remainder for the exponential
+on the real spectrum bounds the distance of the two evolved vectors by
+$2(16eS/(d_*+1))^{d_*+1}<10^{-8}$.
+
+\paragraph{A length estimate.}
+Write $H_+$ for adjacency on the half-line, starting at zero. The isometry
+$\ket l\mapsto(\ket{l+1}-\ket{-l-1})/\sqrt2$ intertwines $H_+$ with
+adjacency on the integers $H_{\mathbb Z}$. Let $X\ket u=u\ket u$ and
+$\phi=(\ket1-\ket{-1})/\sqrt2$. The operator $V=i[X,H_{\mathbb Z}]$
+commutes with $H_{\mathbb Z}$ since both are linear combinations of
+the two shifts. Hence
+$e^{-itH_{\mathbb Z}}Xe^{itH_{\mathbb Z}}=X+tV$ on finitely
+supported vectors. Termwise differentiation is valid since applying
+$X$ twice to shifted vectors adds at most a quadratic factor to the
+absolutely convergent exponential series.
+
+Directly, $\norm V\le2$, $\norm{V\phi}^2=3$ and $V\phi$ is supported
+on $\{-2,0,2\}$. Thus the evolved variable $Z=X^2$ has mean
+$1+3t^2$, and for $t\ge1$,
+\[
+ (\E Z^2)^{1/2}=\norm{(X+tV)^2\phi}\le1+6t+4t^2\le11t^2 .
+\]
+At least half the mean comes from $Z\ge\E Z/2$, whose probability
+by Cauchy--Schwarz is at least $(\E Z)^2/(4\E Z^2)\ge9/484$.
+For $t\ge2$ this implies length $|X|-1\ge t/2$. In a regular heavy
+group $t_j\ge16/\sqrt2$ and $t_j/2\ge\widehat\mu_j/4$.
+
+\subsection{A finite circuit preserving the record law}
+Set $W=(2P-I)\mathcal U$. For a unit eigenvector $v$ of $B_{d_*}$
+in $P$ of eigenvalue $\beta$, use the basis
+$v,(\mathcal Uv-\beta v)/\sqrt{1-\beta^2}$. Since $\mathcal U^2=I$,
+$W$ acts as a rotation with diagonal entries $\beta$.
+At $\beta=\pm1$ the invariant space is one-dimensional.
+The phase function $\theta\mapsto e^{i6D\cos\theta}$ thus implements
+the ideal evolution on $P$.
+
+Take $K$ a sufficiently large constant times $D$, rounded up to a
+power of two. Prepare a uniform clock on $0,\ldots,K-1$, apply
+controlled $W^u$, and perform the inverse discrete Fourier transform.
+At reading $a$ apply phase $e^{i6D\cos(2\pi a/K)}$ and undo the
+estimation circuit. This uses $O(K)$ queries in total. On an
+eigenphase $\theta$, the reading probabilities are
+\[
+ p_a=\left|K^{-1}\sum_{u=0}^{K-1}e^{iu(\theta-2\pi a/K)}\right|^2
+ \le\frac{\pi^2}{K^2d_a^2}\quad(d_a>0),
+\]
+where $d_a$ is circular distance to $2\pi a/K$. The bound follows
+from the geometric sum. Each distance interval of width $2\pi/K$
+contains at most four readings. Summing the inverse squares gives
+$\sum_{d_a>\delta}p_a=O(1/(K\delta))$ for $K\delta\ge4\pi$.
+Before uncomputation the squared error relative to the ideal phase is
+at most $(6D\delta)^2+O(1/(K\delta))$. Set $\delta=10^{-6}/D$
+and then choose the constant in $K/D$ to make the vector error below
+$10^{-4}$. Orthogonal eigenvectors give the same uniform estimate.
+
+Return the heavy lists only if the clock resets and the projection
+onto $P$ succeeds. Otherwise return empty heavy lists.
+The successful block is a finite Laurent polynomial in $W$ compressed
+to $P$, since controlled powers are interleaved only with clock
+operations. The rotation gives $PW^uP=T_{|u|}(B_{d_*})$ on $P$.
+Thus the successful block is a polynomial in $B_{d_*}$ and preserves
+\eqref{p2:eq:product} exactly. The vector errors above change any
+projection probability by at most $2(10^{-4}+10^{-8})$. In each
+regular heavy group, the probability of passing and obtaining
+$l_j\ge\widehat\mu_j/4$ is therefore at least $1/100$.
+
+Let $I_j$ indicate that event and $x_j$ be the regular matching
+mass in the group. Given lengths and success, independent records
+miss all matches with probability at most
+$\exp(-\sum_j I_jx_j/4)$, with the same bound one on failure.
+For $X=\sum_j x_j>0$, bound the concave function $1-e^{-s/4}$ below
+by its chord on $[0,X]$. The mean hit probability is at least
+$(1-e^{-X/4})/100$, regardless of correlations among the lengths.
+For $X=0$ the bound is immediate. Combining the light and heavy lists
+gives \eqref{p2:eq:hit}, since the larger of the two hit probabilities
+is at least half their sum. The clock takes $O(\log(2D))$ bits.
+All $O(S)$ record slots and their tags use $O(S\log(2NqD))$ bits
+or qubits. This completes the proof of Lemma~\ref{p2:lem:list}.\qed
+
+\subsection{Averaging and parallel storage}\label{p2:sec:parallel}
+\begin{proof}[Completion of the proof of Theorem~\ref{p2:thm:match}]
+Fix $R$ and let $X=\sum_i f_i(z_i)\one_R(i,z_i)$, with $X_{\rm reg}$
+its regular part and $\mu=\E X$. Given one positive matching record
+$z_i=y$, independence gives $\E[X\mid z_i=y]\le1+\mu$. By Markov's
+inequality and the regularity probability, that record is regular
+and $X\le4(1+\mu)$ with conditional probability at least $1/4$.
+Weighting these events record by record gives
+\begin{equation}\label{p2:eq:average}
+ \E\min(1,X_{\rm reg})
+ \ge\frac{\E[X_{\rm reg}\one_{\{X\le4(1+\mu)\}}]}{4(1+\mu)}
+ \ge\frac{\mu}{16(1+\mu)}=\Omega(h_R(f)).
+\end{equation}
+If $l$ copies run independently on the same word with common weights
+$f/l$, they share their regular set. The inequality
+$1-(1-u)^l\ge(1-e^{-1})\min(1,lu)$ for $0\le u\le1$ recovers this
+same guarantee for $f$, with regularity defined by one copy.
+
+Choose an optimizer of $\Phi(P_0)$, which exists by compactness.
+Put $P=\min(P_0,N)$, $D=\lfloor c'P\rfloor$ for a small constant $c'>0$.
+The optimizer belongs to $\F_P$ since its entries are at most one.
+If $D=0$, $h_R(f)\le P^2\max_i p_i$ is covered within a constant
+by guessing. Otherwise replace $f$ by $(D/P)^2 f$, which belongs
+to $\F_D$ and loses at most a constant factor in value. For a single
+list the total cost, including storage throughout all row queries, is
+\[
+ O\bigl(gD(wn+D\log(2Nq))\bigr).
+\]
+When $P\log(2Nq)=O(wn)$ this is $O(\Lambda D)$ and choosing $c'$
+small enough fits the budget, including one transfer charge.
+
+For the wider range, use the scaled $f$ and its sampling distribution
+$\pi$. Put $r=\max(1,f_i(y)/\pi_i)$ on positive-probability rows.
+Then $r\le2D^2$ and
+$\sum_i\pi_i\E_y r^2\le1+\sum_i\norm{f_i}_2^2/\pi_i\le3D^2$.
+Starting at $l_0=1$, let $l_{j+1}=\min(D,\rec l_j)$ until reaching
+$D$. Here $\rec\ge n$. Partition records into classes
+\[
+ 2D^2/l_{j+1}<r\le2D^2/l_j,
+ \qquad\text{and a last class }r\le2D .
+\]
+For a class let $f^{(j)}$ be the restriction, $l=l_j$ (last class
+$l=D$), $t=f^{(j)}/l$ and $D_1=\lceil2D/l\rceil$. Then
+\[
+ \sum_i\norm{t_i}_2\le D/l,\qquad
+ \sum_i\norm{t_i}_\infty\le2(D/l)^2,\qquad
+ \sum_i\E t_i\le 3l_{j+1}/(2l)\le3\rec/2
+\]
+for an ordinary class. The middle inequality uses the upper endpoint
+times $\pi_i/l$. For the last inequality use the lower endpoint
+and the second moment of $r$. For the last class the mass is at most
+two by $r\le2D$. Thus $t\in\F_{D_1}$.
+
+Run $l$ copies in parallel, each using Lemma~\ref{p2:lem:list} with
+$t,D_1$. Every copy has additional space
+$O(\rec\log(2Nq))=O(wn)$ since $D_1\le2N+1$. As $lD_1\le3D$,
+the cost is $O(gD_1lwn)=O(\Lambda D)$ including any one transfer
+charge. By \eqref{p2:eq:average} the hit probability is
+$\Omega(h_R(f^{(j)}))$. There are at most $H_*$ classes and
+$\sum_j h_R(f^{(j)})\ge h_R(f)$. Before disclosure choose the
+class maximizing its expected value under the known law of $R$.
+This costs at most a factor $H_*$ in the term for precomputation. Taking the
+better of list construction and search after disclosure proves
+\eqref{p2:eq:allrange}. If $P\le\rec^a$, then
+$H_*\le1+\lceil a\rceil$. Apply Theorem~\ref{p2:thm:reveal}.
+\end{proof}
+\section{Path retention and indegree}\label{p2:app:span}
+Under the second hypothesis of Corollary~\ref{p2:cor:depth}, put
+$h=\lfloor\min(e/2,g/(12c))\rfloor$ and $b_0=\lfloor2c\rfloor+1$.
+If $h\ge1$, the maximum indegree satisfies
+\[
+ \Delta\ge\frac{1+\lfloor\log_{b_0}h\rfloor}{16c}.
+\]
+In particular $e$ is bounded for fixed $c,\Delta$, since
+$h\ge\lfloor e/(12c)\rfloor$.
+
+To prove this, fix $1\le k\le h$. Consider the window of $k$ vertices
+after each $j$ from $\lceil g/4\rceil$ to $\lfloor g/2\rfloor$.
+More than $k$ edges of span at most $2ck+1$ must cross each window
+from $u\le j$ to $v\ge j+k+1$. Otherwise delete the window and the
+left endpoints of those edges, at most $2k\le e$ vertices. A path
+of at least $g-2ck\ge5g/6$ vertices must survive. Either side alone
+contains at most $3g/4$ vertices, while any surviving crossing skips
+more than $2ck$ vertices, a contradiction.
+
+There are at least $g/8$ windows since $g\ge12$. An edge of span
+$\ell$ covers at most $\ell-k\le2ck$ of them when counted. Thus
+at least $g/(16c)$ edges have spans in $[k+1,2ck+1]$. For $k$ running
+through the powers of $b_0$ up to $h$ these intervals are disjoint.
+Compare with the upper bound $g\Delta$ on the edge count.
+
+\section{Set search with a bounded error parameter}\label{p2:app:set}
+We prove the set conclusion of Corollary~\ref{p2:cor:finite} assuming
+$\eta\le1/2$ in \eqref{p2:eq:exitpar} at $q=2,\lambda=w/2$, $p\to0$
+and $s\ge s_*>0$, without assuming $T\eta\to0$.
+
+Suppose on a subsequence $\C=o(wLD_0)$, where $D_0=m/\sqrt p$.
+Since $Np\ge s_*$, $m\le a$, and $\eta\le1/2$,
+\[
+ D_0=O(a\sqrt N),\quad NaL\sqrt b=O(M^{1/4}),\quad
+ h_*\le\tfrac12 M^{-1/4}.
+\]
+There must eventually be a query since guessing succeeds with
+probability $p$. Remove the prefix through the last one-dimensional
+cut as in Theorem~\ref{p2:thm:eval}. The remaining $T'\le1+\C$ rounds
+satisfy
+\[
+ T'\sqrt{b/M}=O\left(\frac{w}{\sqrt N M^{1/4}}+\sqrt{b/M}\right)=o(1).
+\]
+Thus the restoration error vanishes. Cutting modulo $L$ gives at most
+$T'/L+2=O(wD_0+1)$ pieces, with input capacities $s_j'$ summing
+to at most $\C/L$.
+
+Write $k_j=\lfloor4s_j'/w\rfloor$. In piece $j$ group the terms
+by $|R|\le k_j$, $|R|=k_j+1$, $|R|\ge k_j+2$, giving
+$V_j+Z_j+H_j$. Let $z_j,h_j$ be the respective operator norms of
+$Z_j,H_j$ maximized over $x$. The estimate preceding
+\eqref{p2:eq:operr}, with $2^{s_j'/2}\le M^{(k_j+1)/8}$, gives
+\[
+ \norm{z_j}_2=O(2^{s_j'/2}h_*^{k_j+1})=O(M^{-1/8}),\qquad
+ \norm{h_j}_2=O(2^{s_j'/2}h_*^{k_j+2})=O(M^{-3/8}).
+\]
+Here the norms average the labels. For $z'=\sum_jz_j$, $h'=\sum_jh_j$,
+we get $\E z'=o(D_0)$ and $\E h'=o(1)$ since $D_0=O(M^{1/4})$.
+By Markov's inequality there are deterministic thresholds
+$\epsilon\to0$ such that $z'\le\epsilon D_0$ and $h'\le\epsilon$
+outside an event of probability $o(1)$ independent of $x$.
+
+On this good set first remove all $H_j$. The product error is at
+most $e^{h'}-1$ since $\norm{V_j+Z_j}\le1+h_j$. In the remaining
+product keep terms with at most $d$ factors $Z_j$. The omitted norm is
+at most
+\[
+ 2^{-d}\prod_j(\norm{V_j}+2z_j)\le2^{-d}\exp(h'+3z').
+\]
+Taking $d=\lceil\sqrt\epsilon D_0+\sqrt{D_0}\rceil=o(D_0)$ makes
+this error uniformly $o(1)$. Divide by a common $1+o(1)$ to obtain
+a contraction. Its share degree is at most
+$K'=\sum_j k_j+d\le4\C/(wL)+d=o(D_0)$. Conditional XOR averaging
+and Lemma~\ref{p2:lem:search} bound its success amplitude by
+$(1+2K'/m)\sqrt p=o(1)$. The exceptional labels contribute $o(1)$
+to true success, as do the approximation errors. This contradicts
+$s\ge s_*$.
+
+\section{Finite calculations}\label{p2:app:num}
+The operator script uses a fixed random seed. The remaining checks use
+enumeration or deterministic arithmetic.
+
+\paragraph{Demands and paths.}
+For a three-vertex chain, each port chooses background, one of
+the three generations, or an exit testing the two ends or the
+middle vertex. Among $6^6=46{,}656$ sequences of three two-port
+rounds, $29{,}080$ include simultaneous generation and use.
+Forward first use agrees with \eqref{p2:eq:demand} in every sequence.
+Testing all eight subsets in each round gives $1{,}119{,}744$ checks.
+On a complete ordered four-vertex core with one exit testing all four
+vertices, all 671 two-round, two-port sequences containing the exit
+require at least three entry vertices.
+
+For every topologically ordered graph on two through five vertices
+with the final vertex as unique sink, the script takes every
+$1\le L<|H|$. For a fixed demand it unions the vertices selectable
+by any term. Across 340 graphs and $1{,}330$ graph and length choices,
+$208{,}122$ of $225{,}394$ ordered demand pairs cover the row with these
+two unions. Every such pair meets the path condition of
+Proposition~\ref{p2:prop:general}.
+
+On the complete ordered graph on five vertices the script uses
+edges $0\to1$, $1\to3$, $2\to3$, $3\to4$ to transmit parity.
+It applies five character-phase queries and Walsh transforms in
+pieces of lengths $2,2,1$. For all 32 share assignments the sum
+over 32 correction masks agrees with the serial state and the
+contraction with factor 16. The 48 signed cross sums with demand
+union smaller than $\tau_2=3$ vanish. With denominator $65{,}536$,
+the outcome numerators for the two parities are
+$(12{,}288,20{,}480,12{,}288,20{,}480)$ and $(20{,}480,12{,}288,20{,}480,12{,}288)$.
+Keeping demands of size at most one gives $16{,}384$ in every coordinate
+for either parity.
+
+\paragraph{Symbols and interpolation.}
+With $N=q=4$ and $m=2$, the script groups $65{,}536$ assignments into
+256 XOR fibers. Its four squared amplitudes sum after averaging to
+$(8+2\sum_{j=1}^3\chi_j(z_0\oplus z_j))/16$ with rows numbered
+from zero. All 256 logical frequencies give one nonzero constant
+and three nonzero weight-two coefficients. For $N=4$, sampling
+\emph{one} row and using one iteration on the other three gives
+$H'(9-4H')^2/27$ for $H'$ matches. Weighting all 256 words by
+\eqref{p2:eq:bucket} gives $(75x-144x^2+96x^3)/27$ at each
+$r=1,2,3,4,5,7,8,11,17$. The uniform mean is $5/12$.
+For degrees $1$ through $40$ and $64$, $100$ and $200$, exact rational
+arithmetic gives maximum rounded product $1.99005243251$ to the
+shown precision among the $1{,}184$ nodes of Lemma~\ref{p2:lem:reciprocal}.
+
+For a complete ordered base on 16 vertices, $\Delta=15$, $m=2$,
+$g=512$ and $L=60$. Among the 511 cases of zero or one core
+deletion, 483 lose no exits and 28 lose one. For $N=q=2^{24}$,
+$w=3712$, $\lambda=w/2$ and $T,b\le wg^2N$, the logarithmic bounds
+are $\log\eta\le-849.1697$ and $\log E\le-791.3117$.
+For $K=0$ the polynomial term under the root in
+\eqref{p2:eq:collfinite} is $240/N$.
+
+\paragraph{Collision probabilities.}
+The columns below give the probability of an initial collision,
+the conditional success given distinct samples, and the total in
+\eqref{p2:eq:exact}. The script checks each displayed row against its computed values. It expands
+$(1-T_{2j+1}(1-2H'/s))/2$ and averages by
+$\E(H')_l=(s)_l(k/N)^l$ with rational arithmetic. For $0<s$ and
+$N\le256$ it also sums the binomial probabilities directly, with
+absolute discrepancy below $10^{-12}$. For $N=4$, $k=2$ gives $\theta=\pi/4$ and hence $j=1$ exactly.
+\begin{center}
+\begin{tabular}{rrcrrr}
+\toprule
+$N$ & $k$ & $j$ & Sample & Conditional & Total\\
+\midrule
+2 & 2 & n/a & 0.500000 & 0.000000 & 0.500000 \\
+4 & 2 & 1 & 0.250000 & 0.500000 & 0.625000 \\
+8 & 2 & 1 & 0.125000 & 0.666667 & 0.708333 \\
+16 & 3 & 1 & 0.179688 & 0.782452 & 0.821543 \\
+64 & 4 & 3 & 0.091087 & 0.799696 & 0.817942 \\
+256 & 7 & 4 & 0.079404 & 0.912207 & 0.919179 \\
+1024 & 11 & 7 & 0.052469 & 0.944782 & 0.947679 \\
+4096 & 16 & 12 & 0.028908 & 0.961914 & 0.963015 \\
+65536 & 41 & 31 & 0.012437 & 0.984940 & 0.985127 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Disclosure and lengths.}
+For $(q,m)$ with $q=2,4,8$ and $m$ from one through $7,4,3$
+respectively, $358{,}052$ frequency pairs include $40{,}226$ changes of
+strict majority. The script checks the majority counts used in
+Lemma~\ref{p2:lem:comm}.
+
+For $(q,m,N)=(2,3,2),(4,2,2),(4,3,1),(2,4,1)$, we sample four
+complex Gaussian coefficient vectors for each degree $1\le k\le mN$
+with seed 2317. We zero the coefficients above degree $k$, transform
+to share coordinates and divide by the maximum modulus. This gives
+68 scalar contractions. For each weight in \eqref{p2:eq:weights},
+the script tests the two norm bounds, the sum of squared commutators
+and the commutator with the observable in Lemma~\ref{p2:lem:budget}.
+It uses $c_0=8(1+2e)$, $c_1=4c_0^2$, $c_2=2c_0$ from the derivative
+and random-sign estimates. The same 68 inputs also pass a numerical
+comparison for the linear weight $(1-2a)_+$ against scales
+$4k/m$ and $16(k/m)^2$ for the linear and quadratic estimates,
+respectively. The matrix inequality tolerance is $10^{-10}$.
+
+Of the 64 five-vertex ordered cores with
+consecutive edges, eight satisfy \eqref{p2:eq:exit} for $L=4$ and
+parent sets $\{3,4\},\{4\}$ in zero-based numbering. The script
+enumerates $131{,}072$ ordered two-round choices of corrections and
+checks $6{,}408$ active sets with their demand and label-support data.
+
+A three-vertex chain with four labels and five parallel phase ports
+gives 512 matrices of size $64$ over all four address values per
+slot and two exit bits. Two ports test the same parent. All original
+matrices have transitions outside the synchronous closure. After
+the common rotation the maximum absolute forbidden entry, including
+the exit-bit difference on inactive final parents, is below $10^{-12}$.
+For lengths $0,\ldots,256$ the script diagonalizes path adjacency at
+$t=2,4,8,12,16,24,32,40$. The eight second moments of length plus
+one agree with $1+3t^2$ within $10^{-8}$, and the probability of
+length at least $t/2$ exceeds $9/484$ in every case.
