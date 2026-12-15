@@ -1,6 +1,6 @@
 # Quantum Search and the Security of Practical Quantum Safe Bitcoin
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25234453.svg)](https://doi.org/10.5281/zenodo.25234453)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25236540.svg)](https://doi.org/10.5281/zenodo.25236540)
 
 [**Read the combined paper**](papers/PQSB-and-Quantum-Search.pdf) · [Download the PDF](https://github.com/aster2024/pqsb-security-analysis/releases/download/v1.1.0/PQSB-and-Quantum-Search.pdf) · [Source and build instructions](volume/README.md)
 
@@ -284,7 +284,7 @@ Questions and comments are welcome via GitHub issues.
 
 ## Citation
 
-aster2024. (2026). *Quantum Search and the Security of Practical Quantum Safe Bitcoin* (v1.1.0). [GitHub release](https://github.com/aster2024/pqsb-security-analysis/releases/tag/v1.1.0).
+aster2024. (2026). *Quantum Search and the Security of Practical Quantum Safe Bitcoin* (v1.1.0). Zenodo. [https://doi.org/10.5281/zenodo.25236540](https://doi.org/10.5281/zenodo.25236540)
 
 The [project DOI](https://doi.org/10.5281/zenodo.25234453) points to the latest
 archived version. The [v1.0.0 DOI](https://doi.org/10.5281/zenodo.25234454)

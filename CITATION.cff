@@ -5,6 +5,7 @@ title: "Quantum Search and the Security of Practical Quantum Safe Bitcoin"
 authors:
   - alias: aster2024
 version: 1.1.0
+doi: 10.5281/zenodo.25236540
 date-released: 2026-12-15
 repository-code: "https://github.com/aster2024/pqsb-security-analysis"
 license:
@@ -36,4 +37,7 @@ preferred-citation:
   title: "Quantum Search and the Security of Practical Quantum Safe Bitcoin"
   year: 2026
   version: "v1.1.0"
-  url: "https://github.com/aster2024/pqsb-security-analysis/releases/tag/v1.1.0"
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25236540
+  url: "https://zenodo.org/records/25236540"
