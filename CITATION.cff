@@ -11,7 +11,14 @@ license:
   - CC-BY-4.0
   - MIT
 abstract: >-
-  Practical Quantum Safe Bitcoin (PQSB) constructs post-quantum one-time signatures inside existing Bitcoin Script by using ECDSA verification as an introspection bridge over hash commitments. This repository collects papers, technical notes, numerical scripts, and a Lean 4 formalization that establish concrete quantum random-oracle (QROM) bounds for PQSB, quantify multi-use security loss and nonce-scanning risks, specify salted and coarse-split outsourced-signing hardenings, and prove upper bounds on selection advantage in witness-v0 Script. It also contains a manuscript with the general quantum query bounds developed along the way.
+  Practical Quantum Safe Bitcoin (PQSB) implements post-quantum one-time
+  signatures in existing Bitcoin Script. This collection brings together nine
+  papers and technical notes on the security of PQSB and an eight-page guide to
+  their main results. The papers give concrete bounds in the quantum random oracle
+  model, quantify the loss of security under vault reuse, and examine which
+  signing tasks a hardware wallet can delegate. They also bound the selection
+  advantage of witness-v0 scripts. The collection includes numerical reproduction
+  scripts and Lean 4 proofs of stack and dataflow properties.
 keywords:
   - Bitcoin
   - post-quantum cryptography

@@ -13,7 +13,7 @@
 \newcommand{\src}[2]{[\nolinkurl{papers/#1.pdf}, #2]}
 \newcommand{\rcell}[1]{\parbox[t]{\linewidth}{\raggedright #1}}
 
-\title{Security Analysis of Practical Quantum Safe Bitcoin: Summary of Results}
+\title{Security Analysis of Practical Quantum Safe Bitcoin:\\Summary of Results}
 \author{aster2024}
 \date{December 2026}
 
@@ -21,12 +21,18 @@
 \maketitle
 
 \begin{abstract}
-This note summarizes the concrete security bounds, hardware-wallet outsourcing limits, witness-v0 Script bounds, fault-tolerant attack costs, and deployment rules established across the nine companion papers in this repository for Practical Quantum Safe Bitcoin (PQSB). For Bitcoin protocol developers and wallet implementers, we collect the quantum random oracle model (QROM) and classical random oracle model (ROM) guarantees for single-use SegWit and Legacy locks, quantify security loss under vault reuse and 60-bit on-chain counter scanning, state concrete single-\texttt{SHA-256} BIP~143 reductions for salted signing windows under first-pass and arbitrary-pass selection, give public scalar-prefix bit limits and post-salt prefix-export protocols against $2^{48}$ pre-salt quantum queries, state witness-v0 selection-advantage ceilings, and compare pre-salt quantum attack costs against Shor's algorithm on \texttt{secp256k1}, with pointers to each full proof and reproduction script.
+Signing two distinct transactions with one Practical Quantum Safe Bitcoin (PQSB) vault weakens its security guarantee. For Legacy-124, the lower bound in the classical random oracle model falls from $124.00$ to $92.50$ bits. For SegWit-80, a simulation of $1{,}000$ transaction pairs gives a mean loss of $18.6700$ bits (Table~\ref{tab:qrom-thresholds}). Under the level-80 post-salt assumptions of Section~2.4 (Table~\ref{tab:prefix-routes}), a hardware wallet can meet the $2^{-21}$ target by checking a single returned slot. It commits to one payment and one salt before releasing a 52-bit prefix and never retries with a fresh salt after a private-bit test refusal. We collect results from nine papers, including witness-v0 Script bounds and fault-tolerant resource estimates. Section~3 covers deployment. Table~\ref{tab:repo-map} lists the reproduction scripts for each paper.
 \end{abstract}
 
 \section{PQSB and the Security Model}
 
-Practical Quantum Safe Bitcoin (PQSB; Espresso Systems, \url{https://github.com/EspressoSystems/PQSB}, discussion at \url{https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228}) builds post-quantum one-time signatures inside unmodified Bitcoin Script by committing to DER-encoded ECDSA openings $\Sigma_j = \mathrm{DER}(r_{\mathrm{sig}}, s_j)\|\texttt{0x01}$ through two-link $\mathsf{RIPEMD160}(\mathsf{SHA256}(\Sigma_j))$ chains (\texttt{OP\_HASH160}/\texttt{OP\_RIPEMD160}) in SegWit, or through single-link \texttt{OP\_SHA1} scalar chains (paired with three-link $\mathsf{RIPEMD160}(\mathsf{SHA256}^2(x_e))$ chains committing to uniform 32-byte auxiliary roots $x_e$) in Legacy, and using \texttt{OP\_CHECKSIG} across \texttt{OP\_CODESEPARATOR} suffixes to enforce bounded signed modular distances between transaction digests, while the signer grinds Bitcoin's 60-bit \texttt{nLockTime}/\texttt{nSequence} counter carrier ($R = 2^{29}(2^{31}-1)$ values) or an explicit salt until every gate passes (SegWit layout \texttt{422} uses $N=113$ commitments, $h=8$ distance gates, $3$ tag groups, arrangement cap $\mu=1$, and a $2{,}686$-byte \texttt{witnessScript}; layout \texttt{424} uses $N=82$, $h=9$, and $2{,}036$ bytes; and four-slot Legacy layouts target nominal levels of $124$, $132$, and $140$~bits). Across the repository, security proofs move from an independent aggregated-label QROM and full-label classical ROM to concrete single-input BIP~143 verification with one whole-string \texttt{SHA-256} oracle $G:\{0,1\}^*\to\{0,1\}^{256}$ and an independent \texttt{RIPEMD-160} oracle $H_2:\{0,1\}^*\to\{0,1\}^{160}$ (charging shared 32-byte outer double-hash calls, all $256$ sighash flag bytes under predeclared syntactic \texttt{SIGHASH\_SINGLE} rules, and reduction modulo the \texttt{secp256k1} order $q$), to the Search--Pick--Publish (SSP) split-budget QROM separating pre-salt quantum preprocessing ($P$ or $Q_0$, benchmarked at $2^{48}$ queries) from post-salt online quantum queries ($Q_{\mathrm{on}}$, benchmarked at $2^{20}$ or $2^{32}$ queries and in $D_{\mathrm{on}}$ parallel rounds of width $M_{\mathrm{on}}$), and to random compression-function, bidirectional ideal-cipher, and discrete-log-oracle fresh-trial witness-v0 Script models.
+\href{https://github.com/EspressoSystems/PQSB}{Practical Quantum Safe Bitcoin} (PQSB, Espresso Systems) implements post-quantum one-time signatures in unmodified Bitcoin Script. See also the \href{https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228}{protocol discussion}. SegWit commits to DER-encoded ECDSA openings $\Sigma_j = \mathrm{DER}(r_{\mathrm{sig}}, s_j)\|\texttt{0x01}$ through two-link $\mathsf{RIPEMD160}(\mathsf{SHA256}(\Sigma_j))$ chains (\texttt{OP\_HASH160}/\texttt{OP\_RIPEMD160}). Legacy uses single-link \texttt{OP\_SHA1} scalar chains (paired with three-link $\mathsf{RIPEMD160}(\mathsf{SHA256}^2(x_e))$ chains committing to uniform 32-byte auxiliary roots $x_e$). Both constructions use \texttt{OP\_CHECKSIG} across \texttt{OP\_CODESEPARATOR} suffixes to enforce bounded signed modular distances between transaction digests. The signer grinds Bitcoin's 60-bit \texttt{nLockTime}/\texttt{nSequence} counter carrier ($R = 2^{29}(2^{31}-1)$ values) or an explicit salt until every gate passes.
+
+SegWit layout \texttt{422} uses $N=113$ commitments, $h=8$ distance gates, $3$ tag groups, arrangement cap $\mu=1$, and a $2{,}686$-byte \texttt{witnessScript}. Layout \texttt{424} uses $N=82$, $h=9$, and $2{,}036$ bytes. Four-slot Legacy layouts target nominal levels of $124$, $132$, and $140$~bits. SegWit-96* denotes the 96-bit \texttt{422} instance in Espresso's paper. The reference presets reach 95 bits with layout \texttt{224} \src{pqsb_hardening}{Section~2.3}.
+
+We first give bounds in the independent aggregated-label quantum random oracle model (QROM) and the full-label classical random oracle model (ROM). We then study concrete single-input BIP~143 verification with one whole-string \texttt{SHA-256} oracle $G:\{0,1\}^*\to\{0,1\}^{256}$ and an independent \texttt{RIPEMD-160} oracle $H_2:\{0,1\}^*\to\{0,1\}^{160}$ (charging shared 32-byte outer double-hash calls, all $256$ sighash flag bytes under predeclared syntactic \texttt{SIGHASH\_SINGLE} rules, and reduction modulo the \texttt{secp256k1} order $q$).
+
+The Search--Pick--Publish (SSP) split-budget QROM separates pre-salt quantum preprocessing ($P$ or $Q_0$, benchmarked at $2^{48}$ queries) from post-salt online quantum queries ($Q_{\mathrm{on}}$, benchmarked at $2^{20}$ or $2^{32}$ queries and in $D_{\mathrm{on}}$ parallel rounds of width $M_{\mathrm{on}}$). The witness-v0 Script bounds use random compression-function, bidirectional ideal-cipher, and discrete-log-oracle fresh-trial models.
 
 \section{Main Results}
 
@@ -108,7 +114,7 @@ Legacy-140 ($b{=}256$, bkt / salt) & -- & -- & -- & -- & $119.51$ / $120.41$ & $
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{Selected outsourced-signing routes in layout \texttt{422} at $P=2^{48}$ pre-salt whole-string \texttt{SHA-256} queries ($a_0=1$, target $2^{-21}\approx \sci{4.7683716}{-7}$; $Q_{\mathrm{on}}\le 2^{20}$ except the $Q_{\mathrm{on}}=2^{32}$ row; $1\text{st}^*$ marks $\mathsf{First}$-pass routes assuming honest earliest-slot ordering or an external completeness check) \src{prefix_tiers_422}{Theorems~19N and~19P, Tables~1, 3, 9, and~12}.}
+\caption{Win probability upper bounds for outsourced signing in layout \texttt{422} at $P=2^{48}$ pre-salt whole-string \texttt{SHA-256} queries ($a_0=1$, target $2^{-21}\approx \sci{4.7683716}{-7}$; $Q_{\mathrm{on}}\le 2^{20}$ except the $Q_{\mathrm{on}}=2^{32}$ row). The first row's lower bound $\sci{5.7411343}{-7}$ exceeds the target (Section~2.4). The three L80 post-salt rows give Mode~A $P_{\max}$. Here $1\text{st}^*$ marks $\mathsf{First}$-pass routes assuming honest earliest-slot ordering or an external completeness check \src{prefix_tiers_422}{Theorems~19N and~19P, Tables~1, 3, 9, and~12}.}
 \label{tab:prefix-routes}
 \begin{tabular}{@{}llccrrrr@{}}
 \toprule
@@ -170,7 +176,7 @@ L96 public ($\mathsf{First}$, coarse) & $52{\to}52$ & $1\text{st}^*$ & $2^{44}$ 
 
 \item Extending Mode~A change-script concentration and the split-budget QROM reductions to single-seed hierarchical deterministic key derivation, public descriptors correlated with secret change coins, reused change scripts, and multi-session retries after private-bit test refusals remains open \src{pqsb_deployment_hardening}{Section~6}, \src{qrom_salted_forward_header}{Open problems}, \src{prefix_tiers_422}{Section~12}.
 
-\item Establishing a machine-checked byte-level refinement from Bitcoin Core's \texttt{EvalScript} (and Legacy \texttt{FindAndDelete}) to the indexed commitment checks, ECDSA elimination predicates, and the Lean~4 witness-v0 stack model remains open \src{pqsb_deployment_hardening}{Section~6}, \src{selection_advantage_bounds}{Section~5}, \src{pqsb_hardening}{Section~11}.
+\item A machine-checked byte-level refinement from Bitcoin Core's \texttt{EvalScript} and, for Legacy, \texttt{FindAndDelete} to the indexed commitment checks, ECDSA elimination predicates, and the Lean~4 witness-v0 stack model remains open \src{pqsb_deployment_hardening}{Section~6}, \src{selection_advantage_bounds}{Section~5}, \src{pqsb_hardening}{Section~11}.
 
 \item Pinpointing $|S_{\mathrm{valid}}|$ inside $[5{,}147{,}241{,}831{,}340{,}797,\allowbreak\, 7{,}907{,}044{,}076{,}170{,}321]$, deciding whether level-80 full-scalar pre-salt coverage at $32$ public bits unconditionally exceeds $2^{-21}$ at $2^{48}$ whole-string queries, deciding whether level-80 completeness-free $\mathsf{Any}$-pass win exceeds $2^{-21}$ for persistent prefixes of $29\le b\le 36$ bits, and determining the exact 52-bit coverage/win suprema and minimum crossing budgets at levels~80 and~88 remain open \src{prefix_tiers_422}{Section~12}, \src{selection_advantage_bounds}{Section~8}.
 
@@ -184,13 +190,13 @@ L96 public ($\mathsf{First}$, coarse) & $52{\to}52$ & $1\text{st}^*$ & $2^{44}$ 
 \newpage
 \section{Repository Map}
 
-Every numerical bound and certificate in the repository can be reproduced on a CPU with the scripts in \texttt{code/} and \nolinkurl{quantum_search_query_memory/code/}, and the Lean~4 development in \texttt{lean/} checks the witness-v0 stack cleanup and dataflow-taint copy theorems (Table~\ref{tab:repo-map}).
+Table~\ref{tab:repo-map} lists the main scripts for reproducing the numerical results of each paper on a CPU. The Lean~4 development in \texttt{lean/} checks the witness-v0 stack cleanup and dataflow-taint copy theorems.
 
 \begin{table}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Map of the nine PQSB papers and notes in \texttt{papers/} and the general quantum query manuscript.}
+\caption{Guide to the nine companion papers and notes in \texttt{papers/}.}
 \label{tab:repo-map}
 \begin{tabular}{@{}p{0.26\linewidth}p{0.42\linewidth}p{0.28\linewidth}@{}}
 \toprule
@@ -213,8 +219,6 @@ Paper & One-line content & Main reproduction script(s) \\
 \rcell{\nolinkurl{papers/ssp_beta_422_coverage.pdf}} & \rcell{Hidden-prefix pre-salt coverage bound for \texttt{422} vaults, public-prefix singleton-test counterexample, 72-entry sensitivity table, and multi-target network bounds.} & \rcell{\nolinkurl{code/ssp_beta_422_bounds.py}} \\
 \addlinespace[2.5pt]
 \rcell{\nolinkurl{papers/prefix_tiers_422.pdf}} & \rcell{Pre-salt coverage and outsourced win bounds across public prefix lengths, unique-arrangement count certificate, compression/ideal-cipher bounds, post-salt and completeness-free routes, level-88 bounds, fault-tolerant resource estimates, and parallel-depth online bounds.} & \rcell{\nolinkurl{code/prefix_tradeoff.py}, \nolinkurl{code/prefix_spectrum.py}, \nolinkurl{code/prefix_walk.py}, \nolinkurl{code/prefix_fullwin.py}, \nolinkurl{code/prefix_b32_upper.py}, \nolinkurl{code/prefix_acoustic_walk.py}, \nolinkurl{code/prefix_compression.py}, \nolinkurl{code/prefix_ideal_cipher.py}, \nolinkurl{code/prefix_postsalt.py}, \nolinkurl{code/prefix_resources.py}, \nolinkurl{code/prefix_count/replay.sh}} \\
-\addlinespace[2.5pt]
-\rcell{\nolinkurl{quantum_search_query_memory/main.pdf}} & \rcell{Four-part general theory manuscript on quantum search under query and memory constraints, hash-graph constants, symmetry-free time-space tradeoffs, and relation enumeration.} & \rcell{Scripts in \nolinkurl{quantum_search_query_memory/code/}} \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,21 +1,17 @@
 # Quantum Security, Deployment Hardening, and Script Limits for PQSB
 
-Practical Quantum Safe Bitcoin (PQSB) constructs post-quantum one-time
-signatures inside existing Bitcoin Script by using ECDSA verification as an
-introspection bridge over hash commitments. This repository collects papers,
-technical notes, numerical scripts, and a Lean 4 formalization that establish
-concrete quantum random-oracle (QROM) bounds for PQSB, quantify multi-use
-security loss and nonce-scanning risks, specify salted and coarse-split
-outsourced-signing hardenings, and prove upper bounds on selection advantage in
-witness-v0 Script. It also contains a manuscript with the general quantum query
-bounds developed along the way.
+[**Start with the eight-page summary**](papers/pqsb_summary.pdf) · [TeX source](papers/pqsb_summary.tex)
+
+Practical Quantum Safe Bitcoin (PQSB) implements post-quantum one-time
+signatures in existing Bitcoin Script. The papers give concrete bounds in the
+quantum random oracle model, quantify the loss of security under vault reuse,
+and examine which signing tasks a hardware wallet can delegate. They also bound
+the selection advantage of witness-v0 scripts. The collection includes
+numerical reproduction scripts and Lean 4 proofs of stack and dataflow
+properties.
 
 ## Papers and Notes
 
-- [papers/pqsb_summary.pdf](papers/pqsb_summary.pdf) ([TeX](papers/pqsb_summary.tex)):
-  8-page summary of the main results, deployment recommendations and open
-  questions, with pointers to the theorem or table that proves each number and
-  a map of the papers and reproduction scripts. Start here.
 - [papers/pqsb_hardening.pdf](papers/pqsb_hardening.pdf) ([TeX](papers/pqsb_hardening.tex)):
   Full manuscript covering QROM security for PQSB-segwit and PQSB-legacy,
   multi-use security collapse, concrete BIP 143 forward-header reductions,
@@ -146,7 +142,7 @@ bounds developed along the way.
   pre-salt queries, within 1.2605x of the walk budget) and certifies 52-bit
   completeness-free `Any`-pass expansion to `W = 2^38` at 3.5182e-7 for the
   52-bit conservative policy (3.5216e-7 for the full-scalar signer, liveness
-  >= 98.80%). For deployment at `Q_on <= 2^20`, post-salt 52-bit prefix export
+  at least 98.80%). For deployment at `Q_on <= 2^20`, post-salt 52-bit prefix export
   at level 80 (`W` in `[2^30, 2^32]`) is the primary route, alongside
   completeness-free resting short-prefix batching (`b <= 28` at `W = 2^28` or
   `b = 26` at `W = 2^29`), the completeness-checked `b <= 31` filter route at
@@ -161,62 +157,6 @@ bounds developed along the way.
   online bounds scaling as `M_on D_on^2 alpha` (capping 10-minute baseline
   superconducting pure-online forgery at `9.16e-10` for `10^6` parallel cores
   and `9.16e-8` for `10^8` cores).
-
-## Quantum Query Bounds
-
-- [quantum_search_query_memory/main.pdf](quantum_search_query_memory/main.pdf)
-  ([TeX](quantum_search_query_memory/main.tex), [scripts](quantum_search_query_memory/code/README.md)):
-  *Quantum Search under Query and Memory Constraints* (392 pages), in four parts.
-  Part I compares classical lists with quantum states prepared before a random
-  disclosure, measures the value of quantum memory across progressive
-  revelation (within constant factors 1/98 and 3, with 3 optimal), gives tight bounds for selection versus delayed
-  reprogramming, and treats the trade-off between precomputation queries,
-  retained space and online queries. Part II gives sharp query constants for iterated hashing on
-  fixed graphs and cumulative-memory bounds on hash graphs. Part III proves
-  time-space lower bounds without label symmetry for collision finding
-  (`T^(4-sqrt2) S^(2sqrt2-2) = Omega~(N)`, `T^(13/5) S = Omega(N)`, and peak
-  space `Omega~(N^(2/9))` at `O(N^(1/3))` queries), element distinctness
-  (`Omega~(n^(4/9))` space at the optimal query count), injective versus
-  two-to-one functions, claws, modular sums and multiple collisions, and proves
-  `T^2 S = Omega~(N)` for algorithms that query each address boundedly often
-  along every path, a class that contains the standard algorithm.
-  For `q >= s(U)`, Chapter 7 replaces `q` by `sqrt(q ln(2N))` in the label-averaged response moment bound.
-  At constant success the restricted circuits of Section 7.19 satisfy `T^(18/7) S = Omega~(N)`.
-  Chapter 7 gives a time-space tradeoff curve with infinitely many pieces for
-  collision search on a uniform square table. At `S = N^(sigma+o(1))`, the
-  intermediate depths strictly improve the constant-success query exponent
-  over the cubic, direct address and fixed point bounds exactly when
-  `0 < sigma < 2/21`. Chapter 8 strengthens the peak space lower bounds for
-  independent uniform labels.
-  For fixed `d >= 2`, finding a prescribed sum modulo `N` on `d` distinct rows
-  with constant success in `O(N^(1/(d+1)))` queries requires
-  `Omega~(N^(2/(3(d+1))))` space, giving `Omega~(N^(2/9))` for 2-SUM and
-  claws and `Omega~(N^(1/6))` for 3-SUM. For d-SUM modulo `n^d` on `n` rows,
-  distinguishing zero from one solution with constant advantage in
-  `O(n^(d/(d+1)))` queries requires `Omega~(n^(2d/(3(d+1))))` space,
-  including `Omega~(n^(1/2))` for 3-SUM at `O(n^(3/4))` queries.
-  Finding a triple collision on `O(N)` rows with constant success in
-  `O(N^(3/7))` queries requires `Omega~(N^(1/14))` space.
-  For a fixed isometric implementation, suppose each address is visited at
-  most `r` times on every nonzero path for every fixed table and public tape,
-  including tables outside the promise. For d-SUM, search success `p` satisfies
-  `N p = O_d(r T^d)` and decision at constant advantage requires
-  `r T^d = Omega_d(n^d)`. Triple collision search at constant success requires
-  `r^2 T^3 = Omega(N^2)` on any finite domain and also
-  `r T^(5/2) = Omega(N^(3/2))` on `O(N)` rows.
-  Chapter 8 proves both visit bounds for triples on any finite number of rows. At constant success,
-  `T = O(N^(3/7))` requires `S = Omega(N^(1/14)/sqrt(ln(2N)))` and `S = N^(o(1))` requires `T >= N^(19/44-o(1))`.
-  On square tables with label symmetry and charged ports, Corollary 8.33 gives matching peak space
-  bounds in its stated ranges, `Theta((K^2 N/T^2) log N)` for `K` disjoint pairs in separate records
-  and `Theta((N^3/T^6) log N)` for a triple. For explicit lists and conditionally fresh batches on
-  square tables, Theorem 8.32 gives storage curves by visit cap, with `Theta(T)` words at minimum visit orders.
-  Part IV shows that returning `k` of `t = o(N)` marked
-  indices costs asymptotically `sqrt(N) (sqrt(t) - sqrt(t-k))` queries, gives
-  the leading terms for exact and dense enumeration (including exact partial
-  enumeration at positive density) and the list coefficient of
-  a general target set, and determines the amortized query cost of a fixed
-  finite relation as half its relational negative-weight adversary bound,
-  together with exact zero-error amortized costs for several families.
 
 ## Reproducibility
 
@@ -301,10 +241,7 @@ repository root, or run `python3 -B prefix_count/combine.py` (without `-I`)
 from inside `code/`.
 Appendix B of `papers/prefix_tiers_422.pdf` and `code/prefix_count/README` list
 the C++17/OpenMP commands that recount the baseline and refined arrangement
-certificates from source. The scripts for the manuscript in
-`quantum_search_query_memory/` are listed in
-[quantum_search_query_memory/code/README.md](quantum_search_query_memory/code/README.md)
-and run from that directory.
+certificates from source.
 
 To build the Lean 4 formalization (see [lean/README.md](lean/README.md)):
 
@@ -330,10 +267,9 @@ Citation metadata is in [CITATION.cff](CITATION.cff).
 
 ## License
 
-- Papers and notes in `papers/`, and the TeX sources and PDF in
-  `quantum_search_query_memory/`: [CC BY 4.0](LICENSE-CC-BY-4.0).
-- Code in `code/`, `quantum_search_query_memory/code/` and Lean sources in
-  `lean/`: [MIT License](LICENSE-MIT)
+- The papers and their TeX sources in `papers/` use [CC BY 4.0](LICENSE-CC-BY-4.0).
+- The code in `code/` and the Lean development in `lean/` use the
+  [MIT License](LICENSE-MIT)
   (with MIT-licensed helper modules in `code/helpers/` adapted from Espresso
   Systems PQSB).
 
